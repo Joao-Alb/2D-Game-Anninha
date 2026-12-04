@@ -11,10 +11,13 @@ import {
   blendCameraPoses,
   setCameraOverride,
 } from '../../src/controllers/cameraController.js';
+import { PROJECTILE_TYPES } from '../../src/config/projectileTypes.js';
 import { resetInput, setInputEnabled, setPointerLocked } from '../../src/controllers/inputController.js';
 import {
   CAMERA_DISTANCE,
   CAMERA_LOOK_HEIGHT,
+  CAMERA_AIM_LOOK_AHEAD,
+  CAMERA_SHOULDER_OFFSET,
   CAMERA_DEFAULT_YAW,
   CAMERA_DEFAULT_PITCH,
   CAMERA_MIN_PITCH,
@@ -78,30 +81,52 @@ describe('cameraController', () => {
     expect(getCameraYaw()).toBe(CAMERA_DEFAULT_YAW);
   });
 
-  it('puts the camera behind and above the target with yaw zero', () => {
+  it('puts the camera behind, above and to the right of the target with yaw zero', () => {
     const pose = getCameraPose(TARGET);
-    expect(pose.position.x).toBeCloseTo(TARGET.x, PRECISION_DIGITS);
+    expect(pose.position.x).toBeCloseTo(TARGET.x + CAMERA_SHOULDER_OFFSET, PRECISION_DIGITS);
     expect(pose.position.z).toBeGreaterThan(TARGET.z);
     expect(pose.position.y).toBeGreaterThan(CAMERA_LOOK_HEIGHT);
   });
 
-  it('looks at the target at the look height', () => {
-    expect(getCameraPose(TARGET).lookAt).toEqual({ x: TARGET.x, y: CAMERA_LOOK_HEIGHT, z: TARGET.z });
+  it('looks ahead of the target at the look height with yaw zero', () => {
+    const { lookAt } = getCameraPose(TARGET);
+    expect(lookAt.x).toBeCloseTo(TARGET.x, PRECISION_DIGITS);
+    expect(lookAt.y).toBe(CAMERA_LOOK_HEIGHT);
+    expect(lookAt.z).toBeCloseTo(TARGET.z - CAMERA_AIM_LOOK_AHEAD, PRECISION_DIGITS);
   });
 
-  it('keeps the configured distance to the look point', () => {
-    const { position, lookAt } = getCameraPose(TARGET);
-    const distance = Math.hypot(position.x - lookAt.x, position.y - lookAt.y, position.z - lookAt.z);
-    expect(distance).toBeCloseTo(CAMERA_DISTANCE, PRECISION_DIGITS);
+  it('looks at the height where the weapon shoots', () => {
+    expect(CAMERA_LOOK_HEIGHT).toBe(PROJECTILE_TYPES.popcorn.height);
   });
 
-  it('moves the camera to the side of the target with a quarter turn of yaw', () => {
-    const quarterTurnPixels = -QUARTER_TURN / CAMERA_MOUSE_SENSITIVITY;
-    rotateCamera(quarterTurnPixels, 0);
+  it('keeps the configured distance behind the target', () => {
+    const { position } = getCameraPose(TARGET);
+    const horizontalBehind = position.z - TARGET.z;
+    expect(horizontalBehind).toBeCloseTo(CAMERA_DISTANCE * Math.cos(CAMERA_DEFAULT_PITCH), PRECISION_DIGITS);
+  });
+
+  it('aims at the target line: the look point sits on the line the projectile follows', () => {
+    rotateCamera(-QUARTER_TURN / CAMERA_MOUSE_SENSITIVITY, 0);
+    const { lookAt } = getCameraPose(TARGET);
+    const forward = getCameraForward();
+    expect(lookAt.x).toBeCloseTo(TARGET.x + forward.x * CAMERA_AIM_LOOK_AHEAD, PRECISION_DIGITS);
+    expect(lookAt.z).toBeCloseTo(TARGET.z + forward.z * CAMERA_AIM_LOOK_AHEAD, PRECISION_DIGITS);
+  });
+
+  it('moves the camera behind and to the right of the target with a quarter turn of yaw', () => {
+    rotateCamera(-QUARTER_TURN / CAMERA_MOUSE_SENSITIVITY, 0);
     const pose = getCameraPose(TARGET);
+    const horizontalBehind = CAMERA_DISTANCE * Math.cos(CAMERA_DEFAULT_PITCH);
     expect(getCameraYaw()).toBeCloseTo(QUARTER_TURN, PRECISION_DIGITS);
-    expect(pose.position.x).toBeGreaterThan(TARGET.x);
-    expect(pose.position.z).toBeCloseTo(TARGET.z, PRECISION_DIGITS);
+    expect(pose.position.x).toBeCloseTo(TARGET.x + horizontalBehind, PRECISION_DIGITS);
+    expect(pose.position.z).toBeCloseTo(TARGET.z - CAMERA_SHOULDER_OFFSET, PRECISION_DIGITS);
+  });
+
+  it('looks toward the left of the screen on the x axis with a quarter turn of yaw', () => {
+    rotateCamera(-QUARTER_TURN / CAMERA_MOUSE_SENSITIVITY, 0);
+    const { lookAt } = getCameraPose(TARGET);
+    expect(lookAt.x).toBeCloseTo(TARGET.x - CAMERA_AIM_LOOK_AHEAD, PRECISION_DIGITS);
+    expect(lookAt.z).toBeCloseTo(TARGET.z, PRECISION_DIGITS);
   });
 
   it('returns the override pose instead of following the target', () => {

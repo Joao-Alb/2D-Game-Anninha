@@ -4,5 +4,5 @@ const gltfLoader = new GLTFLoader();
 
 export async function loadModel(path) {
   const gltf = await gltfLoader.loadAsync(path);
-  return gltf.scene;
+  return { scene: gltf.scene, animations: gltf.animations };
 }

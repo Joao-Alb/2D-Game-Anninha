@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { ACTORS } from '../config/actors.js';
 import {
   CAPSULE_RADIUS_RATIO,
@@ -12,6 +13,9 @@ import {
 import { HIT_FLASH_SCALE_BOOST } from '../config/actorAnimation.js';
 import { HIT_FLASH_SECONDS } from '../config/combat.js';
 import { applyActorAnimation } from './actorAnimation.js';
+import { createClipPlayer, playClip, updateClipPlayer, getClipNames, disposeClipPlayer } from './actorClipPlayer.js';
+
+const NO_CLIPS = new Set();
 
 function getCapsuleGeometry(actorId, resourceCache) {
   const { height } = ACTORS[actorId];
@@ -45,14 +49,27 @@ function createCapsuleVisual(actorId, resourceCache) {
   return visual;
 }
 
-function createModelVisual(model) {
-  const clone = model.clone();
-  const box = new THREE.Box3().setFromObject(clone);
-  const center = box.getCenter(new THREE.Vector3());
-  clone.position.set(-center.x, -box.min.y, -center.z);
+function disableSkinnedFrustumCulling(root) {
+  root.traverse((child) => {
+    if (child.isSkinnedMesh) {
+      child.frustumCulled = false;
+    }
+  });
+}
 
+function createModelRoot(modelScene) {
+  const root = SkeletonUtils.clone(modelScene);
+  root.updateMatrixWorld(true);
+  disableSkinnedFrustumCulling(root);
+  const box = new THREE.Box3().setFromObject(root);
+  const center = box.getCenter(new THREE.Vector3());
+  root.position.set(-center.x, -box.min.y, -center.z);
+  return root;
+}
+
+function createModelVisual(modelRoot) {
   const visual = new THREE.Group();
-  visual.add(clone);
+  visual.add(modelRoot);
   return visual;
 }
 
@@ -61,13 +78,28 @@ function getHalfDepth(visual) {
   return size.z / 2;
 }
 
+function createModelParts(actorId, model) {
+  const modelRoot = createModelRoot(model.scene);
+  const clipPlayer = createClipPlayer(modelRoot, model.animations, ACTORS[actorId].clips);
+  return { visual: createModelVisual(modelRoot), clipPlayer };
+}
+
+function createVisualParts(actorId, model, resourceCache) {
+  if (model) {
+    return createModelParts(actorId, model);
+  }
+  return { visual: createCapsuleVisual(actorId, resourceCache), clipPlayer: null };
+}
+
 export function createActorMesh(actorId, model, resourceCache) {
   const actorMesh = new THREE.Group();
-  const visual = model ? createModelVisual(model) : createCapsuleVisual(actorId, resourceCache);
+  const { visual, clipPlayer } = createVisualParts(actorId, model, resourceCache);
   actorMesh.add(visual);
   actorMesh.scale.setScalar(ACTORS[actorId].scale);
   actorMesh.userData.visual = visual;
   actorMesh.userData.lyingHeight = getHalfDepth(visual);
+  actorMesh.userData.clipPlayer = clipPlayer;
+  actorMesh.userData.clipNames = clipPlayer ? getClipNames(clipPlayer) : NO_CLIPS;
   return actorMesh;
 }
 
@@ -76,10 +108,37 @@ function getHitScale(actorState) {
   return ACTORS[actorState.actorId].scale * (1 + HIT_FLASH_SCALE_BOOST * flashRatio);
 }
 
-export function updateActorMesh(actorMesh, actorState) {
+function updateClips(actorMesh, actorState, delta) {
+  const { clipPlayer } = actorMesh.userData;
+  if (clipPlayer === null) {
+    return;
+  }
+  playClip(clipPlayer, actorState.clip);
+  updateClipPlayer(clipPlayer, delta);
+}
+
+export function updateActorMesh(actorMesh, actorState, delta) {
   actorMesh.visible = actorState.visible;
   actorMesh.position.set(actorState.x, 0, actorState.z);
   actorMesh.rotation.y = actorState.facing;
   actorMesh.scale.setScalar(getHitScale(actorState));
-  applyActorAnimation(actorMesh.userData.visual, actorState, actorMesh.userData.lyingHeight);
+  updateClips(actorMesh, actorState, delta);
+  const { visual, lyingHeight, clipNames } = actorMesh.userData;
+  applyActorAnimation(visual, actorState, lyingHeight, clipNames);
+}
+
+function disposeSkeletons(root) {
+  root.traverse((child) => {
+    if (child.isSkinnedMesh) {
+      child.skeleton.dispose();
+    }
+  });
+}
+
+export function disposeActorMesh(actorMesh) {
+  const { clipPlayer } = actorMesh.userData;
+  if (clipPlayer !== null) {
+    disposeClipPlayer(clipPlayer);
+  }
+  disposeSkeletons(actorMesh);
 }

@@ -5,7 +5,7 @@ import { ACTORS } from '../../src/config/actors.js';
 
 vi.mock('../../src/repositories/assetRepository.js', () => ({ loadModel: vi.fn() }));
 
-const FAKE_MODEL = { name: 'fake model' };
+const FAKE_MODEL = { scene: { name: 'fake scene' }, animations: [{ name: 'Idle' }] };
 const ACTOR_WITH_MODEL = 'robo';
 const ACTOR_WITHOUT_MODEL = 'ela';
 const UNKNOWN_ACTOR = 'ghost';

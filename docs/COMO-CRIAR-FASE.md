@@ -281,12 +281,20 @@ Há 11 tipos de passo. Todos têm o campo `type`.
 { type: 'face', actorId: 'eu', target: { x: 0, z: -10 } }
 ```
 
-**`animate`**: toca uma animação no ator. `animation` é uma destas: `'jump'` (pulo), `'spin'` (giro), `'shake'` (tremer), `'hop'` (pulinhos), `'fall'` (cair; o ator termina **deitado**). `seconds` é opcional (padrão 1).
+**`animate`**: toca uma animação no ator. `animation` é uma destas:
+
+- animações do motor, que **todo ator** tem: `'jump'` (pulo), `'spin'` (giro), `'shake'` (tremer), `'hop'` (pulinhos), `'fall'` (cair; o ator termina **deitado**);
+- animações do próprio modelo GLB do ator, as chaves de `clips` dele em `actors.js` (seção 12). O robô tem `'dance'`, `'wave'`, `'yes'`, `'no'`, `'thumbsUp'` e `'sit'`, além de `'jump'` e `'fall'`, que nele usam a animação do modelo em vez da do motor.
+
+`seconds` é opcional (padrão 1). Se o ator não tiver a animação pedida, o `npm test` acusa o erro e lista as disponíveis (por exemplo, `'dance'` na jogadora, que é uma cápsula, dá erro).
 
 ```js
 { type: 'animate', actorId: 'ela', animation: 'jump', seconds: 0.5 }
 { type: 'animate', actorId: 'robo', animation: 'fall', seconds: 0.6 }
+{ type: 'animate', actorId: 'robo', animation: 'dance', seconds: 3 }
 ```
+
+Se uma animação (`shake`, por exemplo) começar enquanto o ator ainda está caindo, o ator termina deitado do mesmo jeito.
 
 **`setVisible`**: mostra ou esconde um ator.
 
@@ -418,10 +426,41 @@ ela: {
 ```
 
 - `modelPath`: caminho do GLB. `null` = cápsula.
-- `scale`: ajuste fino do tamanho do modelo. O modelo é centralizado e apoiado no chão automaticamente.
+- `scale`: ajuste fino do tamanho do modelo. O modelo é centralizado e apoiado no chão automaticamente. Para o modelo ficar com a altura desejada, divida a altura pretendida pela altura do modelo sem escala (o robô tem cerca de 4,8 de altura, então `scale: 1.35` dá cerca de 6,5).
 - `height` e `placeholderColor` valem só para a cápsula.
 - Se o arquivo não carregar, o jogo usa a cápsula e avisa no console.
-- O GLB não tem animação: andar, pular, girar e cair são feitos pelo motor.
+- O motor anima os atores sem GLB (cápsulas) e os GLBs sem animação por conta própria: andar, pular, girar e cair são feitos em código.
+
+### GLB com animações (`clips`)
+
+Se o GLB já traz animações (esqueleto), o ator ganha um campo `clips`, que liga um **nome lógico** (usado pelo jogo e pelas cutscenes) ao **nome do clipe dentro do GLB**:
+
+```js
+robo: {
+  nameKey: 'robotName',
+  modelPath: '/assets/models/robo.glb',
+  placeholderColor: 0x8a8a99,
+  height: 6.5,
+  scale: 1.35,
+  clips: {
+    idle: 'Idle',
+    walk: 'Walking',
+    attack: 'Punch',
+    fall: 'Death',
+    jump: 'Jump',
+    dance: 'Dance',
+    wave: 'Wave',
+  },
+},
+```
+
+- Nomes lógicos que o **motor** toca sozinho: `idle` (parado), `walk` (andando), `attack` (o inimigo ataca) e `fall` (derrotado ou caindo; o ator fica caído no último quadro). Qualquer outro nome lógico (`dance`, `wave`...) pode ser usado em `animate` numa cutscene.
+- O nome da direita precisa ser exatamente o nome do clipe no GLB. Clipe que não existir no arquivo gera aviso no console.
+- Só os nomes que você listar em `clips` são usados. Um nome lógico que falte (por exemplo sem `walk`) cai de volta na animação do motor para aquele efeito.
+- Ator sem `clips` (como a jogadora e o "eu", que são cápsulas) continua 100% animado pelo motor.
+- Com `clips`, o motor deixa de aplicar o balanço ao andar e a inclinação ao cair, porque o clipe já faz isso. O flash de dano continua sendo do motor.
+- Clipes que tocam uma vez e ficam no último quadro (`attack`, `fall`, `jump`, `sit`, `wave`, `yes`, `no`, `thumbsUp`) e o tempo da transição entre clipes ficam em `src/config/actorAnimation.js`.
+- Se a frente do modelo não bater com o `facing` do ator, o jogo mostra ele de lado ou de costas: avise o agente de front-end (o ajuste é um giro fixo no modelo).
 - Limites: até ~100 mil triângulos, textura até 2048, arquivo até ~15 MB. Para reduzir:
 
 ```
@@ -479,7 +518,7 @@ Escrever dados não basta quando for preciso um **tipo novo** de:
 - objetivo (`objectiveController.js`);
 - condição de gatilho (`triggerController.js`);
 - passo de cutscene (`cutsceneStepsController.js`, `cutsceneActorStepsController.js`, `cutscenePresentationStepsController.js`);
-- animação de ator (`config/actorAnimation.js` e `objects/actorAnimation.js`).
+- animação de ator do motor, como `jump` ou `spin` (`config/actorAnimation.js` e `objects/actorAnimation.js`). Animações que vêm dentro de um GLB não precisam de código: basta listá-las em `clips` (seção 12).
 
 Nesses casos, peça ao agente de front-end. Cada um desses "mapas" aceita uma entrada nova sem mexer no resto.
 

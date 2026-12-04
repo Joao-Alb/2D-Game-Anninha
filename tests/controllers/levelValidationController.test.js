@@ -205,6 +205,39 @@ describe('validateLevel cutscene steps', () => {
     expect(problems[0]).toContain('cutscenes.intro[0]: o passo "moveActor" está com dados faltando');
   });
 
+  it('accepts procedural animations and clips of the target actor', () => {
+    const problems = validateWithCutscene([
+      { type: 'animate', actorId: 'ela', animation: 'jump' },
+      { type: 'animate', actorId: 'robo1', animation: 'dance' },
+      { type: 'animate', actorId: 'robo', animation: 'wave', seconds: 2 },
+    ]);
+    expect(problems).toEqual([]);
+  });
+
+  it('reports a clip animation the target actor does not have, listing the available ones', () => {
+    const problems = validateWithCutscene([{ type: 'animate', actorId: 'ela', animation: 'dance' }]);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('cutscenes.intro[0]: o ator "ela" não tem a animação "dance"');
+    expect(problems[0]).toContain('disponíveis: jump, spin, shake, hop, fall');
+  });
+
+  it('resolves the target actor through its instance id', () => {
+    const problems = validateWithCutscene([{ type: 'animate', actorId: 'eu1', animation: 'dance' }]);
+    expect(problems[0]).toContain('o ator "eu1" não tem a animação "dance"');
+  });
+
+  it('resolves the player id to the player actor', () => {
+    const problems = validateWithCutscene([{ type: 'animate', actorId: 'player', animation: 'dance' }]);
+    expect(problems[0]).toContain('não tem a animação "dance"');
+  });
+
+  it('checks the animation of steps inside a parallel step', () => {
+    const problems = validateWithCutscene([
+      { type: 'parallel', steps: [{ type: 'animate', actorId: 'eu', animation: 'dance' }] },
+    ]);
+    expect(problems[0]).toContain('cutscenes.intro[0].steps[0]');
+  });
+
   it('reports the problems of the steps inside a parallel step', () => {
     const problems = validateWithCutscene([
       { type: 'parallel', steps: [{ type: 'dance' }, { type: 'teleport', actorId: 'ghost', x: 1, z: 1 }] },

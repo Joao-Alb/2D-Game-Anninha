@@ -12,7 +12,7 @@ import { advanceDialogue, getCurrentDialogue } from '../../src/controllers/dialo
 import { getFadeOpacity } from '../../src/controllers/fadeController.js';
 import { startLevel, getActorById, getPlayer } from '../../src/controllers/levelController.js';
 import { resetInput, isInputEnabled } from '../../src/controllers/inputController.js';
-import { resetCamera, getCameraPose, setCameraOverride } from '../../src/controllers/cameraController.js';
+import { resetCamera, getCameraPose, getFollowPose, setCameraOverride } from '../../src/controllers/cameraController.js';
 import { ACTOR_POSES } from '../../src/config/actors.js';
 import { CUTSCENE_WALK_SPEED } from '../../src/config/cutscene.js';
 
@@ -354,6 +354,7 @@ describe('moveActor step', () => {
 
 describe('face, animate, visibility and teleport steps', () => {
   beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     resetInput();
     resetCamera();
     startLevel(buildLevel());
@@ -387,6 +388,34 @@ describe('face, animate, visibility and teleport steps', () => {
     expect(isCutscenePlaying()).toBe(true);
     runSeconds(0.125);
     expect(isCutscenePlaying()).toBe(false);
+  });
+
+  it('plays a clip animation on an actor that has that clip', () => {
+    playCutscene([{ type: 'animate', actorId: 'robo1', animation: 'dance', seconds: 1 }]);
+    updateCutscene(FRAME_SECONDS);
+    expect(getActorById('robo1').animation).toEqual({ name: 'dance', elapsed: 0, duration: 1 });
+    expect(isCutscenePlaying()).toBe(true);
+  });
+
+  it('skips a clip animation on an actor that does not have that clip', () => {
+    playCutscene([{ type: 'animate', actorId: 'ela', animation: 'dance', seconds: 1 }]);
+    expect(console.warn).toHaveBeenCalledOnce();
+    expect(getPlayer().animation).toBeNull();
+    expect(isCutscenePlaying()).toBe(false);
+  });
+
+  it('lies the actor down when a shake in parallel interrupts a fall', () => {
+    playCutscene([
+      {
+        type: 'parallel',
+        steps: [
+          { type: 'animate', actorId: 'robo1', animation: 'fall', seconds: 1 },
+          { type: 'animate', actorId: 'robo1', animation: 'shake', seconds: 0.25 },
+        ],
+      },
+    ]);
+    runSeconds(2);
+    expect(getActorById('robo1').pose).toBe(ACTOR_POSES.lying);
   });
 
   it('shows and hides an actor', () => {
@@ -478,7 +507,7 @@ describe('camera steps', () => {
     expect(halfway).not.toEqual(POSE_A);
     expect(halfway.position.y).toBeGreaterThan(0);
     runSeconds(0.5);
-    expect(getCameraPose(getPlayer()).lookAt).toEqual({ x: 0, y: expect.any(Number), z: 0 });
+    expect(getCameraPose(getPlayer()).lookAt).toEqual(getFollowPose(getPlayer()).lookAt);
     expect(getCameraPose(getPlayer())).not.toBe(POSE_A);
   });
 });

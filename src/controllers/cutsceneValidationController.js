@@ -1,4 +1,7 @@
-import { isKnownStepType, isStepWellFormed, getStepActorReferences } from './cutsceneStepsController.js';
+import { ENEMY_TYPES } from '../config/enemyTypes.js';
+import { PLAYER_ID } from '../config/actors.js';
+import { isKnownStepType, isStepWellFormed, isStepSupportedByActor, getStepActorReferences } from './cutsceneStepsController.js';
+import { getAvailableAnimations } from './actorAnimationController.js';
 import { isKnownTriggerType, isTriggerConditionWellFormed } from './triggerController.js';
 import { validateTextKey } from './textValidationController.js';
 
@@ -19,14 +22,42 @@ function validateStepActors(step, where, actorReferences) {
     .map((reference) => `${where}: o ator "${reference}" não existe nesta fase`);
 }
 
-function validateChildSteps(step, where, actorReferences) {
+function treatReferenceAsActorDefinitionId(reference) {
+  return reference;
+}
+
+function findActorDefinitionId(level, reference) {
+  if (reference === PLAYER_ID) {
+    return level.player?.actorId;
+  }
+  const companion = (level.companions ?? []).find((candidate) => candidate.id === reference);
+  if (companion) {
+    return companion.actorId;
+  }
+  const enemy = (level.enemies ?? []).find((candidate) => candidate.id === reference);
+  if (enemy) {
+    return ENEMY_TYPES[enemy.type]?.actorId;
+  }
+  return treatReferenceAsActorDefinitionId(reference);
+}
+
+function validateStepSupport(step, where, level) {
+  const actorDefinitionId = findActorDefinitionId(level, step.actorId);
+  if (isStepSupportedByActor(step, actorDefinitionId)) {
+    return [];
+  }
+  const available = getAvailableAnimations(actorDefinitionId).join(', ');
+  return [`${where}: o ator "${step.actorId}" não tem a animação "${step.animation}" (disponíveis: ${available})`];
+}
+
+function validateChildSteps(step, where, actorReferences, level) {
   if (!Array.isArray(step.steps)) {
     return [];
   }
-  return step.steps.flatMap((child, index) => validateStep(child, `${where}.steps[${index}]`, actorReferences));
+  return step.steps.flatMap((child, index) => validateStep(child, `${where}.steps[${index}]`, actorReferences, level));
 }
 
-function validateStep(step, where, actorReferences) {
+function validateStep(step, where, actorReferences, level) {
   if (!isObject(step) || !isKnownStepType(step.type)) {
     return [`${where}: o passo "${step?.type}" não existe (veja os tipos em docs/COMO-CRIAR-FASE.md)`];
   }
@@ -34,19 +65,22 @@ function validateStep(step, where, actorReferences) {
   if (problems.length === 0 && !isStepWellFormed(step)) {
     problems.push(`${where}: o passo "${step.type}" está com dados faltando ou inválidos`);
   }
-  return [...problems, ...validateChildSteps(step, where, actorReferences)];
+  if (problems.length === 0) {
+    problems.push(...validateStepSupport(step, where, level));
+  }
+  return [...problems, ...validateChildSteps(step, where, actorReferences, level)];
 }
 
-function validateCutscene(name, steps, actorReferences) {
+function validateCutscene(name, steps, actorReferences, level) {
   if (!Array.isArray(steps)) {
     return [`cutscenes.${name}: precisa ser uma lista de passos`];
   }
-  return steps.flatMap((step, index) => validateStep(step, `cutscenes.${name}[${index}]`, actorReferences));
+  return steps.flatMap((step, index) => validateStep(step, `cutscenes.${name}[${index}]`, actorReferences, level));
 }
 
 export function validateCutscenes(level, actorReferences) {
   return Object.entries(level.cutscenes ?? {}).flatMap(([name, steps]) =>
-    validateCutscene(name, steps, actorReferences),
+    validateCutscene(name, steps, actorReferences, level),
   );
 }
 
