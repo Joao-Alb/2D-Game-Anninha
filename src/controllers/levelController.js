@@ -1,10 +1,14 @@
 import { ACTOR_ROLES, PLAYER_ID } from '../config/actors.js';
 import { ENEMY_TYPES } from '../config/enemyTypes.js';
+import { getSolidSceneryItems } from './sceneryController.js';
+import { buildObstacles } from './collisionController.js';
 
 let actors = [];
+let levelObstacles = [];
+let levelBounds = null;
 
 function buildActor({ id, actorId, role, x, z, facing }) {
-  return { id, actorId, role, x, z, facing };
+  return { id, actorId, role, x, z, facing, moving: false };
 }
 
 function buildPlayer(level) {
@@ -39,6 +43,16 @@ function uniqueActorIds(actorList) {
 
 export function startLevel(level) {
   actors = buildActors(level);
+  levelObstacles = buildObstacles(getSolidSceneryItems(level));
+  levelBounds = level.bounds;
+}
+
+export function getLevelObstacles() {
+  return levelObstacles;
+}
+
+export function getLevelBounds() {
+  return levelBounds;
 }
 
 export function getActors() {

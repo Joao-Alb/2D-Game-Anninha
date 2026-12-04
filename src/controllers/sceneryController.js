@@ -44,7 +44,7 @@ function expandPrefabLine(line) {
 }
 
 export function getSceneryItems(level) {
-  return level.scenery.flatMap((item) => (isPrefabLine(item) ? expandPrefabLine(item) : [item]));
+  return (level.scenery ?? []).flatMap((item) => (isPrefabLine(item) ? expandPrefabLine(item) : [item]));
 }
 
 export function getSolidSceneryItems(level) {
