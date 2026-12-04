@@ -214,7 +214,7 @@ Todas são opcionais.
 
 Durante uma cutscene a jogadora não se mexe, o combate e os acompanhantes ficam parados.
 
-Controles do jogador na cutscene: **Espaço** ou **clique** avança a fala; **Enter** pula a cutscene inteira (todos os passos restantes são aplicados no estado final: atores no destino, fade final etc.).
+Controles do jogador na cutscene: **Espaço**, **Enter** ou **clique** avançam a fala. Não existe tecla para pular a cutscene: a jogadora sempre vê todas as falas.
 
 Ao terminar uma cutscene a câmera volta para a jogadora de uma vez. Para voltar suave, termine com `cameraFollow`.
 
@@ -224,7 +224,7 @@ Passos desconhecidos ou com dados faltando são ignorados com `console.warn`, e 
 
 Há 11 tipos de passo. Todos têm o campo `type`.
 
-**`say`**: um personagem fala. Mostra o nome do ator e o texto de `texts.js`. Espera Espaço/clique, ou fecha sozinho se tiver `seconds`.
+**`say`**: um personagem fala. Mostra o nome do ator e o texto de `texts.js`. Espera Espaço/Enter/clique, ou fecha sozinho se tiver `seconds`.
 
 ```js
 { type: 'say', actorId: 'eu', textKey: 'level2IntroEuHello' }
@@ -364,7 +364,7 @@ Exemplos:
 
 Regras que valem sempre:
 
-- Ao disparar, o jogo entra em cutscene (jogadora, combate e acompanhantes pausados) e volta a jogar sozinho quando ela termina (ou é pulada com Enter).
+- Ao disparar, o jogo entra em cutscene (jogadora, combate e acompanhantes pausados) e volta a jogar sozinho quando ela termina.
 - Se dois gatilhos ficarem verdadeiros juntos, tocam um depois do outro, na ordem da lista.
 - Vencer ou perder tem prioridade: se no mesmo instante a fase é vencida, o gatilho não toca.
 - Ao "Tentar de novo", todos os gatilhos são zerados e a intro toca outra vez.
@@ -475,8 +475,7 @@ npx @gltf-transform/cli optimize in.glb out.glb --texture-compress webp
    - **V**: vence a fase na hora (toca a cutscene `victory` e vai para a tela de vitória);
    - **L**: perde a fase na hora (toca `defeat`, se existir).
    As duas só funcionam enquanto se joga (não durante uma cutscene).
-4. **Enter** pula qualquer cutscene.
-5. Abra o console do navegador (F12). Avisos de roteiro aparecem ali, por exemplo `Level "level2": cutscenes.intro[3].textKey: o texto "xyz" não existe em texts.js`.
+4. Abra o console do navegador (F12). Avisos de roteiro aparecem ali, por exemplo `Level "level2": cutscenes.intro[3].textKey: o texto "xyz" não existe em texts.js`.
 
 ## 14. Como o `npm test` valida o roteiro
 
