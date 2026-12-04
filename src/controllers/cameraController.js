@@ -8,6 +8,7 @@ import {
   CAMERA_MOUSE_SENSITIVITY,
 } from '../config/thirdPersonCamera.js';
 import { isInputEnabled, isPointerLocked } from './inputController.js';
+import { lerp } from './transitionController.js';
 
 let yaw = CAMERA_DEFAULT_YAW;
 let pitch = CAMERA_DEFAULT_PITCH;
@@ -51,10 +52,7 @@ export function setCameraOverride(pose) {
   cameraOverride = pose;
 }
 
-export function getCameraPose(target) {
-  if (cameraOverride) {
-    return cameraOverride;
-  }
+export function getFollowPose(target) {
   const horizontalDistance = CAMERA_DISTANCE * Math.cos(pitch);
   return {
     position: {
@@ -63,5 +61,27 @@ export function getCameraPose(target) {
       z: target.z + Math.cos(yaw) * horizontalDistance,
     },
     lookAt: { x: target.x, y: CAMERA_LOOK_HEIGHT, z: target.z },
+  };
+}
+
+export function getCameraPose(target) {
+  if (cameraOverride) {
+    return cameraOverride;
+  }
+  return getFollowPose(target);
+}
+
+function blendPoints(from, to, ratio) {
+  return {
+    x: lerp(from.x, to.x, ratio),
+    y: lerp(from.y, to.y, ratio),
+    z: lerp(from.z, to.z, ratio),
+  };
+}
+
+export function blendCameraPoses(from, to, ratio) {
+  return {
+    position: blendPoints(from.position, to.position, ratio),
+    lookAt: blendPoints(from.lookAt, to.lookAt, ratio),
   };
 }

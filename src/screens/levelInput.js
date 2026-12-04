@@ -1,5 +1,5 @@
 import { setOverlayHidden } from '../objects/overlay.js';
-import { handleTestKey, isPlayingLevel } from '../controllers/gameFlowController.js';
+import { handleTestKey, shouldLeaveLevel } from '../controllers/gameFlowController.js';
 import {
   pressKey,
   releaseKey,
@@ -9,13 +9,15 @@ import {
   setPointerLocked,
 } from '../controllers/inputController.js';
 import { rotateCamera } from '../controllers/cameraController.js';
+import { handleCutsceneKey, handleCutsceneMouse } from '../controllers/cutsceneController.js';
 import { goToNextScreen } from './navigation.js';
 
 function bindKeyboard(goTo) {
   function onKeyDown(event) {
     handleTestKey(event.code);
+    handleCutsceneKey(event.code, event.repeat);
     pressKey(event.code);
-    if (!isPlayingLevel()) {
+    if (shouldLeaveLevel()) {
       goToNextScreen(goTo);
     }
   }
@@ -49,6 +51,7 @@ function bindMouse(canvas, hintOverlay) {
   }
 
   function onMouseDown(event) {
+    handleCutsceneMouse(event.button);
     pressMouseButton(event.button);
   }
 

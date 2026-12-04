@@ -27,8 +27,5 @@ export const GROUND_ROTATION_X = -Math.PI / 2;
 export const SCENERY_ROTATION_ORDER = 'YXZ';
 export const DEFAULT_PREFAB_BODY_COLOR = 0xffffff;
 
-export const HIT_FLASH_SCALE_BOOST = 0.15;
-export const DEFEATED_TILT_X = -Math.PI / 2;
-export const TILT_ROTATION_ORDER = 'YXZ';
 export const PROJECTILE_SEGMENTS = 10;
 export const PROJECTILE_GLOW_INTENSITY = 0.6;

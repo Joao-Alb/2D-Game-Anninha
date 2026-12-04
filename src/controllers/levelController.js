@@ -1,4 +1,4 @@
-import { ACTOR_ROLES, PLAYER_ID } from '../config/actors.js';
+import { ACTOR_ROLES, ACTOR_POSES, PLAYER_ID } from '../config/actors.js';
 import { ENEMY_TYPES, ENEMY_STATES } from '../config/enemyTypes.js';
 import { PROJECTILE_TYPES } from '../config/projectileTypes.js';
 import { PLAYER_MAX_LIFE } from '../config/combat.js';
@@ -11,8 +11,22 @@ let levelBounds = null;
 let levelObjective = null;
 let playerWeaponId = null;
 
-function buildActor({ id, actorId, role, x, z, facing }) {
-  return { id, actorId, role, x, z, facing, moving: false, hitFlashRemaining: 0, invulnerableRemaining: 0 };
+function buildActor({ id, actorId, role, x, z, facing, visible = true }) {
+  return {
+    id,
+    actorId,
+    role,
+    x,
+    z,
+    facing,
+    visible,
+    moving: false,
+    pose: ACTOR_POSES.standing,
+    animation: null,
+    walkTime: 0,
+    hitFlashRemaining: 0,
+    invulnerableRemaining: 0,
+  };
 }
 
 function buildPlayer(level) {
@@ -96,6 +110,10 @@ export function getActors() {
 
 export function getActorById(id) {
   return actors.find((actor) => actor.id === id) ?? null;
+}
+
+export function getActorByReference(reference) {
+  return getActorById(reference) ?? actors.find((actor) => actor.actorId === reference) ?? null;
 }
 
 export function getPlayer() {

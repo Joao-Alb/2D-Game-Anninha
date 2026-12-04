@@ -1,5 +1,6 @@
 export const PLAYER_MAX_LIFE = 100;
 export const PLAYER_INVULNERABLE_SECONDS = 1;
+export const ENEMY_INVULNERABLE_SECONDS = 0;
 export const HIT_FLASH_SECONDS = 0.25;
 
 export const MAX_ALIVE_PROJECTILES = 16;

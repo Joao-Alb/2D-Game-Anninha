@@ -7,6 +7,8 @@ import {
   getCameraRight,
   getCameraPitch,
   getCameraPose,
+  getFollowPose,
+  blendCameraPoses,
   setCameraOverride,
 } from '../../src/controllers/cameraController.js';
 import { resetInput, setInputEnabled, setPointerLocked } from '../../src/controllers/inputController.js';
@@ -26,6 +28,7 @@ const SMALL_MOVEMENT = 10;
 const QUARTER_TURN = Math.PI / 2;
 const PRECISION_DIGITS = 5;
 const OVERRIDE_POSE = { position: { x: 1, y: 2, z: 3 }, lookAt: { x: 4, y: 5, z: 6 } };
+const TARGET_POSE = { position: { x: 0.1, y: 0.7, z: 9 }, lookAt: { x: 3, y: 0.3, z: 8 } };
 
 describe('cameraController', () => {
   beforeEach(() => {
@@ -133,5 +136,32 @@ describe('cameraController', () => {
     expect(getCameraForward().x).toBeCloseTo(-1, PRECISION_DIGITS);
     expect(getCameraForward().z).toBeCloseTo(0, PRECISION_DIGITS);
     expect(getCameraRight().z).toBeCloseTo(-1, PRECISION_DIGITS);
+  });
+});
+
+describe('camera poses for cutscenes', () => {
+  beforeEach(() => {
+    resetInput();
+    resetCamera();
+  });
+
+  it('keeps the follow pose available while an override is set', () => {
+    const followPose = getCameraPose(TARGET);
+    setCameraOverride(OVERRIDE_POSE);
+    expect(getFollowPose(TARGET)).toEqual(followPose);
+    expect(getCameraPose(TARGET)).toBe(OVERRIDE_POSE);
+  });
+
+  it('blends two poses point by point', () => {
+    const from = { position: { x: 0, y: 0, z: 0 }, lookAt: { x: 10, y: 10, z: 10 } };
+    const to = { position: { x: 4, y: 8, z: 12 }, lookAt: { x: 20, y: 30, z: 50 } };
+    expect(blendCameraPoses(from, to, 0.5)).toEqual({
+      position: { x: 2, y: 4, z: 6 },
+      lookAt: { x: 15, y: 20, z: 30 },
+    });
+  });
+
+  it('reaches the destination pose when the ratio is one', () => {
+    expect(blendCameraPoses(OVERRIDE_POSE, TARGET_POSE, 1)).toEqual(TARGET_POSE);
   });
 });

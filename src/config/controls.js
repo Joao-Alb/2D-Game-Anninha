@@ -9,3 +9,5 @@ export const CONTROLS = {
 export const MOUSE_BUTTON_CODES = {
   0: 'MouseLeft',
 };
+
+export const MESSAGE_CONFIRM_CODES = ['Space', 'Enter'];

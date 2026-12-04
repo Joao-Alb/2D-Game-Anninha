@@ -3,7 +3,8 @@ import { MAX_ALIVE_PROJECTILES, PROJECTILE_MAX_STEP, PROJECTILE_SPAWN_OFFSET } f
 import { getPlayer, getPlayerWeaponId, getLevelObstacles, getLevelBounds } from './levelController.js';
 import { getCameraForward } from './cameraController.js';
 import { isPositionBlocked, isOutsideBounds } from './collisionController.js';
-import { getEnemies, getEnemyType, isEnemyAlive, damageEnemy } from './enemyController.js';
+import { getEnemies, getEnemyType, damageEnemy } from './enemyController.js';
+import { isAlive } from './damageController.js';
 import { getFacingToward } from './actorMovementController.js';
 
 let projectiles = [];
@@ -51,29 +52,20 @@ export function tryFirePlayerProjectile() {
   return true;
 }
 
+function isEnemyInReach(enemy, projectile, projectileType) {
+  const reach = getEnemyType(enemy).radius + projectileType.radius;
+  return isAlive(enemy) && Math.hypot(enemy.x - projectile.x, enemy.z - projectile.z) < reach;
+}
+
 function findEnemyHitBy(projectile, projectileType) {
-  const hitEnemy = getEnemies().find((enemy) => {
-    const reach = getEnemyType(enemy).radius + projectileType.radius;
-    return isEnemyAlive(enemy) && Math.hypot(enemy.x - projectile.x, enemy.z - projectile.z) < reach;
-  });
-  return hitEnemy ?? null;
+  return getEnemies().find((enemy) => isEnemyInReach(enemy, projectile, projectileType)) ?? null;
 }
 
-function hasHitEnemy(projectile, projectileType) {
-  const enemy = findEnemyHitBy(projectile, projectileType);
-  if (enemy === null) {
-    return false;
-  }
-  damageEnemy(enemy, projectileType.damage);
-  return true;
-}
-
-function isProjectileFinished(projectile, projectileType) {
+function isProjectileBlocked(projectile, projectileType) {
   return (
     projectile.travelled >= projectileType.maxDistance ||
     isOutsideBounds(projectile, getLevelBounds()) ||
-    isPositionBlocked(projectile, projectileType.radius, getLevelObstacles()) ||
-    hasHitEnemy(projectile, projectileType)
+    isPositionBlocked(projectile, projectileType.radius, getLevelObstacles())
   );
 }
 
@@ -86,7 +78,12 @@ function advanceProjectile(projectile, delta) {
     projectile.x += projectile.directionX * stepDistance;
     projectile.z += projectile.directionZ * stepDistance;
     projectile.travelled += stepDistance;
-    if (isProjectileFinished(projectile, projectileType)) {
+    if (isProjectileBlocked(projectile, projectileType)) {
+      return false;
+    }
+    const hitEnemy = findEnemyHitBy(projectile, projectileType);
+    if (hitEnemy !== null) {
+      damageEnemy(hitEnemy, projectileType.damage);
       return false;
     }
   }

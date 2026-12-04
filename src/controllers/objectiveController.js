@@ -1,9 +1,9 @@
 import { getLevelObjective, getPlayer } from './levelController.js';
-import { getEnemies, isEnemyAlive } from './enemyController.js';
+import { getEnemies } from './enemyController.js';
 import { isAlive } from './damageController.js';
 
 function areAllEnemiesDefeated() {
-  return !getEnemies().some(isEnemyAlive);
+  return !getEnemies().some(isAlive);
 }
 
 const OBJECTIVE_CHECKS = {
