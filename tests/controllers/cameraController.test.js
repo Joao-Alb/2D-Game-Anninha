@@ -11,6 +11,9 @@ import {
   blendCameraPoses,
   setCameraOverride,
 } from '../../src/controllers/cameraController.js';
+import { resetDamageFeedback, triggerDamageFeedback, updateDamageFeedback } from '../../src/controllers/damageFeedbackController.js';
+import { CAMERA_SHAKE_SECONDS, CAMERA_SHAKE_AMPLITUDE } from '../../src/config/damageFeedback.js';
+import { startLevel } from '../../src/controllers/levelController.js';
 import { PROJECTILE_TYPES } from '../../src/config/projectileTypes.js';
 import { resetInput, setInputEnabled, setPointerLocked } from '../../src/controllers/inputController.js';
 import {
@@ -37,6 +40,7 @@ describe('cameraController', () => {
   beforeEach(() => {
     resetInput();
     resetCamera();
+    resetDamageFeedback();
     setPointerLocked(true);
   });
 
@@ -164,10 +168,61 @@ describe('cameraController', () => {
   });
 });
 
+describe('camera shake', () => {
+  const SHAKE_FRAME_SECONDS = 0.05;
+
+  beforeEach(() => {
+    startLevel({ player: { actorId: 'ela', x: 0, z: 0, facing: 0 } });
+    resetInput();
+    resetCamera();
+    resetDamageFeedback();
+  });
+
+  it('keeps the follow pose when nothing hit the player', () => {
+    expect(getCameraPose(TARGET)).toEqual(getFollowPose(TARGET));
+  });
+
+  it('moves the camera away from the follow pose after a hit', () => {
+    triggerDamageFeedback();
+    updateDamageFeedback(SHAKE_FRAME_SECONDS, true);
+    const shaken = getCameraPose(TARGET);
+    const calm = getFollowPose(TARGET);
+    expect(shaken.position).not.toEqual(calm.position);
+    expect(Math.abs(shaken.position.y - calm.position.y)).toBeLessThanOrEqual(CAMERA_SHAKE_AMPLITUDE);
+  });
+
+  it('keeps the look point steady while shaking', () => {
+    triggerDamageFeedback();
+    updateDamageFeedback(SHAKE_FRAME_SECONDS, true);
+    expect(getCameraPose(TARGET).lookAt).toEqual(getFollowPose(TARGET).lookAt);
+  });
+
+  it('goes back to the follow pose when the shake is over', () => {
+    triggerDamageFeedback();
+    updateDamageFeedback(CAMERA_SHAKE_SECONDS, true);
+    expect(getCameraPose(TARGET)).toEqual(getFollowPose(TARGET));
+  });
+
+  it('does not shake during a cutscene override', () => {
+    setCameraOverride(OVERRIDE_POSE);
+    triggerDamageFeedback();
+    updateDamageFeedback(SHAKE_FRAME_SECONDS, true);
+    expect(getCameraPose(TARGET)).toBe(OVERRIDE_POSE);
+  });
+
+  it('never shakes the follow pose used to blend out of a cutscene', () => {
+    const calmPose = getFollowPose(TARGET);
+    triggerDamageFeedback();
+    updateDamageFeedback(SHAKE_FRAME_SECONDS, true);
+    expect(getFollowPose(TARGET)).toEqual(calmPose);
+  });
+});
+
 describe('camera poses for cutscenes', () => {
   beforeEach(() => {
     resetInput();
     resetCamera();
+    resetDamageFeedback();
   });
 
   it('keeps the follow pose available while an override is set', () => {

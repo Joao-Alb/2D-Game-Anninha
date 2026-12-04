@@ -18,6 +18,8 @@ import { updateCombat } from '../../src/controllers/combatController.js';
 import { updateCompanions } from '../../src/controllers/companionController.js';
 import { isLevelWon, isLevelLost } from '../../src/controllers/objectiveController.js';
 import { FLOW_STAGES, TEST_KEYS, LEVEL_OUTRO_PAUSE_SECONDS, LEVEL_DEFEAT_PAUSE_SECONDS } from '../../src/config/flow.js';
+import { triggerDamageFeedback, getDamageVignetteOpacity } from '../../src/controllers/damageFeedbackController.js';
+import { DAMAGE_VIGNETTE_SECONDS } from '../../src/config/damageFeedback.js';
 import { ACTOR_POSES } from '../../src/config/actors.js';
 
 const { mockLevels } = vi.hoisted(() => ({ mockLevels: [] }));
@@ -212,6 +214,22 @@ describe('level flow without cutscenes', () => {
     updateLevel(FRAME_SECONDS);
     runSeconds(0.5);
     expect(getActorById('robo1').hitFlashRemaining).toBe(0);
+  });
+
+  it('fades the damage vignette with the delta during the pause', () => {
+    reachPlaying();
+    triggerDamageFeedback();
+    isLevelWon.mockReturnValue(true);
+    updateLevel(FRAME_SECONDS);
+    runSeconds(DAMAGE_VIGNETTE_SECONDS);
+    expect(getDamageVignetteOpacity()).toBe(0);
+  });
+
+  it('clears the damage feedback when the level restarts', () => {
+    reachPlaying();
+    triggerDamageFeedback();
+    enterLevel(buildLevel({ intro: INTRO_STEPS, victory: VICTORY_STEPS }));
+    expect(getDamageVignetteOpacity()).toBe(0);
   });
 
   it('keeps animating the actors during the pause', () => {

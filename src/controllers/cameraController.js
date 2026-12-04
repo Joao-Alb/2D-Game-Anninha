@@ -11,6 +11,7 @@ import {
 } from '../config/thirdPersonCamera.js';
 import { isInputEnabled, isPointerLocked } from './inputController.js';
 import { lerp } from './easingController.js';
+import { getCameraShakeOffset } from './damageFeedbackController.js';
 
 let yaw = CAMERA_DEFAULT_YAW;
 let pitch = CAMERA_DEFAULT_PITCH;
@@ -72,11 +73,24 @@ export function getFollowPose(target) {
   };
 }
 
+function applyShake(pose) {
+  const offset = getCameraShakeOffset();
+  const right = getCameraRight();
+  return {
+    position: {
+      x: pose.position.x + right.x * offset.x,
+      y: pose.position.y + offset.y,
+      z: pose.position.z + right.z * offset.x,
+    },
+    lookAt: pose.lookAt,
+  };
+}
+
 export function getCameraPose(target) {
   if (cameraOverride) {
     return cameraOverride;
   }
-  return getFollowPose(target);
+  return applyShake(getFollowPose(target));
 }
 
 function blendPoints(from, to, ratio) {

@@ -7,6 +7,8 @@ import { PLAYER_SPEED } from '../../src/config/movement.js';
 import { PLAYER_MAX_LIFE, PLAYER_INVULNERABLE_SECONDS } from '../../src/config/combat.js';
 import { updateDamageTimers } from '../../src/controllers/damageController.js';
 import { CAMERA_MOUSE_SENSITIVITY } from '../../src/config/thirdPersonCamera.js';
+import { resetDamageFeedback, updateDamageFeedback, getDamageVignetteOpacity } from '../../src/controllers/damageFeedbackController.js';
+import { DAMAGE_VIGNETTE_PEAK_OPACITY } from '../../src/config/damageFeedback.js';
 
 const FRAME_SECONDS = 0.1;
 const START_FACING = 1.25;
@@ -137,6 +139,20 @@ describe('damagePlayer', () => {
 
   beforeEach(() => {
     startLevel(buildLevel());
+    resetDamageFeedback();
+  });
+
+  it('starts the damage feedback when the player is hurt', () => {
+    damagePlayer(DAMAGE);
+    expect(getDamageVignetteOpacity()).toBe(DAMAGE_VIGNETTE_PEAK_OPACITY);
+  });
+
+  it('does not restart the damage feedback while the player is invulnerable', () => {
+    damagePlayer(DAMAGE);
+    updateDamageFeedback(FRAME_SECONDS, true);
+    const opacityAfterFirstHit = getDamageVignetteOpacity();
+    damagePlayer(DAMAGE);
+    expect(getDamageVignetteOpacity()).toBe(opacityAfterFirstHit);
   });
 
   it('starts with full life', () => {

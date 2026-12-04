@@ -184,12 +184,31 @@ canvas {
   background: #e8554a;
 }
 
+.hud-player-bar {
+  transition: border-color 0.1s, box-shadow 0.1s;
+}
+
+.hud-player-bar.hud-bar-hit {
+  border-color: #ff3b30;
+  box-shadow: 0 0 0.8rem #ff3b30;
+}
+
+.hud-player-bar.hud-bar-hit .hud-bar-fill {
+  background: #ff3b30;
+}
+
 .overlay-hidden {
   display: none;
 }
 
 .fade-overlay {
   background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.damage-vignette-overlay {
+  background: radial-gradient(ellipse at center, transparent 35%, var(--damage-vignette-color) 130%);
   opacity: 0;
   pointer-events: none;
 }
