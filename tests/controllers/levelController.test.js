@@ -3,6 +3,7 @@ import {
   startLevel,
   getActors,
   getActorById,
+  getActorByReference,
   getPlayer,
   getLevelActorIds,
   getActorIdsOfLevel,
@@ -11,7 +12,7 @@ import {
   getLevelObjective,
   getPlayerWeaponId,
 } from '../../src/controllers/levelController.js';
-import { ACTORS, ACTOR_ROLES, PLAYER_ID } from '../../src/config/actors.js';
+import { ACTORS, ACTOR_ROLES, ACTOR_POSES, PLAYER_ID } from '../../src/config/actors.js';
 import { ENEMY_TYPES, ENEMY_STATES } from '../../src/config/enemyTypes.js';
 import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
 
@@ -19,7 +20,15 @@ const KNOWN_ENEMY_TYPE = 'robot';
 const UNKNOWN_ENEMY_TYPE = 'ghost';
 const MOVED_X = 99;
 const LEVEL_BOUNDS = { minX: -10, maxX: 10, minZ: -20, maxZ: 20 };
-const BASE_STATE = { moving: false, hitFlashRemaining: 0, invulnerableRemaining: 0 };
+const BASE_STATE = {
+  moving: false,
+  visible: true,
+  pose: ACTOR_POSES.standing,
+  animation: null,
+  walkTime: 0,
+  hitFlashRemaining: 0,
+  invulnerableRemaining: 0,
+};
 
 function buildLevel(overrides = {}) {
   return {
@@ -108,6 +117,28 @@ describe('levelController', () => {
   it('returns null when the instance id does not exist', () => {
     startLevel(buildLevel());
     expect(getActorById('nobody')).toBeNull();
+  });
+
+  it('finds an actor by its definition id when no instance has that id', () => {
+    startLevel(buildLevel());
+    expect(getActorByReference('eu').id).toBe('eu1');
+    expect(getActorByReference('ela').id).toBe(PLAYER_ID);
+  });
+
+  it('prefers the instance id over the definition id', () => {
+    startLevel(buildLevel());
+    expect(getActorByReference('robo1').id).toBe('robo1');
+  });
+
+  it('returns null when the reference matches nothing', () => {
+    startLevel(buildLevel());
+    expect(getActorByReference('nobody')).toBeNull();
+  });
+
+  it('starts an actor hidden when the level data says so', () => {
+    startLevel(buildLevel({ enemies: [{ id: 'robo1', type: KNOWN_ENEMY_TYPE, x: 0, z: 0, facing: 0, visible: false }] }));
+    expect(getActorById('robo1').visible).toBe(false);
+    expect(getPlayer().visible).toBe(true);
   });
 
   it('returns the player with the fixed player id', () => {

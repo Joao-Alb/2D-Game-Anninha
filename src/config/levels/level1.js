@@ -1,3 +1,5 @@
+import { level1Intro, level1Victory } from './level1Cutscenes.js';
+
 const FACING_TOWARD_SCREEN = Math.PI;
 const FACING_TOWARD_CAMERA = 0;
 
@@ -15,7 +17,7 @@ export const level1 = {
     { id: 'eu1', actorId: 'eu', x: -3, z: 24, facing: FACING_TOWARD_SCREEN },
   ],
   enemies: [
-    { id: 'robo1', type: 'robot', x: 0, z: -16, facing: FACING_TOWARD_CAMERA },
+    { id: 'robo1', type: 'robot', x: 0, z: -28, facing: FACING_TOWARD_CAMERA, visible: false },
   ],
   scenery: [
     { prefab: 'driveInScreen', x: 0, z: -24 },
@@ -40,5 +42,5 @@ export const level1 = {
     { prefab: 'laneDash', x: 0, z: -14 },
   ],
   objective: { type: 'defeatAllEnemies' },
-  cutscenes: { intro: [], victory: [] },
+  cutscenes: { intro: level1Intro, victory: level1Victory },
 };

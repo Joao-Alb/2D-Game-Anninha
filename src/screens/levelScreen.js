@@ -2,23 +2,25 @@ import * as THREE from 'three';
 import { disposeGroundMesh } from '../objects/groundMesh.js';
 import { updateProjectilePool } from '../objects/projectileMesh.js';
 import { createResourceCache } from '../objects/resourceCache.js';
-import { getCurrentLevel, isPlayingLevel, resolveLevelOutcome } from '../controllers/gameFlowController.js';
+import { DEBUG_ENABLED } from '../config/debug.js';
+import { getCurrentLevel, shouldLeaveLevel } from '../controllers/gameFlowController.js';
 import { startLevel, getLevelActorIds } from '../controllers/levelController.js';
 import { loadActorModels } from '../controllers/assetController.js';
 import { resetInput } from '../controllers/inputController.js';
 import { resetCamera } from '../controllers/cameraController.js';
 import { clampFrameDelta } from '../controllers/actorMovementController.js';
-import { updatePlayer } from '../controllers/playerController.js';
-import { updateCombat } from '../controllers/combatController.js';
-import { updateCompanions } from '../controllers/companionController.js';
+import { setDebugEnabled } from '../controllers/debugController.js';
+import { beginLevel, updateLevel } from '../controllers/levelFlowController.js';
 import { resetProjectiles, getProjectiles } from '../controllers/projectileController.js';
 import { buildLevelWorld, applyActors, applyCamera } from './levelWorld.js';
-import { createLevelOverlays, removeLevelOverlays, applyHud } from './levelOverlays.js';
+import { createLevelOverlays, removeLevelOverlays, applyHud, applyDialogue } from './levelOverlays.js';
 import { bindLevelInput } from './levelInput.js';
 import { goToNextScreen } from './navigation.js';
 
 async function prepareLevel(level) {
+  setDebugEnabled(DEBUG_ENABLED);
   startLevel(level);
+  beginLevel();
   resetInput();
   resetCamera();
   resetProjectiles();
@@ -39,16 +41,14 @@ export async function createLevelScreen({ camera, canvas, goTo }) {
     applyActors(world.actorMeshes);
     updateProjectilePool(world.projectilePool, getProjectiles());
     applyHud(overlays.hud);
+    applyDialogue(overlays.dialogueBox);
     applyCamera(camera, cameraLookAtPoint);
   }
 
   function update(rawDelta) {
     const delta = clampFrameDelta(rawDelta);
-    updatePlayer(delta);
-    updateCombat(delta);
-    updateCompanions(delta);
-    resolveLevelOutcome();
-    if (!isPlayingLevel()) {
+    updateLevel(delta);
+    if (shouldLeaveLevel()) {
       goToNextScreen(goTo);
       return;
     }

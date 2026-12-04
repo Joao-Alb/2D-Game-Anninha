@@ -2,26 +2,52 @@ import * as THREE from 'three';
 import { MESSAGE_BACKGROUND_COLOR } from '../config/constants.js';
 import { TEXTS } from '../config/texts.js';
 import { createOverlay, addTextElement, addButton, removeOverlay } from '../objects/overlay.js';
-import { confirmMessage } from '../controllers/gameFlowController.js';
+import { tryConfirmMessage, startMessageDelay, updateMessageDelay, isMessageConfirmKey } from '../controllers/messageController.js';
 import { goToNextScreen } from './navigation.js';
 
 export function createMessageScreen({ goTo, titleKey, bodyKey, buttonKey }) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(MESSAGE_BACKGROUND_COLOR);
 
-  function onButtonClick() {
-    confirmMessage();
-    goToNextScreen(goTo);
+  startMessageDelay();
+
+  function confirmAndLeave() {
+    if (tryConfirmMessage()) {
+      goToNextScreen(goTo);
+    }
   }
+
+  function onKeyDown(event) {
+    if (!isMessageConfirmKey(event.code)) {
+      return;
+    }
+    event.preventDefault();
+    if (!event.repeat) {
+      confirmAndLeave();
+    }
+  }
+
+  function onKeyUp(event) {
+    if (isMessageConfirmKey(event.code)) {
+      event.preventDefault();
+    }
+  }
+
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
 
   const overlay = createOverlay('message-overlay');
   addTextElement(overlay, 'h1', 'message-title', TEXTS[titleKey]);
   addTextElement(overlay, 'p', 'message-body', TEXTS[bodyKey]);
-  addButton(overlay, TEXTS[buttonKey], onButtonClick);
+  addButton(overlay, TEXTS[buttonKey], confirmAndLeave);
 
-  function update() {}
+  function update(delta) {
+    updateMessageDelay(delta);
+  }
 
   function dispose() {
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
     removeOverlay(overlay);
   }
 

@@ -1,10 +1,10 @@
 import { LEVEL_TITLE_SECONDS } from '../config/constants.js';
 import { TEXTS } from '../config/texts.js';
 import { createHud, updateHud, removeHud } from '../objects/hud.js';
+import { createDialogueBox, updateDialogueBox, removeDialogueBox } from '../objects/dialogueBox.js';
 import { createOverlay, addTextElement, setOverlayVariable, removeOverlay } from '../objects/overlay.js';
-import { getPlayer } from '../controllers/levelController.js';
-import { getEngagedEnemy, getEnemyType } from '../controllers/enemyController.js';
-import { getLifeRatio } from '../controllers/damageController.js';
+import { getHudState } from '../controllers/hudController.js';
+import { getCurrentDialogue, getFadeOpacity } from '../controllers/cutsceneController.js';
 
 function createTitleOverlay(level) {
   const overlay = createOverlay('level-title-overlay');
@@ -25,21 +25,21 @@ export function createLevelOverlays(level) {
     titleOverlay: createTitleOverlay(level),
     hintOverlay: createHintOverlay(),
     hud: createHud(TEXTS.playerLifeLabel),
+    dialogueBox: createDialogueBox(),
   };
 }
 
-export function removeLevelOverlays({ titleOverlay, hintOverlay, hud }) {
+export function removeLevelOverlays({ titleOverlay, hintOverlay, hud, dialogueBox }) {
   removeOverlay(titleOverlay);
   removeOverlay(hintOverlay);
   removeHud(hud);
+  removeDialogueBox(dialogueBox);
 }
 
 export function applyHud(hud) {
-  const playerRatio = getLifeRatio(getPlayer());
-  const enemy = getEngagedEnemy();
-  if (!enemy) {
-    updateHud(hud, playerRatio, null, 0);
-    return;
-  }
-  updateHud(hud, playerRatio, TEXTS[getEnemyType(enemy).nameKey], getLifeRatio(enemy));
+  updateHud(hud, getHudState());
+}
+
+export function applyDialogue(dialogueBox) {
+  updateDialogueBox(dialogueBox, getCurrentDialogue(), getFadeOpacity());
 }

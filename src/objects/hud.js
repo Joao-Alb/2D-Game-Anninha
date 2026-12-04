@@ -1,7 +1,9 @@
+import { TEXTS } from '../config/texts.js';
 import { createOverlay, addTextElement, setOverlayHidden, removeOverlay } from './overlay.js';
 
 const NO_VALUE = -1;
 const NO_NAME = null;
+const EMPTY_BAR_RATIO = 0;
 
 function addBar(parent, className) {
   const bar = document.createElement('div');
@@ -69,10 +71,10 @@ function updateEnemyBar(hud, enemyRatio) {
   setFillRatio(hud.enemyFill, enemyRatio);
 }
 
-export function updateHud(hud, playerRatio, enemyName, enemyRatio) {
-  updatePlayerBar(hud, playerRatio);
-  updateEnemyName(hud, enemyName);
-  updateEnemyBar(hud, enemyRatio);
+export function updateHud(hud, hudState) {
+  updatePlayerBar(hud, hudState.playerLifeRatio);
+  updateEnemyName(hud, TEXTS[hudState.enemyNameKey] ?? NO_NAME);
+  updateEnemyBar(hud, hudState.enemyLifeRatio ?? EMPTY_BAR_RATIO);
 }
 
 export function removeHud(hud) {

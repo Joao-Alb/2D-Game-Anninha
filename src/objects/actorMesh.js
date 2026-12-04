@@ -8,12 +8,10 @@ import {
   NOSE_DEPTH,
   NOSE_HEIGHT_RATIO,
   NOSE_COLOR,
-  HIT_FLASH_SCALE_BOOST,
-  DEFEATED_TILT_X,
-  TILT_ROTATION_ORDER,
 } from '../config/constants.js';
-import { ENEMY_STATES } from '../config/enemyTypes.js';
+import { HIT_FLASH_SCALE_BOOST } from '../config/actorAnimation.js';
 import { HIT_FLASH_SECONDS } from '../config/combat.js';
+import { applyActorAnimation } from './actorAnimation.js';
 
 function getCapsuleGeometry(actorId, resourceCache) {
   const { height } = ACTORS[actorId];
@@ -58,24 +56,19 @@ function createModelVisual(model) {
   return visual;
 }
 
-function getHalfDepth(visual, scale) {
+function getHalfDepth(visual) {
   const size = new THREE.Box3().setFromObject(visual).getSize(new THREE.Vector3());
-  return (size.z / 2) * scale;
+  return size.z / 2;
 }
 
 export function createActorMesh(actorId, model, resourceCache) {
-  const { scale } = ACTORS[actorId];
   const actorMesh = new THREE.Group();
   const visual = model ? createModelVisual(model) : createCapsuleVisual(actorId, resourceCache);
   actorMesh.add(visual);
-  actorMesh.rotation.order = TILT_ROTATION_ORDER;
-  actorMesh.scale.setScalar(scale);
-  actorMesh.userData.lyingHeight = getHalfDepth(visual, scale);
+  actorMesh.scale.setScalar(ACTORS[actorId].scale);
+  actorMesh.userData.visual = visual;
+  actorMesh.userData.lyingHeight = getHalfDepth(visual);
   return actorMesh;
-}
-
-function isDefeated(actorState) {
-  return actorState.state === ENEMY_STATES.defeated;
 }
 
 function getHitScale(actorState) {
@@ -84,8 +77,9 @@ function getHitScale(actorState) {
 }
 
 export function updateActorMesh(actorMesh, actorState) {
-  const defeated = isDefeated(actorState);
-  actorMesh.position.set(actorState.x, defeated ? actorMesh.userData.lyingHeight : 0, actorState.z);
-  actorMesh.rotation.set(defeated ? DEFEATED_TILT_X : 0, actorState.facing, 0);
+  actorMesh.visible = actorState.visible;
+  actorMesh.position.set(actorState.x, 0, actorState.z);
+  actorMesh.rotation.y = actorState.facing;
   actorMesh.scale.setScalar(getHitScale(actorState));
+  applyActorAnimation(actorMesh.userData.visual, actorState, actorMesh.userData.lyingHeight);
 }

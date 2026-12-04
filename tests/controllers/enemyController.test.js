@@ -4,11 +4,12 @@ import {
   damageEnemy,
   getEngagedEnemy,
   getEnemies,
-  isEnemyAlive,
 } from '../../src/controllers/enemyController.js';
-import { updateDamageTimers } from '../../src/controllers/damageController.js';
+import { updateDamageTimers, isAlive } from '../../src/controllers/damageController.js';
 import { startLevel, getActorById, getPlayer } from '../../src/controllers/levelController.js';
 import { ENEMY_TYPES, ENEMY_STATES } from '../../src/config/enemyTypes.js';
+import { ACTOR_POSES } from '../../src/config/actors.js';
+import { DEFEAT_FALL_SECONDS } from '../../src/config/actorAnimation.js';
 import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
 
 const ROBOT = ENEMY_TYPES.robot;
@@ -165,6 +166,13 @@ describe('enemy damage and defeat', () => {
     expect(enemy.hitFlashRemaining).toBeGreaterThan(0);
   });
 
+  it('takes damage from consecutive hits without invulnerability', () => {
+    const enemy = startWithEnemyAt(OUTSIDE_AGGRO_X);
+    damageEnemy(enemy, 2);
+    damageEnemy(enemy, 3);
+    expect(enemy.life).toBe(ROBOT.maxLife - 5);
+  });
+
   it('starts chasing when damaged from far away', () => {
     const enemy = startWithEnemyAt(OUTSIDE_AGGRO_X);
     damageEnemy(enemy, 1);
@@ -176,7 +184,29 @@ describe('enemy damage and defeat', () => {
     damageEnemy(enemy, HUGE_DAMAGE);
     expect(enemy.life).toBe(0);
     expect(enemy.state).toBe(ENEMY_STATES.defeated);
-    expect(isEnemyAlive(enemy)).toBe(false);
+    expect(isAlive(enemy)).toBe(false);
+  });
+
+  it('lies down when defeated and falls over time', () => {
+    const enemy = startWithEnemyAt(OUTSIDE_AGGRO_X);
+    expect(enemy.pose).toBe(ACTOR_POSES.standing);
+    damageEnemy(enemy, HUGE_DAMAGE);
+    expect(enemy.pose).toBe(ACTOR_POSES.lying);
+    expect(enemy.animation).toEqual({ name: 'fall', elapsed: 0, duration: DEFEAT_FALL_SECONDS });
+  });
+
+  it('does not restart the fall when the defeated enemy is updated again', () => {
+    const enemy = startWithEnemyAt(OUTSIDE_AGGRO_X);
+    damageEnemy(enemy, HUGE_DAMAGE);
+    enemy.animation.elapsed = 0.3;
+    updateEnemies(FRAME_SECONDS);
+    expect(enemy.animation.elapsed).toBe(0.3);
+  });
+
+  it('stays standing while alive', () => {
+    const enemy = startChasingAt(ROBOT.attackRange + 10);
+    runFrames(5);
+    expect(enemy.pose).toBe(ACTOR_POSES.standing);
   });
 
   it('becomes defeated on update when its life was already zero', () => {
