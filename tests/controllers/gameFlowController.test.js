@@ -10,15 +10,18 @@ import {
   retryLevel,
   confirmMessage,
   handleTestKey,
+  resolveLevelOutcome,
   isPlayingLevel,
   getFirstLevel,
   getNextScreen,
 } from '../../src/controllers/gameFlowController.js';
 import { MESSAGE_SCREENS, FLOW_STAGES, TEST_KEYS } from '../../src/config/flow.js';
+import { isLevelWon, isLevelLost } from '../../src/controllers/objectiveController.js';
 
 const { mockLevels } = vi.hoisted(() => ({ mockLevels: [] }));
 
 vi.mock('../../src/config/levels/index.js', () => ({ LEVELS: mockLevels }));
+vi.mock('../../src/controllers/objectiveController.js');
 
 const FIRST_LEVEL = { id: 'first' };
 const SECOND_LEVEL = { id: 'second' };
@@ -172,6 +175,56 @@ describe('handleTestKey', () => {
     handleTestKey('KeyW');
     expect(isPlayingLevel()).toBe(true);
     expect(getNextScreen().name).toBe('level');
+  });
+});
+
+describe('resolveLevelOutcome', () => {
+  beforeEach(() => {
+    useLevels(FIRST_LEVEL);
+    resetGameFlow();
+    startGame();
+    isLevelWon.mockReturnValue(false);
+    isLevelLost.mockReturnValue(false);
+  });
+
+  it('keeps playing while the level is neither won nor lost', () => {
+    resolveLevelOutcome();
+    expect(isPlayingLevel()).toBe(true);
+  });
+
+  it('completes the level when it is won', () => {
+    isLevelWon.mockReturnValue(true);
+    resolveLevelOutcome();
+    expect(getNextScreen().params).toEqual(MESSAGE_SCREENS[FLOW_STAGES.victory]);
+  });
+
+  it('fails the level when it is lost', () => {
+    isLevelLost.mockReturnValue(true);
+    resolveLevelOutcome();
+    expect(getNextScreen().params).toEqual(MESSAGE_SCREENS[FLOW_STAGES.defeat]);
+  });
+
+  it('prefers the victory when the level is won and lost at the same time', () => {
+    isLevelWon.mockReturnValue(true);
+    isLevelLost.mockReturnValue(true);
+    resolveLevelOutcome();
+    expect(getNextScreen().params).toEqual(MESSAGE_SCREENS[FLOW_STAGES.victory]);
+  });
+
+  it('does not change the stage once the level is already over', () => {
+    isLevelWon.mockReturnValue(true);
+    resolveLevelOutcome();
+    isLevelWon.mockReturnValue(false);
+    isLevelLost.mockReturnValue(true);
+    resolveLevelOutcome();
+    expect(getNextScreen().params).toEqual(MESSAGE_SCREENS[FLOW_STAGES.victory]);
+  });
+
+  it('does nothing outside a level', () => {
+    resetGameFlow();
+    isLevelWon.mockReturnValue(true);
+    resolveLevelOutcome();
+    expect(getNextScreen().name).toBe('intro');
   });
 });
 

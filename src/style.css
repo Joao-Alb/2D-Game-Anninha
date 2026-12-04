@@ -107,6 +107,56 @@ canvas {
   pointer-events: none;
 }
 
+.hud-overlay {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 1rem;
+  padding: 1.2rem;
+  pointer-events: none;
+  text-align: left;
+}
+
+.hud-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: clamp(10rem, 24vw, 18rem);
+}
+
+.hud-enemy-panel {
+  align-self: center;
+  width: clamp(14rem, 40vw, 30rem);
+  text-align: center;
+}
+
+.hud-label {
+  font-size: clamp(0.9rem, 1.6vw, 1.2rem);
+  font-weight: bold;
+}
+
+.hud-bar {
+  height: 1rem;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.55);
+  border: 2px solid #fff7e6;
+  border-radius: 999px;
+}
+
+.hud-bar-fill {
+  --life-ratio: 1;
+  width: calc(var(--life-ratio) * 100%);
+  height: 100%;
+  transition: width 0.15s ease-out;
+}
+
+.hud-player-bar .hud-bar-fill {
+  background: #5ddf7a;
+}
+
+.hud-enemy-bar .hud-bar-fill {
+  background: #e8554a;
+}
+
 .overlay-hidden {
   display: none;
 }

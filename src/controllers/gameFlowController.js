@@ -1,5 +1,6 @@
 import { LEVELS } from '../config/levels/index.js';
 import { FLOW_STAGES, MESSAGE_SCREENS, SCREEN_NAMES, TEST_KEYS } from '../config/flow.js';
+import { isLevelWon, isLevelLost } from './objectiveController.js';
 
 let currentStage = FLOW_STAGES.intro;
 let currentLevelIndex = 0;
@@ -43,6 +44,19 @@ export function completeLevel() {
 export function failLevel() {
   if (isInStage(FLOW_STAGES.level)) {
     currentStage = FLOW_STAGES.defeat;
+  }
+}
+
+export function resolveLevelOutcome() {
+  if (!isInStage(FLOW_STAGES.level)) {
+    return;
+  }
+  if (isLevelWon()) {
+    completeLevel();
+    return;
+  }
+  if (isLevelLost()) {
+    failLevel();
   }
 }
 

@@ -1,14 +1,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   resetCamera,
-  setCameraControlActive,
   rotateCamera,
   getCameraYaw,
+  getCameraForward,
+  getCameraRight,
   getCameraPitch,
   getCameraPose,
   setCameraOverride,
 } from '../../src/controllers/cameraController.js';
-import { resetInput, setInputEnabled } from '../../src/controllers/inputController.js';
+import { resetInput, setInputEnabled, setPointerLocked } from '../../src/controllers/inputController.js';
 import {
   CAMERA_DISTANCE,
   CAMERA_LOOK_HEIGHT,
@@ -30,7 +31,7 @@ describe('cameraController', () => {
   beforeEach(() => {
     resetInput();
     resetCamera();
-    setCameraControlActive(true);
+    setPointerLocked(true);
   });
 
   it('starts with the default yaw and pitch', () => {
@@ -62,7 +63,7 @@ describe('cameraController', () => {
   });
 
   it('ignores the mouse while the pointer is not locked', () => {
-    setCameraControlActive(false);
+    setPointerLocked(false);
     rotateCamera(SMALL_MOVEMENT, SMALL_MOVEMENT);
     expect(getCameraYaw()).toBe(CAMERA_DEFAULT_YAW);
     expect(getCameraPitch()).toBe(CAMERA_DEFAULT_PITCH);
@@ -118,5 +119,19 @@ describe('cameraController', () => {
     expect(getCameraYaw()).toBe(CAMERA_DEFAULT_YAW);
     expect(getCameraPitch()).toBe(CAMERA_DEFAULT_PITCH);
     expect(getCameraPose(TARGET)).not.toEqual(OVERRIDE_POSE);
+  });
+
+  it('points forward away from the camera and right of it with yaw zero', () => {
+    expect(getCameraForward().x).toBeCloseTo(0, PRECISION_DIGITS);
+    expect(getCameraForward().z).toBeCloseTo(-1, PRECISION_DIGITS);
+    expect(getCameraRight().x).toBeCloseTo(1, PRECISION_DIGITS);
+    expect(getCameraRight().z).toBeCloseTo(0, PRECISION_DIGITS);
+  });
+
+  it('turns forward and right together when the camera turns', () => {
+    rotateCamera(-QUARTER_TURN / CAMERA_MOUSE_SENSITIVITY, 0);
+    expect(getCameraForward().x).toBeCloseTo(-1, PRECISION_DIGITS);
+    expect(getCameraForward().z).toBeCloseTo(0, PRECISION_DIGITS);
+    expect(getCameraRight().z).toBeCloseTo(-1, PRECISION_DIGITS);
   });
 });

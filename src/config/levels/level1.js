@@ -9,12 +9,13 @@ export const level1 = {
   groundColor: 0x2a2a30,
   groundSize: 140,
   bounds: { minX: -30, maxX: 30, minZ: -30, maxZ: 30 },
+  playerWeapon: 'popcorn',
   player: { actorId: 'ela', x: 0, z: 22, facing: FACING_TOWARD_SCREEN },
   companions: [
     { id: 'eu1', actorId: 'eu', x: -3, z: 24, facing: FACING_TOWARD_SCREEN },
   ],
   enemies: [
-    { id: 'robo1', type: 'robot', x: 0, z: -28, facing: FACING_TOWARD_CAMERA },
+    { id: 'robo1', type: 'robot', x: 0, z: -16, facing: FACING_TOWARD_CAMERA },
   ],
   scenery: [
     { prefab: 'driveInScreen', x: 0, z: -24 },

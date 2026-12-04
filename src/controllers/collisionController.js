@@ -58,8 +58,12 @@ const OVERLAP_CHECKS = {
   circle: overlapsCircle,
 };
 
-function isBlocked(point, radius, obstacles) {
+export function isPositionBlocked(point, radius, obstacles) {
   return obstacles.some((obstacle) => OVERLAP_CHECKS[obstacle.type](point, radius, obstacle));
+}
+
+export function isOutsideBounds(point, bounds) {
+  return point.x < bounds.minX || point.x > bounds.maxX || point.z < bounds.minZ || point.z > bounds.maxZ;
 }
 
 function clampToBounds(point, radius, bounds) {
@@ -71,15 +75,15 @@ function clampToBounds(point, radius, bounds) {
 
 export function resolveMovement(from, to, radius, obstacles, bounds) {
   const target = clampToBounds(to, radius, bounds);
-  if (!isBlocked(target, radius, obstacles)) {
+  if (!isPositionBlocked(target, radius, obstacles)) {
     return target;
   }
   const slideAlongX = { x: target.x, z: from.z };
-  if (!isBlocked(slideAlongX, radius, obstacles)) {
+  if (!isPositionBlocked(slideAlongX, radius, obstacles)) {
     return slideAlongX;
   }
   const slideAlongZ = { x: from.x, z: target.z };
-  if (!isBlocked(slideAlongZ, radius, obstacles)) {
+  if (!isPositionBlocked(slideAlongZ, radius, obstacles)) {
     return slideAlongZ;
   }
   return { x: from.x, z: from.z };

@@ -1,18 +1,23 @@
 import { ACTOR_ROLES, PLAYER_ID } from '../config/actors.js';
-import { ENEMY_TYPES } from '../config/enemyTypes.js';
+import { ENEMY_TYPES, ENEMY_STATES } from '../config/enemyTypes.js';
+import { PROJECTILE_TYPES } from '../config/projectileTypes.js';
+import { PLAYER_MAX_LIFE } from '../config/combat.js';
 import { getSolidSceneryItems } from './sceneryController.js';
 import { buildObstacles } from './collisionController.js';
 
 let actors = [];
 let levelObstacles = [];
 let levelBounds = null;
+let levelObjective = null;
+let playerWeaponId = null;
 
 function buildActor({ id, actorId, role, x, z, facing }) {
-  return { id, actorId, role, x, z, facing, moving: false };
+  return { id, actorId, role, x, z, facing, moving: false, hitFlashRemaining: 0, invulnerableRemaining: 0 };
 }
 
 function buildPlayer(level) {
-  return buildActor({ ...level.player, id: PLAYER_ID, role: ACTOR_ROLES.player });
+  const player = buildActor({ ...level.player, id: PLAYER_ID, role: ACTOR_ROLES.player });
+  return { ...player, life: PLAYER_MAX_LIFE, maxLife: PLAYER_MAX_LIFE };
 }
 
 function buildCompanion(companion) {
@@ -28,7 +33,16 @@ function isKnownEnemyType(enemy) {
 }
 
 function buildEnemy(enemy) {
-  return buildActor({ ...enemy, actorId: ENEMY_TYPES[enemy.type].actorId, role: ACTOR_ROLES.enemy });
+  const enemyType = ENEMY_TYPES[enemy.type];
+  const actor = buildActor({ ...enemy, actorId: enemyType.actorId, role: ACTOR_ROLES.enemy });
+  return {
+    ...actor,
+    type: enemy.type,
+    life: enemyType.maxLife,
+    maxLife: enemyType.maxLife,
+    state: ENEMY_STATES.idle,
+    attackCooldownRemaining: 0,
+  };
 }
 
 function buildActors(level) {
@@ -41,10 +55,23 @@ function uniqueActorIds(actorList) {
   return [...new Set(actorList.map((actor) => actor.actorId))];
 }
 
+function resolvePlayerWeaponId(level) {
+  if (level.playerWeapon === undefined) {
+    return null;
+  }
+  if (PROJECTILE_TYPES[level.playerWeapon]) {
+    return level.playerWeapon;
+  }
+  console.warn(`Player weapon ignored: unknown projectile type "${level.playerWeapon}"`);
+  return null;
+}
+
 export function startLevel(level) {
   actors = buildActors(level);
   levelObstacles = buildObstacles(getSolidSceneryItems(level));
   levelBounds = level.bounds;
+  levelObjective = level.objective ?? null;
+  playerWeaponId = resolvePlayerWeaponId(level);
 }
 
 export function getLevelObstacles() {
@@ -53,6 +80,14 @@ export function getLevelObstacles() {
 
 export function getLevelBounds() {
   return levelBounds;
+}
+
+export function getLevelObjective() {
+  return levelObjective;
+}
+
+export function getPlayerWeaponId() {
+  return playerWeaponId;
 }
 
 export function getActors() {

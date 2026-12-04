@@ -1,0 +1,12 @@
+export const PROJECTILE_TYPES = {
+  popcorn: {
+    speed: 32,
+    radius: 0.4,
+    damage: 1,
+    maxDistance: 40,
+    cooldown: 0.22,
+    height: 1.2,
+    color: 0xfff1b0,
+    size: 0.35,
+  },
+};

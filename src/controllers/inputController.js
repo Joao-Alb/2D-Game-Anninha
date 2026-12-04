@@ -1,16 +1,22 @@
-import { CONTROLS } from '../config/controls.js';
+import { CONTROLS, MOUSE_BUTTON_CODES } from '../config/controls.js';
 
 const pressedKeys = new Set();
+const freshPresses = new Set();
 let inputEnabled = true;
+let pointerLocked = false;
 
 function isControlKey(code) {
   return Object.values(CONTROLS).some((codes) => codes.includes(code));
 }
 
 export function pressKey(code) {
-  if (isControlKey(code)) {
-    pressedKeys.add(code);
+  if (!isControlKey(code)) {
+    return;
   }
+  if (inputEnabled && !pressedKeys.has(code)) {
+    freshPresses.add(code);
+  }
+  pressedKeys.add(code);
 }
 
 export function releaseKey(code) {
@@ -19,6 +25,26 @@ export function releaseKey(code) {
 
 export function releaseAllKeys() {
   pressedKeys.clear();
+  freshPresses.clear();
+}
+
+export function pressMouseButton(button) {
+  const code = MOUSE_BUTTON_CODES[button];
+  if (code && pointerLocked) {
+    pressKey(code);
+  }
+}
+
+export function releaseMouseButton(button) {
+  releaseKey(MOUSE_BUTTON_CODES[button]);
+}
+
+export function setPointerLocked(locked) {
+  pointerLocked = locked;
+}
+
+export function isPointerLocked() {
+  return pointerLocked;
 }
 
 export function setInputEnabled(enabled) {
@@ -30,12 +56,19 @@ export function isInputEnabled() {
 }
 
 export function resetInput() {
-  pressedKeys.clear();
+  releaseAllKeys();
   inputEnabled = true;
+  pointerLocked = false;
 }
 
 export function isActionPressed(action) {
   return inputEnabled && CONTROLS[action].some((code) => pressedKeys.has(code));
+}
+
+export function consumeActionPress(action) {
+  const freshCodes = CONTROLS[action].filter((code) => freshPresses.has(code));
+  freshCodes.forEach((code) => freshPresses.delete(code));
+  return inputEnabled && freshCodes.length > 0;
 }
 
 function getActionValue(action) {

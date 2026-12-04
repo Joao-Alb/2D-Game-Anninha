@@ -51,9 +51,13 @@ window.addEventListener('resize', onWindowResize);
 
 function animate(timestamp) {
   timer.update(timestamp);
-  if (activeScreen) {
-    activeScreen.update(timer.getDelta());
-    renderer.render(activeScreen.scene, camera);
+  const screen = activeScreen;
+  if (!screen) {
+    return;
+  }
+  screen.update(timer.getDelta());
+  if (screen === activeScreen) {
+    renderer.render(screen.scene, camera);
   }
 }
 renderer.setAnimationLoop(animate);

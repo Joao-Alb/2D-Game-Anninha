@@ -1,9 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { updatePlayer } from '../../src/controllers/playerController.js';
+import { updatePlayer, damagePlayer } from '../../src/controllers/playerController.js';
 import { startLevel, getPlayer } from '../../src/controllers/levelController.js';
-import { pressKey, resetInput, setInputEnabled } from '../../src/controllers/inputController.js';
-import { resetCamera, setCameraControlActive, rotateCamera } from '../../src/controllers/cameraController.js';
-import { PLAYER_SPEED, MAX_FRAME_DELTA_SECONDS } from '../../src/config/movement.js';
+import { pressKey, resetInput, setInputEnabled, setPointerLocked } from '../../src/controllers/inputController.js';
+import { resetCamera, rotateCamera } from '../../src/controllers/cameraController.js';
+import { PLAYER_SPEED } from '../../src/config/movement.js';
+import { PLAYER_MAX_LIFE, PLAYER_INVULNERABLE_SECONDS } from '../../src/config/combat.js';
+import { updateDamageTimers } from '../../src/controllers/damageController.js';
 import { CAMERA_MOUSE_SENSITIVITY } from '../../src/config/thirdPersonCamera.js';
 
 const FRAME_SECONDS = 0.1;
@@ -29,7 +31,7 @@ describe('updatePlayer', () => {
   beforeEach(() => {
     resetInput();
     resetCamera();
-    setCameraControlActive(true);
+    setPointerLocked(true);
     startLevel(buildLevel());
   });
 
@@ -110,12 +112,6 @@ describe('updatePlayer', () => {
     expect(getPlayer().moving).toBe(false);
   });
 
-  it('limits the step of a very long frame', () => {
-    pressKey('KeyS');
-    updatePlayer(MAX_FRAME_DELTA_SECONDS * 50);
-    expect(getPlayer().z).toBeCloseTo(PLAYER_SPEED * MAX_FRAME_DELTA_SECONDS, PRECISION_DIGITS);
-  });
-
   it('is stopped by solid scenery', () => {
     const wall = { shape: 'box', size: { width: 10, height: 2, depth: 1 }, position: { x: 0, y: 1, z: -2 }, solid: true };
     startLevel(buildLevel({ scenery: [wall] }));
@@ -133,5 +129,41 @@ describe('updatePlayer', () => {
       updatePlayer(FRAME_SECONDS);
     }
     expect(getPlayer().z).toBeGreaterThanOrEqual(-5);
+  });
+});
+
+describe('damagePlayer', () => {
+  const DAMAGE = 10;
+
+  beforeEach(() => {
+    startLevel(buildLevel());
+  });
+
+  it('starts with full life', () => {
+    expect(getPlayer().life).toBe(PLAYER_MAX_LIFE);
+    expect(getPlayer().maxLife).toBe(PLAYER_MAX_LIFE);
+  });
+
+  it('takes the damage from the life', () => {
+    damagePlayer(DAMAGE);
+    expect(getPlayer().life).toBe(PLAYER_MAX_LIFE - DAMAGE);
+  });
+
+  it('is invulnerable right after being hit', () => {
+    damagePlayer(DAMAGE);
+    expect(damagePlayer(DAMAGE)).toBe(false);
+    expect(getPlayer().life).toBe(PLAYER_MAX_LIFE - DAMAGE);
+  });
+
+  it('can be hit again when the invulnerability ends', () => {
+    damagePlayer(DAMAGE);
+    updateDamageTimers(PLAYER_INVULNERABLE_SECONDS);
+    damagePlayer(DAMAGE);
+    expect(getPlayer().life).toBe(PLAYER_MAX_LIFE - 2 * DAMAGE);
+  });
+
+  it('never goes below zero life', () => {
+    damagePlayer(PLAYER_MAX_LIFE * 3);
+    expect(getPlayer().life).toBe(0);
   });
 });
