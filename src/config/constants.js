@@ -1,10 +1,26 @@
-export const BACKGROUND_COLOR = 0x202025;
-export const CUBE_COLOR = 0x44aa88;
-export const CUBE_SIZE = 1;
-export const CUBE_ROTATION_SPEED = 1;
-export const LIGHT_COLOR = 0xffffff;
-export const LIGHT_INTENSITY = 3;
-export const AMBIENT_LIGHT_INTENSITY = 0.4;
-export const LIGHT_POSITION_X = 1;
-export const LIGHT_POSITION_Y = 2;
-export const LIGHT_POSITION_Z = 4;
+export const INTRO_BACKGROUND_COLOR = 0x05060d;
+export const MESSAGE_BACKGROUND_COLOR = 0x05060d;
+
+export const MOON_LIGHT_COLOR = 0xd6deff;
+export const MOON_LIGHT_INTENSITY = 2.6;
+export const MOON_LIGHT_POSITION = { x: -30, y: 50, z: 20 };
+export const HEMISPHERE_SKY_COLOR = 0x99a6cc;
+export const HEMISPHERE_GROUND_COLOR = 0x1a1a24;
+export const HEMISPHERE_LIGHT_INTENSITY = 1.8;
+
+export const FOG_NEAR = 60;
+export const FOG_FAR = 180;
+
+export const CYLINDER_SEGMENTS = 12;
+export const SCENERY_GLOW_INTENSITY = 0.8;
+
+export const CAPSULE_RADIUS_RATIO = 0.25;
+export const CAPSULE_RADIAL_SEGMENTS = 12;
+export const CAPSULE_CAP_SEGMENTS = 6;
+export const NOSE_SIZE = 0.2;
+export const NOSE_DEPTH = 0.3;
+export const NOSE_HEIGHT_RATIO = 0.8;
+export const NOSE_COLOR = 0xffffff;
+
+export const LEVEL_TITLE_SECONDS = 4;
+export const GROUND_ROTATION_X = -Math.PI / 2;

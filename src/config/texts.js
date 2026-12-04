@@ -1,0 +1,15 @@
+export const TEXTS = {
+  introMessage: 'Fiz um jogo de como eu me lembro da nossa história. Me perdoa se algo saiu distorcido.',
+  startButton: 'Começar',
+  victoryTitle: 'Conseguimos!',
+  victoryBody: 'Pelo menos foi assim que eu me lembro.',
+  continueButton: 'Continuar',
+  defeatTitle: 'Ops, não foi bem assim...',
+  defeatBody: 'Na minha memória a gente sempre tenta de novo.',
+  retryButton: 'Tentar de novo',
+  endingTitle: 'Fim... por enquanto',
+  endingBody: 'Obrigado por reviver a nossa história comigo.',
+  restartButton: 'Jogar de novo',
+  level1Title: 'Ano 1',
+  level1Subtitle: 'O drive-in',
+};

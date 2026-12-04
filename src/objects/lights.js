@@ -1,9 +1,16 @@
 import * as THREE from 'three';
-import { LIGHT_COLOR, LIGHT_INTENSITY, AMBIENT_LIGHT_INTENSITY, LIGHT_POSITION_X, LIGHT_POSITION_Y, LIGHT_POSITION_Z } from '../config/constants.js';
+import {
+  MOON_LIGHT_COLOR,
+  MOON_LIGHT_INTENSITY,
+  MOON_LIGHT_POSITION,
+  HEMISPHERE_SKY_COLOR,
+  HEMISPHERE_GROUND_COLOR,
+  HEMISPHERE_LIGHT_INTENSITY,
+} from '../config/constants.js';
 
 export function createLights() {
-  const directionalLight = new THREE.DirectionalLight(LIGHT_COLOR, LIGHT_INTENSITY);
-  directionalLight.position.set(LIGHT_POSITION_X, LIGHT_POSITION_Y, LIGHT_POSITION_Z);
-  const ambientLight = new THREE.AmbientLight(LIGHT_COLOR, AMBIENT_LIGHT_INTENSITY);
-  return [directionalLight, ambientLight];
+  const moonLight = new THREE.DirectionalLight(MOON_LIGHT_COLOR, MOON_LIGHT_INTENSITY);
+  moonLight.position.set(MOON_LIGHT_POSITION.x, MOON_LIGHT_POSITION.y, MOON_LIGHT_POSITION.z);
+  const hemisphereLight = new THREE.HemisphereLight(HEMISPHERE_SKY_COLOR, HEMISPHERE_GROUND_COLOR, HEMISPHERE_LIGHT_INTENSITY);
+  return [moonLight, hemisphereLight];
 }

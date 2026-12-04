@@ -1,5 +1,11 @@
 export default [
   {
+    files: ['src/main.js'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['./controllers/*', './repositories/*', './connectors/*', './mappers/*', './models/*'] }],
+    },
+  },
+  {
     files: ['src/controllers/**/*.js'],
     rules: {
       'no-restricted-imports': ['error', { patterns: ['three', 'three/*', '../screens/*', '../objects/*'] }],
