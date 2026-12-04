@@ -1,0 +1,10 @@
+export const BACKGROUND_COLOR = 0x202025;
+export const CUBE_COLOR = 0x44aa88;
+export const CUBE_SIZE = 1;
+export const CUBE_ROTATION_SPEED = 1;
+export const LIGHT_COLOR = 0xffffff;
+export const LIGHT_INTENSITY = 3;
+export const AMBIENT_LIGHT_INTENSITY = 0.4;
+export const LIGHT_POSITION_X = 1;
+export const LIGHT_POSITION_Y = 2;
+export const LIGHT_POSITION_Z = 4;
