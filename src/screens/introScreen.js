@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { INTRO_BACKGROUND_COLOR } from '../config/constants.js';
-import { ACTOR_IDS } from '../config/actors.js';
 import { TEXTS } from '../config/texts.js';
 import { createOverlay, addTextElement, addButton, removeOverlay } from '../objects/overlay.js';
-import { startGame } from '../controllers/gameFlowController.js';
+import { startGame, getFirstLevel } from '../controllers/gameFlowController.js';
+import { getActorIdsOfLevel } from '../controllers/levelController.js';
 import { loadActorModels } from '../controllers/assetController.js';
 import { goToNextScreen } from './navigation.js';
 
@@ -11,7 +11,7 @@ export function createIntroScreen({ goTo }) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(INTRO_BACKGROUND_COLOR);
 
-  loadActorModels(ACTOR_IDS);
+  loadActorModels(getActorIdsOfLevel(getFirstLevel()));
 
   function onStartClick() {
     startGame();

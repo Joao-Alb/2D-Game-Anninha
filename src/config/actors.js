@@ -19,4 +19,10 @@ export const ACTORS = {
   },
 };
 
-export const ACTOR_IDS = Object.keys(ACTORS);
+export const PLAYER_ID = 'player';
+
+export const ACTOR_ROLES = {
+  player: 'player',
+  companion: 'companion',
+  enemy: 'enemy',
+};

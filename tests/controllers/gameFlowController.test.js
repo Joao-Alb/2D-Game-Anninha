@@ -10,6 +10,8 @@ import {
   retryLevel,
   confirmMessage,
   handleTestKey,
+  isPlayingLevel,
+  getFirstLevel,
   getNextScreen,
 } from '../../src/controllers/gameFlowController.js';
 import { MESSAGE_SCREENS, FLOW_STAGES, TEST_KEYS } from '../../src/config/flow.js';
@@ -155,17 +157,44 @@ describe('handleTestKey', () => {
   });
 
   it('completes the level with the victory key', () => {
-    expect(handleTestKey(TEST_KEYS.victory)).toBe(true);
+    handleTestKey(TEST_KEYS.victory);
+    expect(isPlayingLevel()).toBe(false);
     expect(getNextScreen().params).toEqual(MESSAGE_SCREENS[FLOW_STAGES.victory]);
   });
 
   it('fails the level with the defeat key', () => {
-    expect(handleTestKey(TEST_KEYS.defeat)).toBe(true);
+    handleTestKey(TEST_KEYS.defeat);
+    expect(isPlayingLevel()).toBe(false);
     expect(getNextScreen().params).toEqual(MESSAGE_SCREENS[FLOW_STAGES.defeat]);
   });
 
   it('keeps playing when another key is pressed', () => {
-    expect(handleTestKey('KeyW')).toBe(false);
+    handleTestKey('KeyW');
+    expect(isPlayingLevel()).toBe(true);
     expect(getNextScreen().name).toBe('level');
+  });
+});
+
+describe('isPlayingLevel', () => {
+  beforeEach(() => {
+    useLevels(FIRST_LEVEL);
+    resetGameFlow();
+  });
+
+  it('is false on the intro and true while a level is played', () => {
+    expect(isPlayingLevel()).toBe(false);
+    startGame();
+    expect(isPlayingLevel()).toBe(true);
+  });
+});
+
+describe('getFirstLevel', () => {
+  it('returns the first level even when a later one is current', () => {
+    useLevels(FIRST_LEVEL, SECOND_LEVEL);
+    resetGameFlow();
+    startGame();
+    completeLevel();
+    confirmMessage();
+    expect(getFirstLevel()).toBe(FIRST_LEVEL);
   });
 });

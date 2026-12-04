@@ -24,3 +24,5 @@ export const NOSE_COLOR = 0xffffff;
 
 export const LEVEL_TITLE_SECONDS = 4;
 export const GROUND_ROTATION_X = -Math.PI / 2;
+export const SCENERY_ROTATION_ORDER = 'YXZ';
+export const DEFAULT_PREFAB_BODY_COLOR = 0xffffff;

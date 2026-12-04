@@ -32,5 +32,5 @@ export const SCREEN_NAMES = {
 
 export const TEST_KEYS = {
   victory: 'KeyV',
-  defeat: 'KeyF',
+  defeat: 'KeyL',
 };

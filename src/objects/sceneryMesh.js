@@ -1,8 +1,5 @@
 import * as THREE from 'three';
-import { CYLINDER_SEGMENTS, SCENERY_GLOW_INTENSITY } from '../config/constants.js';
-import { createResourceCache } from './resourceCache.js';
-
-const resourceCache = createResourceCache();
+import { CYLINDER_SEGMENTS, SCENERY_GLOW_INTENSITY, SCENERY_ROTATION_ORDER } from '../config/constants.js';
 
 const GEOMETRY_FACTORIES = {
   box: (size) => new THREE.BoxGeometry(size.width, size.height, size.depth),
@@ -10,7 +7,7 @@ const GEOMETRY_FACTORIES = {
   plane: (size) => new THREE.PlaneGeometry(size.width, size.height),
 };
 
-function getGeometry(item) {
+function getGeometry(item, resourceCache) {
   const createGeometry = GEOMETRY_FACTORIES[item.shape];
   if (!createGeometry) {
     throw new Error(`Unknown scenery shape: ${item.shape}`);
@@ -28,19 +25,15 @@ function createMaterial(item) {
   return material;
 }
 
-function getMaterial(item) {
+function getMaterial(item, resourceCache) {
   const key = `material:${item.color}:${Boolean(item.glows)}`;
   return resourceCache.getOrCreate(key, () => createMaterial(item));
 }
 
-export function createSceneryMesh(item) {
-  const mesh = new THREE.Mesh(getGeometry(item), getMaterial(item));
+export function createSceneryMesh(item, resourceCache) {
+  const mesh = new THREE.Mesh(getGeometry(item, resourceCache), getMaterial(item, resourceCache));
   mesh.position.set(item.position.x, item.position.y, item.position.z);
-  mesh.rotation.order = 'YXZ';
+  mesh.rotation.order = SCENERY_ROTATION_ORDER;
   mesh.rotation.set(item.rotationX ?? 0, item.rotationY ?? 0, 0);
   return mesh;
-}
-
-export function disposeSceneryCache() {
-  resourceCache.disposeAll();
 }

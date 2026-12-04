@@ -9,6 +9,10 @@ export function resetGameFlow() {
   currentLevelIndex = 0;
 }
 
+export function getFirstLevel() {
+  return LEVELS[0];
+}
+
 export function getCurrentLevel() {
   return LEVELS[currentLevelIndex];
 }
@@ -60,9 +64,13 @@ function continueAfterVictory() {
 export function confirmMessage() {
   if (isInStage(FLOW_STAGES.victory)) {
     continueAfterVictory();
-  } else if (isInStage(FLOW_STAGES.defeat)) {
+    return;
+  }
+  if (isInStage(FLOW_STAGES.defeat)) {
     retryLevel();
-  } else if (isInStage(FLOW_STAGES.ending)) {
+    return;
+  }
+  if (isInStage(FLOW_STAGES.ending)) {
     resetGameFlow();
   }
 }
@@ -70,11 +78,15 @@ export function confirmMessage() {
 export function handleTestKey(code) {
   if (code === TEST_KEYS.victory) {
     completeLevel();
+    return;
   }
   if (code === TEST_KEYS.defeat) {
     failLevel();
   }
-  return !isInStage(FLOW_STAGES.level);
+}
+
+export function isPlayingLevel() {
+  return isInStage(FLOW_STAGES.level);
 }
 
 export function getNextScreen() {
