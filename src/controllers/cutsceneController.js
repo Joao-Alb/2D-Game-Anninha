@@ -6,9 +6,6 @@ import { advanceDialogue, hideDialogue } from './dialogueController.js';
 import { resetFade } from './fadeController.js';
 import { buildRuntimeSteps, startStep, updateStep, finishStep } from './cutsceneSteps.js';
 
-export { advanceDialogue, getCurrentDialogue } from './dialogueController.js';
-export { getFadeOpacity } from './fadeController.js';
-
 const NO_TIME_LEFT = 0;
 
 let pendingSteps = [];

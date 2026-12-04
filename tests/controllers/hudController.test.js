@@ -54,4 +54,12 @@ describe('getHudState', () => {
     expect(getHudState().enemyNameKey).toBeNull();
     expect(getHudState().enemyLifeRatio).toBeNull();
   });
+
+  it('does not show an invisible enemy', () => {
+    const robot = getActorById('robo1');
+    robot.state = ENEMY_STATES.chasing;
+    robot.visible = false;
+    expect(getHudState().enemyNameKey).toBeNull();
+    expect(getHudState().enemyLifeRatio).toBeNull();
+  });
 });

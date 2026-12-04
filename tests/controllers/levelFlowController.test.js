@@ -39,7 +39,7 @@ const VICTORY_STEPS = [
   { type: 'teleport', actorId: 'ela', x: 9, z: 9 },
 ];
 
-function buildLevel(cutscenes) {
+function buildLevel(cutscenes, triggers) {
   return {
     bounds: WIDE_BOUNDS,
     scenery: [],
@@ -47,6 +47,7 @@ function buildLevel(cutscenes) {
     companions: [{ id: 'eu1', actorId: 'eu', x: 3, z: 0, facing: 0 }],
     enemies: [{ id: 'robo1', type: 'robot', x: 20, z: 0, facing: 0 }],
     cutscenes,
+    triggers,
   };
 }
 
@@ -240,5 +241,194 @@ describe('level flow with an empty cutscene list', () => {
     updateLevel(FRAME_SECONDS);
     expect(isCutscenePlaying()).toBe(false);
     expect(getCurrentStage()).toBe(FLOW_STAGES.levelOutro);
+  });
+});
+
+const TRIGGER_STEPS = [
+  { type: 'teleport', actorId: 'eu1', x: 7, z: 7 },
+  { type: 'wait', seconds: 0.5 },
+];
+const TRIGGER_AREA = { minX: 40, maxX: 50, minZ: -5, maxZ: 5 };
+const INSIDE_TRIGGER_AREA_X = 45;
+const OUTSIDE_TRIGGER_AREA_X = 0;
+const AREA_TRIGGER = { id: 'enterArea', when: { type: 'playerInArea', area: TRIGGER_AREA }, cutscene: 'middle' };
+const TRIGGER_CUTSCENE_SECONDS = 0.5;
+
+function enterLevelWithTrigger(trigger, cutscenes) {
+  enterLevel(buildLevel({ middle: TRIGGER_STEPS, ...cutscenes }, [trigger]));
+  reachPlaying();
+  vi.clearAllMocks();
+}
+
+function enterTriggerArea() {
+  getPlayer().x = INSIDE_TRIGGER_AREA_X;
+}
+
+function leaveTriggerArea() {
+  getPlayer().x = OUTSIDE_TRIGGER_AREA_X;
+}
+
+function runUntilTriggerCutsceneEnds() {
+  runSeconds(TRIGGER_CUTSCENE_SECONDS + FRAME_SECONDS * 2);
+}
+
+describe('level flow with a trigger cutscene', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    isLevelWon.mockReturnValue(false);
+    isLevelLost.mockReturnValue(false);
+    enterLevelWithTrigger(AREA_TRIGGER);
+  });
+
+  it('keeps playing while the trigger condition is not met', () => {
+    runSeconds(2);
+    expect(getCurrentStage()).toBe(FLOW_STAGES.playing);
+    expect(isCutscenePlaying()).toBe(false);
+  });
+
+  it('plays the trigger cutscene in the middle of the level with the input disabled', () => {
+    enterTriggerArea();
+    updateLevel(FRAME_SECONDS);
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelCutscene);
+    expect(isCutscenePlaying()).toBe(true);
+    expect(isInputEnabled()).toBe(false);
+  });
+
+  it('pauses the player, the combat and the companions during the cutscene', () => {
+    enterTriggerArea();
+    updateLevel(FRAME_SECONDS);
+    vi.clearAllMocks();
+    updateLevel(FRAME_SECONDS);
+    expect(updatePlayer).not.toHaveBeenCalled();
+    expect(updateCombat).not.toHaveBeenCalled();
+    expect(updateCompanions).not.toHaveBeenCalled();
+  });
+
+  it('runs the cutscene steps and goes back to playing when it ends', () => {
+    enterTriggerArea();
+    updateLevel(FRAME_SECONDS);
+    updateLevel(FRAME_SECONDS);
+    expect(getActorById('eu1')).toMatchObject({ x: 7, z: 7 });
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelCutscene);
+    runUntilTriggerCutsceneEnds();
+    expect(isPlayingLevel()).toBe(true);
+    expect(isInputEnabled()).toBe(true);
+  });
+
+  it('goes back to playing when the cutscene is skipped', () => {
+    enterTriggerArea();
+    updateLevel(FRAME_SECONDS);
+    updateLevel(FRAME_SECONDS);
+    skipCutscene();
+    updateLevel(FRAME_SECONDS);
+    expect(isPlayingLevel()).toBe(true);
+  });
+
+  it('resumes the player, the combat and the companions after the cutscene', () => {
+    enterTriggerArea();
+    updateLevel(FRAME_SECONDS);
+    runUntilTriggerCutsceneEnds();
+    vi.clearAllMocks();
+    updateLevel(FRAME_SECONDS);
+    expect(updatePlayer).toHaveBeenCalledWith(FRAME_SECONDS);
+    expect(updateCombat).toHaveBeenCalledWith(FRAME_SECONDS);
+    expect(updateCompanions).toHaveBeenCalledWith(FRAME_SECONDS);
+  });
+
+  it('does not repeat a trigger that fires once', () => {
+    enterTriggerArea();
+    updateLevel(FRAME_SECONDS);
+    runUntilTriggerCutsceneEnds();
+    leaveTriggerArea();
+    updateLevel(FRAME_SECONDS);
+    enterTriggerArea();
+    runSeconds(1);
+    expect(getCurrentStage()).toBe(FLOW_STAGES.playing);
+  });
+
+  it('fires the trigger again when the level restarts', () => {
+    enterTriggerArea();
+    updateLevel(FRAME_SECONDS);
+    enterLevel(buildLevel({ middle: TRIGGER_STEPS }, [AREA_TRIGGER]));
+    reachPlaying();
+    enterTriggerArea();
+    updateLevel(FRAME_SECONDS);
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelCutscene);
+  });
+
+  it('wins the level instead of playing a trigger cutscene at the same moment', () => {
+    enterTriggerArea();
+    isLevelWon.mockReturnValue(true);
+    updateLevel(FRAME_SECONDS);
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelOutro);
+  });
+});
+
+describe('level flow with a trigger that cannot play', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    isLevelWon.mockReturnValue(false);
+    isLevelLost.mockReturnValue(false);
+  });
+
+  it('stays in playing when the trigger cutscene does not exist', () => {
+    enterLevelWithTrigger({ ...AREA_TRIGGER, cutscene: 'missing' });
+    enterTriggerArea();
+    runSeconds(1);
+    expect(isPlayingLevel()).toBe(true);
+  });
+
+  it('stays in playing when the trigger cutscene is empty', () => {
+    enterLevelWithTrigger(AREA_TRIGGER, { middle: [] });
+    enterTriggerArea();
+    runSeconds(1);
+    expect(isPlayingLevel()).toBe(true);
+  });
+});
+
+describe('level flow with a defeat cutscene', () => {
+  const DEFEAT_STEPS = [{ type: 'wait', seconds: 2 }];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    isLevelWon.mockReturnValue(false);
+    isLevelLost.mockReturnValue(false);
+    enterLevel(buildLevel({ defeat: DEFEAT_STEPS }));
+    reachPlaying();
+  });
+
+  it('plays the defeat cutscene instead of the default pause', () => {
+    isLevelLost.mockReturnValue(true);
+    updateLevel(FRAME_SECONDS);
+    runSeconds(LEVEL_DEFEAT_PAUSE_SECONDS + 0.5);
+    expect(getNextScreen().name).toBe('level');
+    expect(isCutscenePlaying()).toBe(true);
+  });
+
+  it('shows the defeat message right after the defeat cutscene ends', () => {
+    isLevelLost.mockReturnValue(true);
+    updateLevel(FRAME_SECONDS);
+    runSeconds(2 + FRAME_SECONDS * 3);
+    expect(getNextScreen()).toMatchObject({ name: 'message', params: { titleKey: 'defeatTitle' } });
+  });
+
+  it('does not fight during the defeat cutscene', () => {
+    isLevelLost.mockReturnValue(true);
+    updateLevel(FRAME_SECONDS);
+    vi.clearAllMocks();
+    runSeconds(0.5);
+    expect(updateCombat).not.toHaveBeenCalled();
+    expect(updateCompanions).not.toHaveBeenCalled();
+  });
+});
+
+describe('level flow with a cutscene name that is not a list', () => {
+  it('ignores a cutscene that is not a list of steps', () => {
+    vi.clearAllMocks();
+    isLevelWon.mockReturnValue(false);
+    isLevelLost.mockReturnValue(false);
+    enterLevel(buildLevel({ intro: 'not a list' }));
+    updateLevel(FRAME_SECONDS);
+    expect(isPlayingLevel()).toBe(true);
   });
 });

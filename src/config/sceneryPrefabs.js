@@ -1,5 +1,7 @@
 export const BODY_COLOR_KEY = 'bodyColor';
 
+export const SCENERY_SHAPES = ['box', 'cylinder', 'plane'];
+
 const FLAT_ROTATION_X = -Math.PI / 2;
 const DARK_STRUCTURE_COLOR = 0x1a1a22;
 

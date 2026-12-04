@@ -41,7 +41,7 @@ function bindKeyboard(goTo) {
   };
 }
 
-function bindMouse(canvas, hintOverlay) {
+function bindPointerLock(canvas, hintOverlay) {
   async function onCanvasClick() {
     try {
       await canvas.requestPointerLock();
@@ -50,6 +50,22 @@ function bindMouse(canvas, hintOverlay) {
     }
   }
 
+  function onPointerLockChange() {
+    const isLocked = document.pointerLockElement === canvas;
+    setPointerLocked(isLocked);
+    setOverlayHidden(hintOverlay, isLocked);
+  }
+
+  canvas.addEventListener('click', onCanvasClick);
+  document.addEventListener('pointerlockchange', onPointerLockChange);
+
+  return function unbindPointerLock() {
+    canvas.removeEventListener('click', onCanvasClick);
+    document.removeEventListener('pointerlockchange', onPointerLockChange);
+  };
+}
+
+function bindMouseActions(canvas) {
   function onMouseDown(event) {
     handleCutsceneMouse(event.button);
     pressMouseButton(event.button);
@@ -63,34 +79,26 @@ function bindMouse(canvas, hintOverlay) {
     rotateCamera(event.movementX, event.movementY);
   }
 
-  function onPointerLockChange() {
-    const isLocked = document.pointerLockElement === canvas;
-    setPointerLocked(isLocked);
-    setOverlayHidden(hintOverlay, isLocked);
-  }
-
-  canvas.addEventListener('click', onCanvasClick);
   canvas.addEventListener('mousedown', onMouseDown);
   window.addEventListener('mouseup', onMouseUp);
   document.addEventListener('mousemove', onMouseMove);
-  document.addEventListener('pointerlockchange', onPointerLockChange);
 
-  return function unbindMouse() {
-    canvas.removeEventListener('click', onCanvasClick);
+  return function unbindMouseActions() {
     canvas.removeEventListener('mousedown', onMouseDown);
     window.removeEventListener('mouseup', onMouseUp);
     document.removeEventListener('mousemove', onMouseMove);
-    document.removeEventListener('pointerlockchange', onPointerLockChange);
   };
 }
 
 export function bindLevelInput({ canvas, hintOverlay, goTo }) {
   const unbindKeyboard = bindKeyboard(goTo);
-  const unbindMouse = bindMouse(canvas, hintOverlay);
+  const unbindPointerLock = bindPointerLock(canvas, hintOverlay);
+  const unbindMouseActions = bindMouseActions(canvas);
 
   return function unbind() {
     unbindKeyboard();
-    unbindMouse();
+    unbindPointerLock();
+    unbindMouseActions();
     document.exitPointerLock();
     releaseAllKeys();
     setPointerLocked(false);

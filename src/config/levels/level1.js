@@ -1,7 +1,8 @@
-import { level1Intro, level1Victory } from './level1Cutscenes.js';
+import { level1Intro, level1RobotHalfLife, level1Victory } from './level1Cutscenes.js';
 
 const FACING_TOWARD_SCREEN = Math.PI;
 const FACING_TOWARD_CAMERA = 0;
+const HALF_LIFE_RATIO = 0.5;
 
 export const level1 = {
   id: 'level1',
@@ -42,5 +43,13 @@ export const level1 = {
     { prefab: 'laneDash', x: 0, z: -14 },
   ],
   objective: { type: 'defeatAllEnemies' },
-  cutscenes: { intro: level1Intro, victory: level1Victory },
+  triggers: [
+    {
+      id: 'robotHalfLife',
+      when: { type: 'enemyLifeBelow', actorId: 'robo1', ratio: HALF_LIFE_RATIO },
+      cutscene: 'robotHalfLife',
+      once: true,
+    },
+  ],
+  cutscenes: { intro: level1Intro, robotHalfLife: level1RobotHalfLife, victory: level1Victory },
 };

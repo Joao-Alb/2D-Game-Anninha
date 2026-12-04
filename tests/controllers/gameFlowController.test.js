@@ -11,6 +11,8 @@ import {
   failLevel,
   finishOutro,
   finishDefeatPause,
+  startLevelCutscene,
+  finishLevelCutscene,
   retryLevel,
   confirmMessage,
   handleTestKey,
@@ -350,5 +352,106 @@ describe('getFirstLevel', () => {
     winLevel();
     confirmMessage();
     expect(getFirstLevel()).toBe(FIRST_LEVEL);
+  });
+});
+
+describe('level cutscene stage', () => {
+  beforeEach(() => {
+    useLevels(FIRST_LEVEL);
+    resetGameFlow();
+  });
+
+  it('enters the cutscene stage from playing and stays on the level screen', () => {
+    startAndPlay();
+    startLevelCutscene();
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelCutscene);
+    expect(getNextScreen().name).toBe('level');
+    expect(shouldLeaveLevel()).toBe(false);
+    expect(isPlayingLevel()).toBe(false);
+  });
+
+  it('goes back to playing when the cutscene ends', () => {
+    startAndPlay();
+    startLevelCutscene();
+    finishLevelCutscene();
+    expect(isPlayingLevel()).toBe(true);
+  });
+
+  it('only enters the cutscene stage while playing', () => {
+    startGame();
+    startLevelCutscene();
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelIntro);
+  });
+
+  it('only leaves the cutscene stage when it is in it', () => {
+    startAndPlay();
+    finishLevelCutscene();
+    expect(getCurrentStage()).toBe(FLOW_STAGES.playing);
+  });
+
+  it('does not complete or fail the level in the middle of the cutscene', () => {
+    startAndPlay();
+    startLevelCutscene();
+    completeLevel();
+    failLevel();
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelCutscene);
+  });
+});
+
+describe('level messages', () => {
+  const MESSAGES_LEVEL = {
+    id: 'custom',
+    messages: { victoryTitleKey: 'customVictoryTitle', victoryBodyKey: 'customVictoryBody', defeatBodyKey: 'customDefeatBody' },
+  };
+  const PARTIAL_LEVEL = { id: 'partial', messages: { victoryBodyKey: 'customVictoryBody' } };
+
+  beforeEach(() => {
+    resetGameFlow();
+  });
+
+  it('uses the level victory title and body instead of the global ones', () => {
+    useLevels(MESSAGES_LEVEL);
+    startGame();
+    winLevel();
+    expect(getNextScreen().params).toEqual({
+      ...MESSAGE_SCREENS[FLOW_STAGES.victory],
+      titleKey: 'customVictoryTitle',
+      bodyKey: 'customVictoryBody',
+    });
+  });
+
+  it('falls back to the global key for the part the level does not override', () => {
+    useLevels(PARTIAL_LEVEL);
+    startGame();
+    winLevel();
+    const { params } = getNextScreen();
+    expect(params.titleKey).toBe(MESSAGE_SCREENS[FLOW_STAGES.victory].titleKey);
+    expect(params.bodyKey).toBe('customVictoryBody');
+    expect(params.buttonKey).toBe(MESSAGE_SCREENS[FLOW_STAGES.victory].buttonKey);
+  });
+
+  it('uses the global victory message when the level has no messages', () => {
+    useLevels(FIRST_LEVEL);
+    startGame();
+    winLevel();
+    expect(getNextScreen().params).toEqual(MESSAGE_SCREENS[FLOW_STAGES.victory]);
+  });
+
+  it('can override the defeat message too', () => {
+    useLevels(MESSAGES_LEVEL);
+    startGame();
+    loseLevel();
+    expect(getNextScreen().params).toEqual({
+      ...MESSAGE_SCREENS[FLOW_STAGES.defeat],
+      bodyKey: 'customDefeatBody',
+    });
+  });
+
+  it('keeps the global ending message', () => {
+    useLevels(MESSAGES_LEVEL);
+    startGame();
+    winLevel();
+    confirmMessage();
+    expect(getNextScreen().params).toEqual(MESSAGE_SCREENS[FLOW_STAGES.ending]);
   });
 });

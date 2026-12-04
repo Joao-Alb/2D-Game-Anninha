@@ -3,19 +3,22 @@ import {
   playCutscene,
   updateCutscene,
   isCutscenePlaying,
-  advanceDialogue,
   skipCutscene,
-  getCurrentDialogue,
-  getFadeOpacity,
   handleCutsceneKey,
   handleCutsceneMouse,
   resetCutscene,
 } from '../../src/controllers/cutsceneController.js';
+import { advanceDialogue, getCurrentDialogue } from '../../src/controllers/dialogueController.js';
+import { getFadeOpacity } from '../../src/controllers/fadeController.js';
 import { startLevel, getActorById, getPlayer } from '../../src/controllers/levelController.js';
 import { resetInput, isInputEnabled } from '../../src/controllers/inputController.js';
 import { resetCamera, getCameraPose, setCameraOverride } from '../../src/controllers/cameraController.js';
 import { ACTOR_POSES } from '../../src/config/actors.js';
 import { CUTSCENE_WALK_SPEED } from '../../src/config/cutscene.js';
+
+vi.mock('../../src/config/texts.js', () => ({
+  TEXTS: { hello: 'Hello', first: 'First', second: 'Second', walkAndTalk: 'Walk and talk' },
+}));
 
 const FRAME_SECONDS = 0.125;
 const PRECISION_DIGITS = 5;
@@ -136,6 +139,28 @@ describe('cutscene lifecycle', () => {
     expect(isCutscenePlaying()).toBe(false);
   });
 
+  it('skips actor steps that have no actor id', () => {
+    playCutscene([
+      { type: 'moveActor', to: { x: 1, z: 1 } },
+      { type: 'face', target: 'ela' },
+      { type: 'animate', animation: 'jump' },
+      { type: 'setVisible', visible: true },
+      { type: 'teleport', x: 1, z: 1 },
+    ]);
+    expect(console.warn).toHaveBeenCalledTimes(5);
+    expect(isCutscenePlaying()).toBe(false);
+  });
+
+  it('skips teleport and setVisible steps with the wrong data', () => {
+    playCutscene([
+      { type: 'teleport', actorId: 'robo1', x: 'left', z: 1 },
+      { type: 'setVisible', actorId: 'robo1', visible: 'yes' },
+      { type: 'face', actorId: 'robo1' },
+    ]);
+    expect(console.warn).toHaveBeenCalledTimes(3);
+    expect(isCutscenePlaying()).toBe(false);
+  });
+
   it('refers to actors by instance id or by definition id', () => {
     playCutscene([
       { type: 'teleport', actorId: 'robo1', x: 1, z: 1 },
@@ -167,6 +192,32 @@ describe('say step', () => {
     playCutscene([{ type: 'say', actorId: 'robo1', textKey: 'hello' }]);
     updateCutscene(FRAME_SECONDS);
     expect(getCurrentDialogue()).toEqual({ speakerNameKey: 'robotName', textKey: 'hello' });
+  });
+
+  it('skips a line whose text key does not exist and warns', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    playCutscene([
+      { type: 'say', actorId: 'ela', textKey: 'missingKey' },
+      { type: 'say', actorId: 'ela', textKey: 'first' },
+    ]);
+    updateCutscene(FRAME_SECONDS);
+    expect(console.warn).toHaveBeenCalledOnce();
+    expect(getCurrentDialogue().textKey).toBe('first');
+  });
+
+  it('never shows an empty dialogue box when the only line has a wrong key', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    playCutscene([{ type: 'say', actorId: 'ela', textKey: 'missingKey' }]);
+    updateCutscene(FRAME_SECONDS);
+    expect(getCurrentDialogue()).toBeNull();
+    expect(isCutscenePlaying()).toBe(false);
+  });
+
+  it('skips a line that has no speaker', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    playCutscene([{ type: 'say', textKey: 'first' }]);
+    expect(console.warn).toHaveBeenCalledOnce();
+    expect(isCutscenePlaying()).toBe(false);
   });
 
   it('has no dialogue when nothing is being said', () => {

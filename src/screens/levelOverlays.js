@@ -1,10 +1,12 @@
 import { LEVEL_TITLE_SECONDS } from '../config/constants.js';
 import { TEXTS } from '../config/texts.js';
 import { createHud, updateHud, removeHud } from '../objects/hud.js';
+import { createFadeLayer, updateFadeLayer, removeFadeLayer } from '../objects/fadeLayer.js';
 import { createDialogueBox, updateDialogueBox, removeDialogueBox } from '../objects/dialogueBox.js';
 import { createOverlay, addTextElement, setOverlayVariable, removeOverlay } from '../objects/overlay.js';
 import { getHudState } from '../controllers/hudController.js';
-import { getCurrentDialogue, getFadeOpacity } from '../controllers/cutsceneController.js';
+import { getCurrentDialogue } from '../controllers/dialogueController.js';
+import { getFadeOpacity } from '../controllers/fadeController.js';
 
 function createTitleOverlay(level) {
   const overlay = createOverlay('level-title-overlay');
@@ -25,14 +27,16 @@ export function createLevelOverlays(level) {
     titleOverlay: createTitleOverlay(level),
     hintOverlay: createHintOverlay(),
     hud: createHud(TEXTS.playerLifeLabel),
+    fadeLayer: createFadeLayer(),
     dialogueBox: createDialogueBox(),
   };
 }
 
-export function removeLevelOverlays({ titleOverlay, hintOverlay, hud, dialogueBox }) {
+export function removeLevelOverlays({ titleOverlay, hintOverlay, hud, fadeLayer, dialogueBox }) {
   removeOverlay(titleOverlay);
   removeOverlay(hintOverlay);
   removeHud(hud);
+  removeFadeLayer(fadeLayer);
   removeDialogueBox(dialogueBox);
 }
 
@@ -41,5 +45,9 @@ export function applyHud(hud) {
 }
 
 export function applyDialogue(dialogueBox) {
-  updateDialogueBox(dialogueBox, getCurrentDialogue(), getFadeOpacity());
+  updateDialogueBox(dialogueBox, getCurrentDialogue());
+}
+
+export function applyFade(fadeLayer) {
+  updateFadeLayer(fadeLayer, getFadeOpacity());
 }

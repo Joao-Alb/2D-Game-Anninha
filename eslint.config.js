@@ -1,5 +1,11 @@
 export default [
   {
+    files: ['src/**/*.js', 'tests/**/*.js'],
+    rules: {
+      'no-unused-vars': 'error',
+    },
+  },
+  {
     files: ['src/main.js'],
     rules: {
       'no-restricted-imports': ['error', { patterns: ['./controllers/*', './repositories/*', './connectors/*', './mappers/*', './models/*'] }],

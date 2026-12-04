@@ -19,7 +19,9 @@ const PARALLEL_STEP = {
   start: (step) => step.steps.forEach(startStep),
   update(step, delta) {
     step.steps.forEach((child) => {
-      child.finished = child.finished || updateStep(child, delta);
+      if (!child.finished) {
+        child.finished = updateStep(child, delta);
+      }
     });
     return step.steps.every((child) => child.finished);
   },
@@ -45,18 +47,32 @@ export function finishStep(step) {
   STEP_HANDLERS[step.type].finish(step);
 }
 
-function getReferencedActors(step) {
-  const references = [step.actorId, step.target].filter((reference) => typeof reference === 'string');
-  return references.map(getActorByReference);
+export function isKnownStepType(type) {
+  return Object.hasOwn(STEP_HANDLERS, type);
+}
+
+export function isStepWellFormed(step) {
+  const handler = STEP_HANDLERS[step.type];
+  if (handler.isValid === undefined) {
+    return true;
+  }
+  return handler.isValid(step);
+}
+
+export function getStepActorReferences(step) {
+  return [step.actorId, step.target].filter((reference) => typeof reference === 'string');
+}
+
+function referencesMissingActor(step) {
+  return getStepActorReferences(step).some((reference) => getActorByReference(reference) === null);
 }
 
 function isPlayableStep(step) {
-  const handler = STEP_HANDLERS[step.type];
-  if (!handler) {
+  if (!isKnownStepType(step.type)) {
     console.warn(`Cutscene step skipped: unknown type "${step.type}"`);
     return false;
   }
-  if (getReferencedActors(step).includes(null) || handler.isValid?.(step) === false) {
+  if (referencesMissingActor(step) || !isStepWellFormed(step)) {
     console.warn(`Cutscene step skipped: invalid "${step.type}" step`, step);
     return false;
   }
