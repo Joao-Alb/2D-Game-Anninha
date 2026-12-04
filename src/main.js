@@ -34,7 +34,7 @@ async function showScreen(name, params = {}) {
   lastScreenRequest = lastScreenRequest + 1;
   const thisRequest = lastScreenRequest;
   disposeActiveScreen();
-  const screen = await SCREEN_FACTORIES[name]({ camera, goTo: showScreen, ...params });
+  const screen = await SCREEN_FACTORIES[name]({ camera, canvas: renderer.domElement, goTo: showScreen, ...params });
   if (thisRequest !== lastScreenRequest) {
     screen.dispose();
     return;

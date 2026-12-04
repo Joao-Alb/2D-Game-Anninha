@@ -24,6 +24,10 @@ export function setOverlayVariable(overlay, name, value) {
   overlay.style.setProperty(name, value);
 }
 
+export function setOverlayHidden(overlay, hidden) {
+  overlay.classList.toggle('overlay-hidden', hidden);
+}
+
 export function removeOverlay(overlay) {
   overlay.remove();
 }

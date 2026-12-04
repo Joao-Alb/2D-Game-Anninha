@@ -31,9 +31,9 @@ describe('levelController', () => {
   it('builds the player, companions and enemies at their starting positions', () => {
     startLevel(buildLevel());
     expect(getActors()).toEqual([
-      { id: PLAYER_ID, actorId: 'ela', role: ACTOR_ROLES.player, x: 1, z: 2, facing: 3 },
-      { id: 'eu1', actorId: 'eu', role: ACTOR_ROLES.companion, x: 4, z: 5, facing: 6 },
-      { id: 'robo1', actorId: ENEMY_TYPES[KNOWN_ENEMY_TYPE].actorId, role: ACTOR_ROLES.enemy, x: 7, z: 8, facing: 9 },
+      { id: PLAYER_ID, actorId: 'ela', role: ACTOR_ROLES.player, x: 1, z: 2, facing: 3, moving: false },
+      { id: 'eu1', actorId: 'eu', role: ACTOR_ROLES.companion, x: 4, z: 5, facing: 6, moving: false },
+      { id: 'robo1', actorId: ENEMY_TYPES[KNOWN_ENEMY_TYPE].actorId, role: ACTOR_ROLES.enemy, x: 7, z: 8, facing: 9, moving: false },
     ]);
   });
 
