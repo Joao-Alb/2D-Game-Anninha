@@ -4,7 +4,7 @@ import { createLights } from '../objects/lights.js';
 import { applySky } from '../objects/sky.js';
 import { createGroundMesh } from '../objects/groundMesh.js';
 import { createSceneryMesh } from '../objects/sceneryMesh.js';
-import { createActorMesh, updateActorMesh } from '../objects/actorMesh.js';
+import { createActorMesh, updateActorMesh, disposeActorMesh } from '../objects/actorMesh.js';
 import { createProjectilePool } from '../objects/projectileMesh.js';
 import { getActors, getActorById, getPlayer } from '../controllers/levelController.js';
 import { getSceneryItems } from '../controllers/sceneryController.js';
@@ -42,8 +42,12 @@ export function buildLevelWorld(level, resourceCache) {
   return { scene, groundMesh, actorMeshes, projectilePool };
 }
 
-export function applyActors(actorMeshes) {
-  actorMeshes.forEach(({ id, mesh }) => updateActorMesh(mesh, getActorById(id)));
+export function applyActors(actorMeshes, delta) {
+  actorMeshes.forEach(({ id, mesh }) => updateActorMesh(mesh, getActorById(id), delta));
+}
+
+export function disposeActors(actorMeshes) {
+  actorMeshes.forEach(({ mesh }) => disposeActorMesh(mesh));
 }
 
 export function applyCamera(camera, lookAtPoint) {

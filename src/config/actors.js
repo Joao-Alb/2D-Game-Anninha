@@ -18,7 +18,20 @@ export const ACTORS = {
     modelPath: '/assets/models/robo.glb',
     placeholderColor: 0x8a8a99,
     height: 6.5,
-    scale: 4.5,
+    scale: 1.35,
+    clips: {
+      idle: 'Idle',
+      walk: 'Walking',
+      attack: 'Punch',
+      fall: 'Death',
+      jump: 'Jump',
+      dance: 'Dance',
+      wave: 'Wave',
+      yes: 'Yes',
+      no: 'No',
+      thumbsUp: 'ThumbsUp',
+      sit: 'Sitting',
+    },
   },
 };
 

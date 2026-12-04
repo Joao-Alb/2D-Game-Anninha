@@ -1,6 +1,8 @@
 import {
   CAMERA_DISTANCE,
   CAMERA_LOOK_HEIGHT,
+  CAMERA_AIM_LOOK_AHEAD,
+  CAMERA_SHOULDER_OFFSET,
   CAMERA_DEFAULT_YAW,
   CAMERA_DEFAULT_PITCH,
   CAMERA_MIN_PITCH,
@@ -54,13 +56,19 @@ export function setCameraOverride(pose) {
 
 export function getFollowPose(target) {
   const horizontalDistance = CAMERA_DISTANCE * Math.cos(pitch);
+  const forward = getCameraForward();
+  const right = getCameraRight();
   return {
     position: {
-      x: target.x + Math.sin(yaw) * horizontalDistance,
+      x: target.x - forward.x * horizontalDistance + right.x * CAMERA_SHOULDER_OFFSET,
       y: CAMERA_LOOK_HEIGHT + CAMERA_DISTANCE * Math.sin(pitch),
-      z: target.z + Math.cos(yaw) * horizontalDistance,
+      z: target.z - forward.z * horizontalDistance + right.z * CAMERA_SHOULDER_OFFSET,
     },
-    lookAt: { x: target.x, y: CAMERA_LOOK_HEIGHT, z: target.z },
+    lookAt: {
+      x: target.x + forward.x * CAMERA_AIM_LOOK_AHEAD,
+      y: CAMERA_LOOK_HEIGHT,
+      z: target.z + forward.z * CAMERA_AIM_LOOK_AHEAD,
+    },
   };
 }
 

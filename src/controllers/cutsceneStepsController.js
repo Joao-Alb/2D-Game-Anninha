@@ -59,6 +59,14 @@ export function isStepWellFormed(step) {
   return handler.isValid(step);
 }
 
+export function isStepSupportedByActor(step, actorDefinitionId) {
+  const handler = STEP_HANDLERS[step.type];
+  if (handler.isSupportedByActor === undefined) {
+    return true;
+  }
+  return handler.isSupportedByActor(step, actorDefinitionId);
+}
+
 export function getStepActorReferences(step) {
   return [step.actorId, step.target].filter((reference) => typeof reference === 'string');
 }
@@ -67,12 +75,22 @@ function referencesMissingActor(step) {
   return getStepActorReferences(step).some((reference) => getActorByReference(reference) === null);
 }
 
+function getStepActorDefinitionId(step) {
+  return getActorByReference(step.actorId)?.actorId;
+}
+
+function isStepUsable(step) {
+  return !referencesMissingActor(step)
+    && isStepWellFormed(step)
+    && isStepSupportedByActor(step, getStepActorDefinitionId(step));
+}
+
 function isPlayableStep(step) {
   if (!isKnownStepType(step.type)) {
     console.warn(`Cutscene step skipped: unknown type "${step.type}"`);
     return false;
   }
-  if (referencesMissingActor(step) || !isStepWellFormed(step)) {
+  if (!isStepUsable(step)) {
     console.warn(`Cutscene step skipped: invalid "${step.type}" step`, step);
     return false;
   }

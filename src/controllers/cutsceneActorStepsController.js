@@ -1,9 +1,9 @@
-import { ACTOR_ANIMATIONS, DEFAULT_ANIMATION_SECONDS } from '../config/actorAnimation.js';
+import { DEFAULT_ANIMATION_SECONDS } from '../config/actorAnimation.js';
 import { CUTSCENE_WALK_SPEED } from '../config/cutscene.js';
 import { hasActorId, hasPosition } from './cutsceneStepChecksController.js';
 import { getActorByReference } from './levelController.js';
 import { getFacingToward } from './actorMovementController.js';
-import { startActorAnimation, completeActorAnimation } from './actorAnimationController.js';
+import { startActorAnimation, completeActorAnimation, isAnimationAvailable } from './actorAnimationController.js';
 
 function getStepActor(step) {
   return getActorByReference(step.actorId);
@@ -93,7 +93,8 @@ export const ACTOR_STEPS = {
     finish: applyFace,
   },
   animate: {
-    isValid: (step) => hasActorId(step) && Object.hasOwn(ACTOR_ANIMATIONS, step.animation),
+    isValid: (step) => hasActorId(step) && typeof step.animation === 'string',
+    isSupportedByActor: (step, actorDefinitionId) => isAnimationAvailable(actorDefinitionId, step.animation),
     start(step) {
       step.elapsed = 0;
       startActorAnimation(getStepActor(step), step.animation, getAnimationSeconds(step));

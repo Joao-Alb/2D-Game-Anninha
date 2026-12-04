@@ -13,8 +13,8 @@ import { setDebugEnabled } from '../controllers/debugController.js';
 import { beginLevel, updateLevel } from '../controllers/levelFlowController.js';
 import { resetProjectiles, getProjectiles } from '../controllers/projectileController.js';
 import { validateLevel } from '../controllers/levelValidationController.js';
-import { buildLevelWorld, applyActors, applyCamera } from './levelWorld.js';
-import { createLevelOverlays, removeLevelOverlays, applyHud, applyFade, applyDialogue } from './levelOverlays.js';
+import { buildLevelWorld, applyActors, disposeActors, applyCamera } from './levelWorld.js';
+import { createLevelOverlays, removeLevelOverlays, applyHud, applyCrosshair, applyFade, applyDialogue } from './levelOverlays.js';
 import { bindLevelInput } from './levelInput.js';
 import { goToNextScreen } from './navigation.js';
 
@@ -36,10 +36,11 @@ async function prepareLevel(level) {
 function createWorldApplier(world, overlays, camera) {
   const cameraLookAtPoint = new THREE.Vector3();
 
-  return function applyWorld() {
-    applyActors(world.actorMeshes);
+  return function applyWorld(delta) {
+    applyActors(world.actorMeshes, delta);
     updateProjectilePool(world.projectilePool, getProjectiles());
     applyHud(overlays.hud);
+    applyCrosshair(overlays.crosshair);
     applyFade(overlays.fadeLayer);
     applyDialogue(overlays.dialogueBox);
     applyCamera(camera, cameraLookAtPoint);
@@ -57,21 +58,23 @@ export async function createLevelScreen({ camera, canvas, goTo }) {
   const applyWorld = createWorldApplier(world, overlays, camera);
 
   function update(rawDelta) {
-    updateLevel(clampFrameDelta(rawDelta));
+    const delta = clampFrameDelta(rawDelta);
+    updateLevel(delta);
     if (shouldLeaveLevel()) {
       goToNextScreen(goTo);
       return;
     }
-    applyWorld();
+    applyWorld(delta);
   }
 
   function dispose() {
     unbindInput();
     removeLevelOverlays(overlays);
     disposeGroundMesh(world.groundMesh);
+    disposeActors(world.actorMeshes);
     resourceCache.disposeAll();
   }
 
-  applyWorld();
+  applyWorld(0);
   return { scene: world.scene, update, dispose };
 }

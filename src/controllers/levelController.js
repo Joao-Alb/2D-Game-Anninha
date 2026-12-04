@@ -1,4 +1,5 @@
 import { ACTOR_ROLES, ACTOR_POSES, PLAYER_ID } from '../config/actors.js';
+import { ACTOR_CLIPS } from '../config/actorAnimation.js';
 import { ENEMY_TYPES, ENEMY_STATES } from '../config/enemyTypes.js';
 import { PROJECTILE_TYPES } from '../config/projectileTypes.js';
 import { PLAYER_MAX_LIFE } from '../config/combat.js';
@@ -24,6 +25,8 @@ function buildActor({ id, actorId, role, x, z, facing, visible = true }) {
     moving: false,
     pose: ACTOR_POSES.standing,
     animation: null,
+    clip: ACTOR_CLIPS.idle,
+    attackAnimationRemaining: 0,
     walkTime: 0,
     hitFlashRemaining: 0,
     invulnerableRemaining: 0,

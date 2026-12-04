@@ -11,7 +11,7 @@ import { updateDamageTimers, isAlive } from '../../src/controllers/damageControl
 import { startLevel, getActorById, getPlayer } from '../../src/controllers/levelController.js';
 import { ENEMY_TYPES, ENEMY_STATES } from '../../src/config/enemyTypes.js';
 import { ACTOR_POSES } from '../../src/config/actors.js';
-import { DEFEAT_FALL_SECONDS } from '../../src/config/actorAnimation.js';
+import { DEFEAT_FALL_SECONDS, ATTACK_ANIMATION_SECONDS } from '../../src/config/actorAnimation.js';
 import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
 
 const ROBOT = ENEMY_TYPES.robot;
@@ -152,6 +152,30 @@ describe('enemy attack', () => {
     expect(enemy.attackCooldownRemaining).toBe(ROBOT.attackCooldown);
   });
 
+  it('starts the attack animation when it hits', () => {
+    const enemy = startChasingAt(INSIDE_ATTACK_X);
+    updateEnemies(FRAME_SECONDS);
+    expect(enemy.attackAnimationRemaining).toBe(ATTACK_ANIMATION_SECONDS);
+  });
+
+  it('does not start the attack animation while the cooldown is running', () => {
+    const enemy = startChasingAt(INSIDE_ATTACK_X);
+    enemy.attackCooldownRemaining = 1;
+    updateEnemies(FRAME_SECONDS);
+    expect(enemy.attackAnimationRemaining).toBe(0);
+  });
+
+  it('shows the attack clip after hitting and the walk clip while chasing', () => {
+    const attacker = startChasingAt(INSIDE_ATTACK_X);
+    updateEnemies(FRAME_SECONDS);
+    updateActorAnimations(FRAME_SECONDS);
+    expect(attacker.clip).toBe('attack');
+    const chaser = startChasingAt(ROBOT.attackRange + 10);
+    updateEnemies(FRAME_SECONDS);
+    updateActorAnimations(FRAME_SECONDS);
+    expect(chaser.clip).toBe('walk');
+  });
+
   it('never takes the player life below zero', () => {
     startChasingAt(INSIDE_ATTACK_X);
     getPlayer().life = 1;
@@ -213,6 +237,16 @@ describe('enemy damage and defeat', () => {
     damageEnemy(enemy, 1);
     expect(enemy.pose).toBe(ACTOR_POSES.lying);
     expect(enemy.animation).toBeNull();
+  });
+
+  it('keeps the fall clip for a defeated enemy', () => {
+    const enemy = startWithEnemyAt(OUTSIDE_AGGRO_X);
+    damageEnemy(enemy, HUGE_DAMAGE);
+    updateActorAnimations(FRAME_SECONDS);
+    updateActorAnimations(DEFEAT_FALL_SECONDS);
+    updateEnemies(FRAME_SECONDS);
+    updateActorAnimations(FRAME_SECONDS);
+    expect(enemy.clip).toBe('fall');
   });
 
   it('does not restart the fall when the defeated enemy is updated again', () => {

@@ -1,12 +1,14 @@
 import { LEVEL_TITLE_SECONDS } from '../config/constants.js';
 import { TEXTS } from '../config/texts.js';
 import { createHud, updateHud, removeHud } from '../objects/hud.js';
+import { createCrosshair, setCrosshairVisible, disposeCrosshair } from '../objects/crosshair.js';
 import { createFadeLayer, updateFadeLayer, removeFadeLayer } from '../objects/fadeLayer.js';
 import { createDialogueBox, updateDialogueBox, removeDialogueBox } from '../objects/dialogueBox.js';
 import { createOverlay, addTextElement, setOverlayVariable, removeOverlay } from '../objects/overlay.js';
 import { getHudState } from '../controllers/hudController.js';
 import { getCurrentDialogue } from '../controllers/dialogueController.js';
 import { getFadeOpacity } from '../controllers/fadeController.js';
+import { getCrosshairVisible } from '../controllers/crosshairController.js';
 
 function createTitleOverlay(level) {
   const overlay = createOverlay('level-title-overlay');
@@ -27,21 +29,27 @@ export function createLevelOverlays(level) {
     titleOverlay: createTitleOverlay(level),
     hintOverlay: createHintOverlay(),
     hud: createHud(TEXTS.playerLifeLabel),
+    crosshair: createCrosshair(),
     fadeLayer: createFadeLayer(),
     dialogueBox: createDialogueBox(),
   };
 }
 
-export function removeLevelOverlays({ titleOverlay, hintOverlay, hud, fadeLayer, dialogueBox }) {
+export function removeLevelOverlays({ titleOverlay, hintOverlay, hud, crosshair, fadeLayer, dialogueBox }) {
   removeOverlay(titleOverlay);
   removeOverlay(hintOverlay);
   removeHud(hud);
+  disposeCrosshair(crosshair);
   removeFadeLayer(fadeLayer);
   removeDialogueBox(dialogueBox);
 }
 
 export function applyHud(hud) {
   updateHud(hud, getHudState());
+}
+
+export function applyCrosshair(crosshair) {
+  setCrosshairVisible(crosshair, getCrosshairVisible());
 }
 
 export function applyDialogue(dialogueBox) {

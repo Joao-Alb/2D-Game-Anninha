@@ -6,7 +6,7 @@ import { getActors, getPlayer } from './levelController.js';
 import { applyDamage, isAlive } from './damageController.js';
 import { damagePlayer } from './playerController.js';
 import { getFacingToward, moveActorBy } from './actorMovementController.js';
-import { startActorAnimation } from './actorAnimationController.js';
+import { startActorAnimation, startAttackAnimation } from './actorAnimationController.js';
 
 function isEnemy(actor) {
   return actor.role === ACTOR_ROLES.enemy;
@@ -69,6 +69,7 @@ function attackIfReady(enemy, enemyType) {
     return;
   }
   damagePlayer(enemyType.damage);
+  startAttackAnimation(enemy);
   enemy.attackCooldownRemaining = enemyType.attackCooldown;
 }
 

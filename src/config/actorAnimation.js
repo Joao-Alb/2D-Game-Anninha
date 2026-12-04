@@ -6,6 +6,17 @@ export const ACTOR_ANIMATIONS = {
   fall: 'fall',
 };
 
+export const ACTOR_CLIPS = {
+  idle: 'idle',
+  walk: 'walk',
+  attack: 'attack',
+  fall: 'fall',
+};
+
+export const ONE_SHOT_CLIPS = ['attack', 'fall', 'jump', 'sit', 'wave', 'yes', 'no', 'thumbsUp'];
+export const CLIP_CROSS_FADE_SECONDS = 0.2;
+export const ATTACK_ANIMATION_SECONDS = 0.85;
+
 export const DEFAULT_ANIMATION_SECONDS = 1;
 export const DEFEAT_FALL_SECONDS = 0.6;
 

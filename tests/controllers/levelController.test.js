@@ -25,6 +25,8 @@ const BASE_STATE = {
   visible: true,
   pose: ACTOR_POSES.standing,
   animation: null,
+  clip: 'idle',
+  attackAnimationRemaining: 0,
   walkTime: 0,
   hitFlashRemaining: 0,
   invulnerableRemaining: 0,

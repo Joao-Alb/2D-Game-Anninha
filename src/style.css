@@ -107,6 +107,33 @@ canvas {
   pointer-events: none;
 }
 
+.crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: var(--crosshair-ring-size);
+  height: var(--crosshair-ring-size);
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  border: var(--crosshair-ring-thickness) solid var(--crosshair-color);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--crosshair-outline-color), inset 0 0 0 1px var(--crosshair-outline-color);
+  pointer-events: none;
+}
+
+.crosshair::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--crosshair-dot-size);
+  height: var(--crosshair-dot-size);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--crosshair-color);
+  box-shadow: 0 0 0 1px var(--crosshair-outline-color);
+}
+
 .hud-overlay {
   align-items: flex-start;
   justify-content: flex-start;
