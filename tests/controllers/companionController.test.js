@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { updateCompanions } from '../../src/controllers/companionController.js';
 import { startLevel, getActorById, getPlayer } from '../../src/controllers/levelController.js';
-import { COMPANION_SPEED, COMPANION_FOLLOW_DISTANCE } from '../../src/config/movement.js';
+import { resetCamera, rotateCamera } from '../../src/controllers/cameraController.js';
+import { resetInput, setPointerLocked } from '../../src/controllers/inputController.js';
+import { CAMERA_MOUSE_SENSITIVITY } from '../../src/config/thirdPersonCamera.js';
+import { COMPANION_SPEED, COMPANION_LEFT_OFFSET, COMPANION_ARRIVAL_TOLERANCE } from '../../src/config/movement.js';
 
 const FRAME_SECONDS = 0.1;
 const FAR_DISTANCE = 20;
@@ -20,8 +23,8 @@ function buildLevel(overrides = {}) {
   };
 }
 
-function distanceToPlayer(companion) {
-  return Math.hypot(companion.x - getPlayer().x, companion.z - getPlayer().z);
+function distanceTo(companion, point) {
+  return Math.hypot(companion.x - point.x, companion.z - point.z);
 }
 
 function runFrames(count) {
@@ -32,6 +35,8 @@ function runFrames(count) {
 
 describe('updateCompanions', () => {
   beforeEach(() => {
+    resetInput();
+    resetCamera();
     startLevel(buildLevel());
   });
 
@@ -47,18 +52,32 @@ describe('updateCompanions', () => {
     expect(getActorById('eu1').facing).toBeCloseTo(-QUARTER_TURN, PRECISION_DIGITS);
   });
 
-  it('stops at the follow distance without passing it', () => {
+  it('stops beside the player at the arrival tolerance without passing it', () => {
     runFrames(200);
     const companion = getActorById('eu1');
-    expect(distanceToPlayer(companion)).toBeCloseTo(COMPANION_FOLLOW_DISTANCE, PRECISION_DIGITS);
+    expect(distanceTo(companion, { x: getPlayer().x - COMPANION_LEFT_OFFSET, z: getPlayer().z })).toBeCloseTo(COMPANION_ARRIVAL_TOLERANCE, PRECISION_DIGITS);
     expect(companion.moving).toBe(false);
   });
 
-  it('does not move when already close, keeping its facing', () => {
-    getActorById('eu1').x = COMPANION_FOLLOW_DISTANCE - 1;
-    updateCompanions(FRAME_SECONDS);
+  it('stays on the left side of the player as seen by the camera', () => {
+    runFrames(200);
+    expect(getActorById('eu1').x).toBeLessThan(getPlayer().x);
+  });
+
+  it('keeps the side offset when the camera turns', () => {
+    setPointerLocked(true);
+    rotateCamera(-QUARTER_TURN / CAMERA_MOUSE_SENSITIVITY, 0);
+    runFrames(300);
     const companion = getActorById('eu1');
-    expect(companion.x).toBe(COMPANION_FOLLOW_DISTANCE - 1);
+    const pointBehindPlayerToTheScreenLeft = { x: getPlayer().x, z: getPlayer().z + COMPANION_LEFT_OFFSET };
+    expect(distanceTo(companion, pointBehindPlayerToTheScreenLeft)).toBeCloseTo(COMPANION_ARRIVAL_TOLERANCE, PRECISION_DIGITS);
+  });
+
+  it('does not move when already at the follow point, keeping its facing', () => {
+    const companion = getActorById('eu1');
+    companion.x = -COMPANION_LEFT_OFFSET;
+    updateCompanions(FRAME_SECONDS);
+    expect(companion.x).toBe(-COMPANION_LEFT_OFFSET);
     expect(companion.facing).toBe(START_FACING);
     expect(companion.moving).toBe(false);
   });

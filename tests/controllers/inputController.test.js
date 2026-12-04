@@ -6,6 +6,12 @@ import {
   setInputEnabled,
   resetInput,
   getMoveIntent,
+  consumeActionPress,
+  isActionPressed,
+  pressMouseButton,
+  releaseMouseButton,
+  setPointerLocked,
+  isPointerLocked,
 } from '../../src/controllers/inputController.js';
 
 describe('inputController', () => {
@@ -97,5 +103,82 @@ describe('inputController', () => {
     expect(getMoveIntent()).toEqual({ forward: 0, right: 0 });
     pressKey('KeyW');
     expect(getMoveIntent().forward).toBe(1);
+  });
+
+  it('consumes an action press only once per touch', () => {
+    pressKey('Space');
+    expect(consumeActionPress('action')).toBe(true);
+    expect(consumeActionPress('action')).toBe(false);
+  });
+
+  it('does not repeat the action while the key is held', () => {
+    pressKey('Space');
+    consumeActionPress('action');
+    pressKey('Space');
+    pressKey('Space');
+    expect(consumeActionPress('action')).toBe(false);
+    expect(isActionPressed('action')).toBe(true);
+  });
+
+  it('consumes the action again after releasing and pressing the key', () => {
+    pressKey('Space');
+    consumeActionPress('action');
+    releaseKey('Space');
+    pressKey('Space');
+    expect(consumeActionPress('action')).toBe(true);
+  });
+
+  it('keeps a quick tap that was released before being consumed', () => {
+    pressKey('Space');
+    releaseKey('Space');
+    expect(consumeActionPress('action')).toBe(true);
+  });
+
+  it('has nothing to consume when no action key was touched', () => {
+    expect(consumeActionPress('action')).toBe(false);
+  });
+
+  it('does not consume actions of other controls', () => {
+    pressKey('KeyW');
+    expect(consumeActionPress('action')).toBe(false);
+  });
+
+  it('does not consume the action while input is disabled', () => {
+    setInputEnabled(false);
+    pressKey('Space');
+    setInputEnabled(true);
+    expect(consumeActionPress('action')).toBe(false);
+  });
+
+  it('forgets a pending action press when everything is released', () => {
+    pressKey('Space');
+    releaseAllKeys();
+    expect(consumeActionPress('action')).toBe(false);
+  });
+
+  it('triggers the action with the left mouse button when the pointer is locked', () => {
+    setPointerLocked(true);
+    pressMouseButton(0);
+    expect(consumeActionPress('action')).toBe(true);
+    releaseMouseButton(0);
+    expect(isActionPressed('action')).toBe(false);
+  });
+
+  it('ignores the mouse click that only locks the pointer', () => {
+    pressMouseButton(0);
+    expect(consumeActionPress('action')).toBe(false);
+  });
+
+  it('ignores mouse buttons that are not mapped', () => {
+    setPointerLocked(true);
+    pressMouseButton(2);
+    expect(consumeActionPress('action')).toBe(false);
+  });
+
+  it('remembers the pointer lock until reset', () => {
+    setPointerLocked(true);
+    expect(isPointerLocked()).toBe(true);
+    resetInput();
+    expect(isPointerLocked()).toBe(false);
   });
 });

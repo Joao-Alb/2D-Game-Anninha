@@ -10,7 +10,9 @@ export const TEXTS = {
   endingTitle: 'Fim... por enquanto',
   endingBody: 'Obrigado por reviver a nossa história comigo.',
   restartButton: 'Jogar de novo',
-  controlsHint: 'Clique para controlar a câmera · WASD para andar',
+  controlsHint: 'Clique para controlar a câmera · WASD para andar · Espaço ou clique para lançar pipoca',
+  playerLifeLabel: 'Vida',
+  robotName: 'Robô do Drive-in',
   level1Title: 'Ano 1',
   level1Subtitle: 'O drive-in',
 };

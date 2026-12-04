@@ -1,0 +1,95 @@
+import { setOverlayHidden } from '../objects/overlay.js';
+import { handleTestKey, isPlayingLevel } from '../controllers/gameFlowController.js';
+import {
+  pressKey,
+  releaseKey,
+  releaseAllKeys,
+  pressMouseButton,
+  releaseMouseButton,
+  setPointerLocked,
+} from '../controllers/inputController.js';
+import { rotateCamera } from '../controllers/cameraController.js';
+import { goToNextScreen } from './navigation.js';
+
+function bindKeyboard(goTo) {
+  function onKeyDown(event) {
+    handleTestKey(event.code);
+    pressKey(event.code);
+    if (!isPlayingLevel()) {
+      goToNextScreen(goTo);
+    }
+  }
+
+  function onKeyUp(event) {
+    releaseKey(event.code);
+  }
+
+  function onWindowBlur() {
+    releaseAllKeys();
+  }
+
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onWindowBlur);
+
+  return function unbindKeyboard() {
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+    window.removeEventListener('blur', onWindowBlur);
+  };
+}
+
+function bindMouse(canvas, hintOverlay) {
+  async function onCanvasClick() {
+    try {
+      await canvas.requestPointerLock();
+    } catch (error) {
+      console.warn('Pointer lock was not granted', error);
+    }
+  }
+
+  function onMouseDown(event) {
+    pressMouseButton(event.button);
+  }
+
+  function onMouseUp(event) {
+    releaseMouseButton(event.button);
+  }
+
+  function onMouseMove(event) {
+    rotateCamera(event.movementX, event.movementY);
+  }
+
+  function onPointerLockChange() {
+    const isLocked = document.pointerLockElement === canvas;
+    setPointerLocked(isLocked);
+    setOverlayHidden(hintOverlay, isLocked);
+  }
+
+  canvas.addEventListener('click', onCanvasClick);
+  canvas.addEventListener('mousedown', onMouseDown);
+  window.addEventListener('mouseup', onMouseUp);
+  document.addEventListener('mousemove', onMouseMove);
+  document.addEventListener('pointerlockchange', onPointerLockChange);
+
+  return function unbindMouse() {
+    canvas.removeEventListener('click', onCanvasClick);
+    canvas.removeEventListener('mousedown', onMouseDown);
+    window.removeEventListener('mouseup', onMouseUp);
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('pointerlockchange', onPointerLockChange);
+  };
+}
+
+export function bindLevelInput({ canvas, hintOverlay, goTo }) {
+  const unbindKeyboard = bindKeyboard(goTo);
+  const unbindMouse = bindMouse(canvas, hintOverlay);
+
+  return function unbind() {
+    unbindKeyboard();
+    unbindMouse();
+    document.exitPointerLock();
+    releaseAllKeys();
+    setPointerLocked(false);
+  };
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { buildObstacles, resolveMovement } from '../../src/controllers/collisionController.js';
+import { buildObstacles, resolveMovement, isPositionBlocked, isOutsideBounds } from '../../src/controllers/collisionController.js';
 
 const RADIUS = 0.5;
 const BOUNDS = { minX: -20, maxX: 20, minZ: -20, maxZ: 20 };
@@ -112,5 +112,39 @@ describe('resolveMovement', () => {
   it('does not move when the target is the same as the start', () => {
     const obstacles = buildObstacles([buildBoxItem()]);
     expect(resolve({ x: 6, z: 6 }, { x: 6, z: 6 }, obstacles)).toEqual({ x: 6, z: 6 });
+  });
+});
+
+describe('isPositionBlocked', () => {
+  it('is blocked inside an obstacle', () => {
+    const obstacles = buildObstacles([buildBoxItem()]);
+    expect(isPositionBlocked({ x: 0, z: 0 }, RADIUS, obstacles)).toBe(true);
+  });
+
+  it('is blocked when the radius touches an obstacle', () => {
+    const obstacles = buildObstacles([buildBoxItem()]);
+    expect(isPositionBlocked({ x: 0, z: 1.3 }, RADIUS, obstacles)).toBe(true);
+  });
+
+  it('is free far from the obstacles', () => {
+    const obstacles = buildObstacles([buildBoxItem()]);
+    expect(isPositionBlocked({ x: 10, z: 10 }, RADIUS, obstacles)).toBe(false);
+  });
+
+  it('is free without obstacles', () => {
+    expect(isPositionBlocked({ x: 0, z: 0 }, RADIUS, [])).toBe(false);
+  });
+});
+
+describe('isOutsideBounds', () => {
+  it('is inside at the center', () => {
+    expect(isOutsideBounds({ x: 0, z: 0 }, BOUNDS)).toBe(false);
+  });
+
+  it('is outside past any of the four edges', () => {
+    expect(isOutsideBounds({ x: BOUNDS.maxX + 1, z: 0 }, BOUNDS)).toBe(true);
+    expect(isOutsideBounds({ x: BOUNDS.minX - 1, z: 0 }, BOUNDS)).toBe(true);
+    expect(isOutsideBounds({ x: 0, z: BOUNDS.maxZ + 1 }, BOUNDS)).toBe(true);
+    expect(isOutsideBounds({ x: 0, z: BOUNDS.minZ - 1 }, BOUNDS)).toBe(true);
   });
 });
