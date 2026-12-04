@@ -8,7 +8,7 @@ import {
   CAMERA_MOUSE_SENSITIVITY,
 } from '../config/thirdPersonCamera.js';
 import { isInputEnabled, isPointerLocked } from './inputController.js';
-import { lerp } from './transitionController.js';
+import { lerp } from './easingController.js';
 
 let yaw = CAMERA_DEFAULT_YAW;
 let pitch = CAMERA_DEFAULT_PITCH;

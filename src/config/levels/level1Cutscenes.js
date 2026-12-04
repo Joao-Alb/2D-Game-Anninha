@@ -31,6 +31,16 @@ export const level1Intro = [
   { type: 'cameraFollow', seconds: CAMERA_RETURN_SECONDS },
 ];
 
+export const level1RobotHalfLife = [
+  {
+    type: 'parallel',
+    steps: [
+      { type: 'say', actorId: 'eu', textKey: 'level1RobotHalfLifeEu' },
+      { type: 'animate', actorId: 'robo', animation: 'shake', seconds: 1 },
+    ],
+  },
+];
+
 export const level1Victory = [
   { type: 'wait', seconds: 0.8 },
   {

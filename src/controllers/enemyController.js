@@ -1,4 +1,4 @@
-import { ACTOR_ROLES, ACTOR_POSES } from '../config/actors.js';
+import { ACTOR_ROLES } from '../config/actors.js';
 import { ENEMY_TYPES, ENEMY_STATES } from '../config/enemyTypes.js';
 import { ENEMY_INVULNERABLE_SECONDS } from '../config/combat.js';
 import { ACTOR_ANIMATIONS, DEFEAT_FALL_SECONDS } from '../config/actorAnimation.js';
@@ -21,7 +21,11 @@ export function getEnemyType(enemy) {
 }
 
 export function getEngagedEnemy() {
-  return getEnemies().find((enemy) => enemy.state === ENEMY_STATES.chasing) ?? null;
+  return getEnemies().find((enemy) => enemy.visible && enemy.state === ENEMY_STATES.chasing) ?? null;
+}
+
+export function canBeHit(enemy) {
+  return enemy.visible && isAlive(enemy);
 }
 
 function startChasing(enemy) {
@@ -30,16 +34,18 @@ function startChasing(enemy) {
 }
 
 function markDefeated(enemy) {
-  enemy.state = ENEMY_STATES.defeated;
-  enemy.moving = false;
-  if (enemy.pose === ACTOR_POSES.lying) {
+  if (enemy.state === ENEMY_STATES.defeated) {
     return;
   }
+  enemy.state = ENEMY_STATES.defeated;
+  enemy.moving = false;
   startActorAnimation(enemy, ACTOR_ANIMATIONS.fall, DEFEAT_FALL_SECONDS);
-  enemy.pose = ACTOR_POSES.lying;
 }
 
 export function damageEnemy(enemy, amount) {
+  if (!enemy.visible) {
+    return;
+  }
   const wasDamaged = applyDamage(enemy, amount, ENEMY_INVULNERABLE_SECONDS);
   if (!isAlive(enemy)) {
     markDefeated(enemy);
@@ -96,6 +102,9 @@ const STATE_UPDATES = {
 };
 
 function updateEnemy(enemy, player, delta) {
+  if (!enemy.visible) {
+    return;
+  }
   if (!isAlive(enemy)) {
     markDefeated(enemy);
     return;

@@ -8,11 +8,15 @@ import {
   getCurrentLevel,
   getCurrentStage,
   beginPlaying,
+  isPlayingLevel,
+  startLevelCutscene,
+  finishLevelCutscene,
   resolveLevelOutcome,
   finishOutro,
   finishDefeatPause,
 } from './gameFlowController.js';
 import { playCutscene, updateCutscene, isCutscenePlaying, resetCutscene } from './cutsceneController.js';
+import { resetTriggers, takeFiredTrigger } from './triggerController.js';
 import { updatePlayer } from './playerController.js';
 import { updateCombat } from './combatController.js';
 import { updateCompanions } from './companionController.js';
@@ -24,12 +28,22 @@ let pauseRemaining = 0;
 
 export function beginLevel() {
   resetCutscene();
+  resetTriggers();
   preparedStage = null;
   pauseRemaining = 0;
 }
 
 function getLevelCutscene(cutsceneName) {
-  return getCurrentLevel().cutscenes?.[cutsceneName] ?? [];
+  const steps = getCurrentLevel().cutscenes?.[cutsceneName];
+  if (Array.isArray(steps)) {
+    return steps;
+  }
+  return [];
+}
+
+function enterWithCutscene(cutsceneName, pauseSeconds) {
+  playCutscene(getLevelCutscene(cutsceneName));
+  pauseRemaining = isCutscenePlaying() ? 0 : pauseSeconds;
 }
 
 function enterIntro() {
@@ -37,12 +51,11 @@ function enterIntro() {
 }
 
 function enterOutro() {
-  playCutscene(getLevelCutscene(CUTSCENE_NAMES.victory));
-  pauseRemaining = isCutscenePlaying() ? 0 : LEVEL_OUTRO_PAUSE_SECONDS;
+  enterWithCutscene(CUTSCENE_NAMES.victory, LEVEL_OUTRO_PAUSE_SECONDS);
 }
 
 function enterDefeat() {
-  pauseRemaining = LEVEL_DEFEAT_PAUSE_SECONDS;
+  enterWithCutscene(CUTSCENE_NAMES.defeat, LEVEL_DEFEAT_PAUSE_SECONDS);
 }
 
 const STAGE_ENTRIES = {
@@ -67,14 +80,39 @@ function updateIntro(delta) {
   }
 }
 
+function playTriggerCutscene(trigger) {
+  playCutscene(getLevelCutscene(trigger.cutscene));
+  if (isCutscenePlaying()) {
+    startLevelCutscene();
+  }
+}
+
+function runTriggers(delta) {
+  const trigger = takeFiredTrigger(delta);
+  if (trigger !== null) {
+    playTriggerCutscene(trigger);
+  }
+}
+
 function updatePlaying(delta) {
   updatePlayer(delta);
   updateCombat(delta);
   updateCompanions(delta);
   resolveLevelOutcome();
+  if (isPlayingLevel()) {
+    runTriggers(delta);
+  }
 }
 
-function updateOutro(delta) {
+function updateLevelCutscene(delta) {
+  updateDamageTimers(delta);
+  updateCutscene(delta);
+  if (!isCutscenePlaying()) {
+    finishLevelCutscene();
+  }
+}
+
+function updateCutsceneThenPause(delta, finishStage) {
   updateDamageTimers(delta);
   updateCutscene(delta);
   if (isCutscenePlaying()) {
@@ -82,21 +120,22 @@ function updateOutro(delta) {
   }
   pauseRemaining -= delta;
   if (pauseRemaining <= 0) {
-    finishOutro();
+    finishStage();
   }
 }
 
+function updateOutro(delta) {
+  updateCutsceneThenPause(delta, finishOutro);
+}
+
 function updateDefeat(delta) {
-  updateDamageTimers(delta);
-  pauseRemaining -= delta;
-  if (pauseRemaining <= 0) {
-    finishDefeatPause();
-  }
+  updateCutsceneThenPause(delta, finishDefeatPause);
 }
 
 const STAGE_UPDATES = {
   [FLOW_STAGES.levelIntro]: updateIntro,
   [FLOW_STAGES.playing]: updatePlaying,
+  [FLOW_STAGES.levelCutscene]: updateLevelCutscene,
   [FLOW_STAGES.levelOutro]: updateOutro,
   [FLOW_STAGES.levelDefeat]: updateDefeat,
 };

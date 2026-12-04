@@ -10,6 +10,10 @@ const OBJECTIVE_CHECKS = {
   defeatAllEnemies: areAllEnemiesDefeated,
 };
 
+export function isKnownObjectiveType(type) {
+  return Object.hasOwn(OBJECTIVE_CHECKS, type);
+}
+
 export function isLevelWon() {
   const check = OBJECTIVE_CHECKS[getLevelObjective()?.type];
   if (!check) {

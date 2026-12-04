@@ -1,10 +1,12 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   updateEnemies,
   damageEnemy,
   getEngagedEnemy,
   getEnemies,
+  canBeHit,
 } from '../../src/controllers/enemyController.js';
+import { updateActorAnimations } from '../../src/controllers/actorAnimationController.js';
 import { updateDamageTimers, isAlive } from '../../src/controllers/damageController.js';
 import { startLevel, getActorById, getPlayer } from '../../src/controllers/levelController.js';
 import { ENEMY_TYPES, ENEMY_STATES } from '../../src/config/enemyTypes.js';
@@ -187,12 +189,30 @@ describe('enemy damage and defeat', () => {
     expect(isAlive(enemy)).toBe(false);
   });
 
-  it('lies down when defeated and falls over time', () => {
+  it('starts falling when defeated and is still standing until the fall ends', () => {
     const enemy = startWithEnemyAt(OUTSIDE_AGGRO_X);
     expect(enemy.pose).toBe(ACTOR_POSES.standing);
     damageEnemy(enemy, HUGE_DAMAGE);
-    expect(enemy.pose).toBe(ACTOR_POSES.lying);
+    expect(enemy.pose).toBe(ACTOR_POSES.standing);
     expect(enemy.animation).toEqual({ name: 'fall', elapsed: 0, duration: DEFEAT_FALL_SECONDS });
+  });
+
+  it('ends lying down once the fall animation completes', () => {
+    const enemy = startWithEnemyAt(OUTSIDE_AGGRO_X);
+    damageEnemy(enemy, HUGE_DAMAGE);
+    updateActorAnimations(DEFEAT_FALL_SECONDS);
+    expect(enemy.pose).toBe(ACTOR_POSES.lying);
+    expect(enemy.animation).toBeNull();
+  });
+
+  it('stays lying and does not fall again when updated after the fall', () => {
+    const enemy = startWithEnemyAt(OUTSIDE_AGGRO_X);
+    damageEnemy(enemy, HUGE_DAMAGE);
+    updateActorAnimations(DEFEAT_FALL_SECONDS);
+    updateEnemies(FRAME_SECONDS);
+    damageEnemy(enemy, 1);
+    expect(enemy.pose).toBe(ACTOR_POSES.lying);
+    expect(enemy.animation).toBeNull();
   });
 
   it('does not restart the fall when the defeated enemy is updated again', () => {
@@ -234,5 +254,54 @@ describe('enemy damage and defeat', () => {
   it('lists only the enemies of the level', () => {
     startWithEnemyAt(OUTSIDE_AGGRO_X);
     expect(getEnemies().map((enemy) => enemy.id)).toEqual(['robo1']);
+  });
+});
+
+function startInvisibleEnemyAt(enemyX) {
+  return startWithEnemyAt(enemyX, {
+    enemies: [{ id: 'robo1', type: 'robot', x: enemyX, z: 0, facing: 0, visible: false }],
+  });
+}
+
+describe('invisible enemy', () => {
+  it('does not start chasing even with the player in the aggro range', () => {
+    const enemy = startInvisibleEnemyAt(INSIDE_AGGRO_X);
+    updateEnemies(FRAME_SECONDS);
+    expect(enemy.state).toBe(ENEMY_STATES.idle);
+  });
+
+  it('does not walk or attack while chasing', () => {
+    const enemy = startInvisibleEnemyAt(INSIDE_ATTACK_X);
+    enemy.state = ENEMY_STATES.chasing;
+    runFrames(30);
+    expect(enemy.x).toBe(INSIDE_ATTACK_X);
+    expect(getPlayer().life).toBe(PLAYER_MAX_LIFE);
+  });
+
+  it('takes no damage', () => {
+    const enemy = startInvisibleEnemyAt(OUTSIDE_AGGRO_X);
+    damageEnemy(enemy, HUGE_DAMAGE);
+    expect(enemy.life).toBe(ROBOT.maxLife);
+    expect(enemy.state).toBe(ENEMY_STATES.idle);
+  });
+
+  it('is never the engaged enemy', () => {
+    const enemy = startInvisibleEnemyAt(INSIDE_ATTACK_X);
+    enemy.state = ENEMY_STATES.chasing;
+    expect(getEngagedEnemy()).toBeNull();
+  });
+
+  it('cannot be hit, but a visible living enemy can', () => {
+    const enemy = startInvisibleEnemyAt(OUTSIDE_AGGRO_X);
+    expect(canBeHit(enemy)).toBe(false);
+    enemy.visible = true;
+    expect(canBeHit(enemy)).toBe(true);
+  });
+
+  it('acts normally once it becomes visible', () => {
+    const enemy = startInvisibleEnemyAt(INSIDE_AGGRO_X);
+    enemy.visible = true;
+    updateEnemies(FRAME_SECONDS);
+    expect(enemy.state).toBe(ENEMY_STATES.chasing);
   });
 });

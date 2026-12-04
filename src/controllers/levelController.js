@@ -9,6 +9,7 @@ let actors = [];
 let levelObstacles = [];
 let levelBounds = null;
 let levelObjective = null;
+let levelTriggers = [];
 let playerWeaponId = null;
 
 function buildActor({ id, actorId, role, x, z, facing, visible = true }) {
@@ -85,6 +86,7 @@ export function startLevel(level) {
   levelObstacles = buildObstacles(getSolidSceneryItems(level));
   levelBounds = level.bounds;
   levelObjective = level.objective ?? null;
+  levelTriggers = level.triggers ?? [];
   playerWeaponId = resolvePlayerWeaponId(level);
 }
 
@@ -98,6 +100,10 @@ export function getLevelBounds() {
 
 export function getLevelObjective() {
   return levelObjective;
+}
+
+export function getLevelTriggers() {
+  return levelTriggers;
 }
 
 export function getPlayerWeaponId() {

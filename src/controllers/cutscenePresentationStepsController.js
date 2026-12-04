@@ -1,9 +1,11 @@
+import { TEXTS } from '../config/texts.js';
 import { FADE_TARGETS } from '../config/cutscene.js';
+import { hasActorId, hasPoint } from './cutsceneStepChecksController.js';
 import { getPlayer, getActorByReference } from './levelController.js';
 import { getCameraPose, getFollowPose, setCameraOverride, blendCameraPoses } from './cameraController.js';
 import { showDialogue, hideDialogue, consumeAdvanceRequest } from './dialogueController.js';
 import { getFadeOpacity, setFadeOpacity } from './fadeController.js';
-import { getProgress, smoothStep, lerp } from './transitionController.js';
+import { getProgress, smoothStep, lerp } from './easingController.js';
 
 function getStepSeconds(step) {
   return step.seconds ?? 0;
@@ -53,6 +55,7 @@ function updateFade(step, delta) {
 
 export const PRESENTATION_STEPS = {
   say: {
+    isValid: (step) => hasActorId(step) && Object.hasOwn(TEXTS, step.textKey),
     start(step) {
       step.elapsed = 0;
       showDialogue(getActorByReference(step.actorId), step.textKey);
@@ -69,7 +72,7 @@ export const PRESENTATION_STEPS = {
     finish: hideDialogue,
   },
   camera: {
-    isValid: (step) => Boolean(step.position && step.lookAt),
+    isValid: (step) => hasPoint(step.position ?? {}) && hasPoint(step.lookAt ?? {}),
     start: startCameraTransition,
     update(step, delta) {
       setCameraOverride(blendCameraPoses(step.from, getTargetPose(step), getSmoothProgress(step, delta)));

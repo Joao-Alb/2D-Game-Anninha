@@ -2,6 +2,7 @@ export const FLOW_STAGES = {
   intro: 'intro',
   levelIntro: 'levelIntro',
   playing: 'playing',
+  levelCutscene: 'levelCutscene',
   levelOutro: 'levelOutro',
   levelDefeat: 'levelDefeat',
   victory: 'victory',
@@ -12,6 +13,7 @@ export const FLOW_STAGES = {
 export const LEVEL_STAGES = [
   FLOW_STAGES.levelIntro,
   FLOW_STAGES.playing,
+  FLOW_STAGES.levelCutscene,
   FLOW_STAGES.levelOutro,
   FLOW_STAGES.levelDefeat,
 ];
@@ -36,6 +38,11 @@ export const MESSAGE_SCREENS = {
     bodyKey: 'endingBody',
     buttonKey: 'restartButton',
   },
+};
+
+export const LEVEL_MESSAGE_KEYS = {
+  [FLOW_STAGES.victory]: { titleKey: 'victoryTitleKey', bodyKey: 'victoryBodyKey' },
+  [FLOW_STAGES.defeat]: { titleKey: 'defeatTitleKey', bodyKey: 'defeatBodyKey' },
 };
 
 export const SCREEN_NAMES = {

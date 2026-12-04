@@ -4,7 +4,6 @@ import { buildObstacles, resolveMovement, isPositionBlocked, isOutsideBounds } f
 const RADIUS = 0.5;
 const BOUNDS = { minX: -20, maxX: 20, minZ: -20, maxZ: 20 };
 const QUARTER_TURN = Math.PI / 2;
-const PRECISION_DIGITS = 5;
 
 function buildBoxItem(overrides = {}) {
   return {

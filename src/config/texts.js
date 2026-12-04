@@ -20,6 +20,7 @@ export const TEXTS = {
   level1IntroEuMoonlight: 'Tinha luar, pipoca, um filme romântico... e um robô gigante de seis metros. Normal.',
   level1IntroRoboTicket: 'BIP BOP. INGRESSO, POR FAVOR.',
   level1IntroElaReaction: 'Você falou que ia ser um encontro tranquilo!',
+  level1RobotHalfLifeEu: 'Olha, ele já está perdendo parafusos! Na minha lembrança ele aguentou bem menos.',
   level1VictoryEu: 'Eu lembro que a gente nem tremeu. Quase nada.',
   level1VictoryEla: 'Agora sim dá para assistir ao filme em paz.',
   level1Title: 'Ano 1',

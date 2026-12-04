@@ -228,6 +228,22 @@ describe('updateProjectiles', () => {
     expect(getProjectiles()).toHaveLength(1);
   });
 
+  it('goes through an invisible enemy without hurting it', () => {
+    startLevel(buildLevel({ enemies: [{ ...buildEnemyAt(ENEMY_Z), visible: false }] }));
+    tryFirePlayerProjectile();
+    runFor(1.2);
+    expect(getActorById('robo1').life).toBe(ROBOT.maxLife);
+    expect(getProjectiles()).toHaveLength(1);
+  });
+
+  it('hits the enemy once it becomes visible', () => {
+    startLevel(buildLevel({ enemies: [{ ...buildEnemyAt(ENEMY_Z), visible: false }] }));
+    getActorById('robo1').visible = true;
+    tryFirePlayerProjectile();
+    runFor(1.5);
+    expect(getActorById('robo1').life).toBe(ROBOT.maxLife - SLOW_DAMAGE);
+  });
+
   it('defeats the enemy with enough hits', () => {
     startLevel(buildLevel({ playerWeapon: 'rapid', enemies: [buildEnemyAt(ENEMY_Z)] }));
     const shotsToDefeat = Math.ceil(ROBOT.maxLife / SLOW_DAMAGE);

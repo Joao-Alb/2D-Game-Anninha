@@ -2,10 +2,8 @@ import { TEXTS } from '../config/texts.js';
 import { createOverlay, addTextElement, setOverlayHidden, removeOverlay } from './overlay.js';
 
 const NO_VALUE = null;
-const NO_OPACITY = -1;
 
 export function createDialogueBox() {
-  const fadeLayer = createOverlay('fade-overlay');
   const overlay = createOverlay('dialogue-overlay');
   const box = document.createElement('div');
   box.className = 'dialogue-box';
@@ -15,17 +13,10 @@ export function createDialogueBox() {
   addTextElement(box, 'span', 'dialogue-hint', TEXTS.dialogueHint);
   setOverlayHidden(overlay, true);
 
-  return {
-    fadeLayer,
-    overlay,
-    nameElement,
-    textElement,
-    shownDialogue: NO_VALUE,
-    shownOpacity: NO_OPACITY,
-  };
+  return { overlay, nameElement, textElement, shownDialogue: NO_VALUE };
 }
 
-function updateDialogueText(dialogueBox, dialogue) {
+export function updateDialogueBox(dialogueBox, dialogue) {
   if (dialogueBox.shownDialogue === dialogue) {
     return;
   }
@@ -38,20 +29,6 @@ function updateDialogueText(dialogueBox, dialogue) {
   dialogueBox.textElement.textContent = TEXTS[dialogue.textKey] ?? '';
 }
 
-function updateFadeLayer(dialogueBox, fadeOpacity) {
-  if (dialogueBox.shownOpacity === fadeOpacity) {
-    return;
-  }
-  dialogueBox.shownOpacity = fadeOpacity;
-  dialogueBox.fadeLayer.style.opacity = String(fadeOpacity);
-}
-
-export function updateDialogueBox(dialogueBox, dialogue, fadeOpacity) {
-  updateDialogueText(dialogueBox, dialogue);
-  updateFadeLayer(dialogueBox, fadeOpacity);
-}
-
 export function removeDialogueBox(dialogueBox) {
-  removeOverlay(dialogueBox.fadeLayer);
   removeOverlay(dialogueBox.overlay);
 }

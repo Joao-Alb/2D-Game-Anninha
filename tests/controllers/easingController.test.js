@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getProgress, smoothStep, lerp } from '../../src/controllers/transitionController.js';
+import { getProgress, smoothStep, lerp } from '../../src/controllers/easingController.js';
 
 describe('getProgress', () => {
   it('is the fraction of the time that has passed', () => {

@@ -1,5 +1,5 @@
 import { LEVELS } from '../config/levels/index.js';
-import { FLOW_STAGES, LEVEL_STAGES, MESSAGE_SCREENS, SCREEN_NAMES, TEST_KEYS } from '../config/flow.js';
+import { FLOW_STAGES, LEVEL_STAGES, LEVEL_MESSAGE_KEYS, MESSAGE_SCREENS, SCREEN_NAMES, TEST_KEYS } from '../config/flow.js';
 import { isLevelWon, isLevelLost } from './objectiveController.js';
 import { isDebugEnabled } from './debugController.js';
 
@@ -42,6 +42,18 @@ export function startGame() {
 
 export function beginPlaying() {
   if (isInStage(FLOW_STAGES.levelIntro)) {
+    currentStage = FLOW_STAGES.playing;
+  }
+}
+
+export function startLevelCutscene() {
+  if (isInStage(FLOW_STAGES.playing)) {
+    currentStage = FLOW_STAGES.levelCutscene;
+  }
+}
+
+export function finishLevelCutscene() {
+  if (isInStage(FLOW_STAGES.levelCutscene)) {
     currentStage = FLOW_STAGES.playing;
   }
 }
@@ -133,6 +145,18 @@ export function shouldLeaveLevel() {
   return !LEVEL_STAGES.includes(currentStage);
 }
 
+function getMessageParams() {
+  const params = { ...MESSAGE_SCREENS[currentStage] };
+  const overrideKeys = LEVEL_MESSAGE_KEYS[currentStage];
+  if (overrideKeys === undefined) {
+    return params;
+  }
+  const messages = getCurrentLevel().messages ?? {};
+  params.titleKey = messages[overrideKeys.titleKey] ?? params.titleKey;
+  params.bodyKey = messages[overrideKeys.bodyKey] ?? params.bodyKey;
+  return params;
+}
+
 export function getNextScreen() {
   if (isInStage(FLOW_STAGES.intro)) {
     return { name: SCREEN_NAMES.intro, params: {} };
@@ -140,5 +164,5 @@ export function getNextScreen() {
   if (!shouldLeaveLevel()) {
     return { name: SCREEN_NAMES.level, params: {} };
   }
-  return { name: SCREEN_NAMES.message, params: { ...MESSAGE_SCREENS[currentStage] } };
+  return { name: SCREEN_NAMES.message, params: getMessageParams() };
 }

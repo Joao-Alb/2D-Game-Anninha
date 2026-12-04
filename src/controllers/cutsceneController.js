@@ -4,10 +4,7 @@ import { setInputEnabled } from './inputController.js';
 import { setCameraOverride } from './cameraController.js';
 import { advanceDialogue, hideDialogue } from './dialogueController.js';
 import { resetFade } from './fadeController.js';
-import { buildRuntimeSteps, startStep, updateStep, finishStep } from './cutsceneSteps.js';
-
-export { advanceDialogue, getCurrentDialogue } from './dialogueController.js';
-export { getFadeOpacity } from './fadeController.js';
+import { buildRuntimeSteps, startStep, updateStep, finishStep } from './cutsceneStepsController.js';
 
 const NO_TIME_LEFT = 0;
 

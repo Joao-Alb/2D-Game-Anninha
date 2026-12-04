@@ -3,8 +3,7 @@ import { MAX_ALIVE_PROJECTILES, PROJECTILE_MAX_STEP, PROJECTILE_SPAWN_OFFSET } f
 import { getPlayer, getPlayerWeaponId, getLevelObstacles, getLevelBounds } from './levelController.js';
 import { getCameraForward } from './cameraController.js';
 import { isPositionBlocked, isOutsideBounds } from './collisionController.js';
-import { getEnemies, getEnemyType, damageEnemy } from './enemyController.js';
-import { isAlive } from './damageController.js';
+import { getEnemies, getEnemyType, damageEnemy, canBeHit } from './enemyController.js';
 import { getFacingToward } from './actorMovementController.js';
 
 let projectiles = [];
@@ -54,7 +53,7 @@ export function tryFirePlayerProjectile() {
 
 function isEnemyInReach(enemy, projectile, projectileType) {
   const reach = getEnemyType(enemy).radius + projectileType.radius;
-  return isAlive(enemy) && Math.hypot(enemy.x - projectile.x, enemy.z - projectile.z) < reach;
+  return canBeHit(enemy) && Math.hypot(enemy.x - projectile.x, enemy.z - projectile.z) < reach;
 }
 
 function findEnemyHitBy(projectile, projectileType) {

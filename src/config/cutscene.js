@@ -1,6 +1,7 @@
 export const CUTSCENE_NAMES = {
   intro: 'intro',
   victory: 'victory',
+  defeat: 'defeat',
 };
 
 export const CUTSCENE_WALK_SPEED = 4;

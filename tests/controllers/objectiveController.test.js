@@ -47,6 +47,36 @@ describe('isLevelWon with the defeatAllEnemies objective', () => {
   });
 });
 
+describe('isLevelWon with invisible enemies', () => {
+  function buildInvisibleEnemy(id) {
+    return { ...buildEnemy(id), visible: false };
+  }
+
+  it('does not win while an invisible enemy is still alive', () => {
+    startLevel(buildLevel({ enemies: [buildEnemy('robo1'), buildInvisibleEnemy('robo2')] }));
+    damageEnemy(getActorById('robo1'), ROBOT_LIFE);
+    expect(isLevelWon()).toBe(false);
+  });
+
+  it('does not win a level whose only enemy has not appeared yet', () => {
+    startLevel(buildLevel({ enemies: [buildInvisibleEnemy('robo1')] }));
+    expect(isLevelWon()).toBe(false);
+  });
+
+  it('cannot be won by damaging an invisible enemy', () => {
+    startLevel(buildLevel({ enemies: [buildInvisibleEnemy('robo1')] }));
+    damageEnemy(getActorById('robo1'), ROBOT_LIFE);
+    expect(isLevelWon()).toBe(false);
+  });
+
+  it('wins after the enemy appears and is defeated', () => {
+    startLevel(buildLevel({ enemies: [buildInvisibleEnemy('robo1')] }));
+    getActorById('robo1').visible = true;
+    damageEnemy(getActorById('robo1'), ROBOT_LIFE);
+    expect(isLevelWon()).toBe(true);
+  });
+});
+
 describe('isLevelWon with other objectives', () => {
   it('never wins an unknown objective type', () => {
     startLevel(buildLevel({ objective: { type: 'danceUntilDawn' }, enemies: [] }));

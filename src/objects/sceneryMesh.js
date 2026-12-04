@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CYLINDER_SEGMENTS, SCENERY_GLOW_INTENSITY, SCENERY_ROTATION_ORDER } from '../config/constants.js';
 
-const GEOMETRY_FACTORIES = {
+export const GEOMETRY_FACTORIES = {
   box: (size) => new THREE.BoxGeometry(size.width, size.height, size.depth),
   cylinder: (size) => new THREE.CylinderGeometry(size.radius, size.radius, size.height, CYLINDER_SEGMENTS),
   plane: (size) => new THREE.PlaneGeometry(size.width, size.height),
