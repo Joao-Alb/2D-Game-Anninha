@@ -4,6 +4,7 @@ import { getMoveIntent } from './inputController.js';
 import { getCameraForward, getCameraRight } from './cameraController.js';
 import { getPlayer } from './levelController.js';
 import { applyDamage } from './damageController.js';
+import { triggerDamageFeedback } from './damageFeedbackController.js';
 import { normalizeDirection, getFacingToward, moveActorBy } from './actorMovementController.js';
 
 function toWorldDirection(intent) {
@@ -16,7 +17,11 @@ function toWorldDirection(intent) {
 }
 
 export function damagePlayer(amount) {
-  return applyDamage(getPlayer(), amount, PLAYER_INVULNERABLE_SECONDS);
+  const wasDamaged = applyDamage(getPlayer(), amount, PLAYER_INVULNERABLE_SECONDS);
+  if (wasDamaged) {
+    triggerDamageFeedback();
+  }
+  return wasDamaged;
 }
 
 export function updatePlayer(delta) {

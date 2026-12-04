@@ -1,5 +1,6 @@
 import {
   FLOW_STAGES,
+  LEVEL_ACTIVE_STAGES,
   LEVEL_OUTRO_PAUSE_SECONDS,
   LEVEL_DEFEAT_PAUSE_SECONDS,
 } from '../config/flow.js';
@@ -22,12 +23,14 @@ import { updateCombat } from './combatController.js';
 import { updateCompanions } from './companionController.js';
 import { updateDamageTimers } from './damageController.js';
 import { updateActorAnimations } from './actorAnimationController.js';
+import { resetDamageFeedback, updateDamageFeedback } from './damageFeedbackController.js';
 
 let preparedStage = null;
 let pauseRemaining = 0;
 
 export function beginLevel() {
   resetCutscene();
+  resetDamageFeedback();
   resetTriggers();
   preparedStage = null;
   pauseRemaining = 0;
@@ -144,4 +147,5 @@ export function updateLevel(delta) {
   prepareStageIfNew();
   STAGE_UPDATES[getCurrentStage()]?.(delta);
   updateActorAnimations(delta);
+  updateDamageFeedback(delta, LEVEL_ACTIVE_STAGES.includes(getCurrentStage()));
 }

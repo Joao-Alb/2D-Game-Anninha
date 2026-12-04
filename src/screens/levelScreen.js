@@ -14,7 +14,7 @@ import { beginLevel, updateLevel } from '../controllers/levelFlowController.js';
 import { resetProjectiles, getProjectiles } from '../controllers/projectileController.js';
 import { validateLevel } from '../controllers/levelValidationController.js';
 import { buildLevelWorld, applyActors, disposeActors, applyCamera } from './levelWorld.js';
-import { createLevelOverlays, removeLevelOverlays, applyHud, applyCrosshair, applyFade, applyDialogue } from './levelOverlays.js';
+import { createLevelOverlays, removeLevelOverlays, applyHud, applyDamageVignette, applyCrosshair, applyFade, applyDialogue } from './levelOverlays.js';
 import { bindLevelInput } from './levelInput.js';
 import { goToNextScreen } from './navigation.js';
 
@@ -40,6 +40,7 @@ function createWorldApplier(world, overlays, camera) {
     applyActors(world.actorMeshes, delta);
     updateProjectilePool(world.projectilePool, getProjectiles());
     applyHud(overlays.hud);
+    applyDamageVignette(overlays.damageVignette);
     applyCrosshair(overlays.crosshair);
     applyFade(overlays.fadeLayer);
     applyDialogue(overlays.dialogueBox);

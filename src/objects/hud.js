@@ -12,7 +12,7 @@ function addBar(parent, className) {
   fill.className = 'hud-bar-fill';
   bar.appendChild(fill);
   parent.appendChild(bar);
-  return fill;
+  return { bar, fill };
 }
 
 export function createHud(playerLabel) {
@@ -21,22 +21,24 @@ export function createHud(playerLabel) {
   playerPanel.className = 'hud-panel';
   overlay.appendChild(playerPanel);
   addTextElement(playerPanel, 'span', 'hud-label', playerLabel);
-  const playerFill = addBar(playerPanel, 'hud-player-bar');
+  const { bar: playerBar, fill: playerFill } = addBar(playerPanel, 'hud-player-bar');
 
   const enemyPanel = document.createElement('div');
   enemyPanel.className = 'hud-panel hud-enemy-panel';
   overlay.appendChild(enemyPanel);
   const enemyNameElement = addTextElement(enemyPanel, 'span', 'hud-label', '');
-  const enemyFill = addBar(enemyPanel, 'hud-enemy-bar');
+  const { fill: enemyFill } = addBar(enemyPanel, 'hud-enemy-bar');
   setOverlayHidden(enemyPanel, true);
 
   return {
     overlay,
+    playerBar,
     playerFill,
     enemyPanel,
     enemyNameElement,
     enemyFill,
     shownPlayerRatio: NO_VALUE,
+    shownDamageFlash: false,
     shownEnemyRatio: NO_VALUE,
     shownEnemyName: NO_NAME,
   };
@@ -52,6 +54,14 @@ function updatePlayerBar(hud, playerRatio) {
   }
   hud.shownPlayerRatio = playerRatio;
   setFillRatio(hud.playerFill, playerRatio);
+}
+
+function updateDamageFlash(hud, damageFlash) {
+  if (hud.shownDamageFlash === damageFlash) {
+    return;
+  }
+  hud.shownDamageFlash = damageFlash;
+  hud.playerBar.classList.toggle('hud-bar-hit', damageFlash);
 }
 
 function updateEnemyName(hud, enemyName) {
@@ -73,6 +83,7 @@ function updateEnemyBar(hud, enemyRatio) {
 
 export function updateHud(hud, hudState) {
   updatePlayerBar(hud, hudState.playerLifeRatio);
+  updateDamageFlash(hud, hudState.playerDamageFlash);
   updateEnemyName(hud, TEXTS[hudState.enemyNameKey] ?? NO_NAME);
   updateEnemyBar(hud, hudState.enemyLifeRatio ?? EMPTY_BAR_RATIO);
 }

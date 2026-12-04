@@ -13,6 +13,7 @@ import {
 import { HIT_FLASH_SCALE_BOOST } from '../config/actorAnimation.js';
 import { HIT_FLASH_SECONDS } from '../config/combat.js';
 import { applyActorAnimation } from './actorAnimation.js';
+import { createActorHitTint, setActorHitTint, disposeActorHitTint } from './actorHitTint.js';
 import { createClipPlayer, playClip, updateClipPlayer, getClipNames, disposeClipPlayer } from './actorClipPlayer.js';
 
 const NO_CLIPS = new Set();
@@ -98,6 +99,7 @@ export function createActorMesh(actorId, model, resourceCache) {
   actorMesh.scale.setScalar(ACTORS[actorId].scale);
   actorMesh.userData.visual = visual;
   actorMesh.userData.lyingHeight = getHalfDepth(visual);
+  actorMesh.userData.hitTint = createActorHitTint(visual);
   actorMesh.userData.clipPlayer = clipPlayer;
   actorMesh.userData.clipNames = clipPlayer ? getClipNames(clipPlayer) : NO_CLIPS;
   return actorMesh;
@@ -117,11 +119,12 @@ function updateClips(actorMesh, actorState, delta) {
   updateClipPlayer(clipPlayer, delta);
 }
 
-export function updateActorMesh(actorMesh, actorState, delta) {
+export function updateActorMesh(actorMesh, actorState, delta, hitTintAmount) {
   actorMesh.visible = actorState.visible;
   actorMesh.position.set(actorState.x, 0, actorState.z);
   actorMesh.rotation.y = actorState.facing;
   actorMesh.scale.setScalar(getHitScale(actorState));
+  setActorHitTint(actorMesh.userData.hitTint, hitTintAmount);
   updateClips(actorMesh, actorState, delta);
   const { visual, lyingHeight, clipNames } = actorMesh.userData;
   applyActorAnimation(visual, actorState, lyingHeight, clipNames);
@@ -136,6 +139,7 @@ function disposeSkeletons(root) {
 }
 
 export function disposeActorMesh(actorMesh) {
+  disposeActorHitTint(actorMesh.userData.hitTint);
   const { clipPlayer } = actorMesh.userData;
   if (clipPlayer !== null) {
     disposeClipPlayer(clipPlayer);

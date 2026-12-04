@@ -18,6 +18,12 @@ export const LEVEL_STAGES = [
   FLOW_STAGES.levelDefeat,
 ];
 
+export const LEVEL_ACTIVE_STAGES = [
+  FLOW_STAGES.levelIntro,
+  FLOW_STAGES.playing,
+  FLOW_STAGES.levelCutscene,
+];
+
 export const LEVEL_OUTRO_PAUSE_SECONDS = 1.5;
 export const LEVEL_DEFEAT_PAUSE_SECONDS = 1;
 export const MESSAGE_CONFIRM_DELAY_SECONDS = 0.6;

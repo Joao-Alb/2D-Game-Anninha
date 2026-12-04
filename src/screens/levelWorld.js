@@ -9,6 +9,7 @@ import { createProjectilePool } from '../objects/projectileMesh.js';
 import { getActors, getActorById, getPlayer } from '../controllers/levelController.js';
 import { getSceneryItems } from '../controllers/sceneryController.js';
 import { getActorModel } from '../controllers/assetController.js';
+import { getActorHitTint } from '../controllers/damageFeedbackController.js';
 import { getCameraPose } from '../controllers/cameraController.js';
 import { getPlayerWeaponType } from '../controllers/projectileController.js';
 
@@ -43,7 +44,10 @@ export function buildLevelWorld(level, resourceCache) {
 }
 
 export function applyActors(actorMeshes, delta) {
-  actorMeshes.forEach(({ id, mesh }) => updateActorMesh(mesh, getActorById(id), delta));
+  actorMeshes.forEach(({ id, mesh }) => {
+    const actor = getActorById(id);
+    updateActorMesh(mesh, actor, delta, getActorHitTint(actor));
+  });
 }
 
 export function disposeActors(actorMeshes) {
