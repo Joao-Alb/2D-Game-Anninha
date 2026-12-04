@@ -3,7 +3,6 @@ import {
   playCutscene,
   updateCutscene,
   isCutscenePlaying,
-  skipCutscene,
   handleCutsceneKey,
   handleCutsceneMouse,
   resetCutscene,
@@ -633,106 +632,6 @@ describe('parallel step', () => {
   });
 });
 
-describe('skipCutscene', () => {
-  beforeEach(() => {
-    resetInput();
-    resetCamera();
-    startLevel(buildLevel());
-    resetCutscene();
-  });
-
-  it('applies the final state of the steps that have a destination', () => {
-    playCutscene([
-      { type: 'setVisible', actorId: 'robo1', visible: false },
-      { type: 'moveActor', actorId: 'robo1', to: { x: 8, z: 9 } },
-      { type: 'teleport', actorId: 'ela', x: -3, z: -4 },
-      { type: 'setVisible', actorId: 'robo1', visible: true },
-      { type: 'moveActor', actorId: 'robo1', to: { x: 10, z: 12 } },
-    ]);
-    updateCutscene(FRAME_SECONDS);
-    skipCutscene();
-    expect(getActorById('robo1')).toMatchObject({ x: 10, z: 12, visible: true, moving: false });
-    expect(getPlayer()).toMatchObject({ x: -3, z: -4 });
-    expect(isCutscenePlaying()).toBe(false);
-  });
-
-  it('applies the steps inside a parallel step', () => {
-    playCutscene([
-      {
-        type: 'parallel',
-        steps: [
-          { type: 'moveActor', actorId: 'robo1', to: { x: 30, z: 30 } },
-          { type: 'teleport', actorId: 'eu1', x: 6, z: 6 },
-        ],
-      },
-    ]);
-    skipCutscene();
-    expect(getActorById('robo1')).toMatchObject({ x: 30, z: 30 });
-    expect(getActorById('eu1')).toMatchObject({ x: 6, z: 6 });
-  });
-
-  it('turns the actors toward where they were heading', () => {
-    playCutscene([{ type: 'moveActor', actorId: 'robo1', to: { x: 40, z: 0 } }]);
-    skipCutscene();
-    expect(getActorById('robo1').facing).toBeCloseTo(QUARTER_TURN, PRECISION_DIGITS);
-  });
-
-  it('leaves the fade clear when the last fade was clear', () => {
-    playCutscene([
-      { type: 'fade', to: 'black', seconds: 0 },
-      { type: 'wait', seconds: 5 },
-      { type: 'fade', to: 'clear', seconds: 2 },
-    ]);
-    updateCutscene(FRAME_SECONDS);
-    expect(getFadeOpacity()).toBe(1);
-    skipCutscene();
-    expect(getFadeOpacity()).toBe(0);
-  });
-
-  it('leaves the fade black when the last fade was black', () => {
-    playCutscene([{ type: 'wait', seconds: 5 }, { type: 'fade', to: 'black', seconds: 2 }]);
-    skipCutscene();
-    expect(getFadeOpacity()).toBe(1);
-  });
-
-  it('lays down an actor that was going to fall and clears the animations', () => {
-    playCutscene([
-      { type: 'animate', actorId: 'robo1', animation: 'fall', seconds: 2 },
-      { type: 'animate', actorId: 'eu1', animation: 'hop', seconds: 2 },
-    ]);
-    updateCutscene(FRAME_SECONDS);
-    skipCutscene();
-    expect(getActorById('robo1')).toMatchObject({ pose: ACTOR_POSES.lying, animation: null });
-    expect(getActorById('eu1')).toMatchObject({ pose: ACTOR_POSES.standing, animation: null });
-  });
-
-  it('turns the actors toward the face targets', () => {
-    playCutscene([{ type: 'wait', seconds: 5 }, { type: 'face', actorId: 'robo1', target: 'ela' }]);
-    skipCutscene();
-    expect(getActorById('robo1').facing).toBeCloseTo(-QUARTER_TURN, PRECISION_DIGITS);
-  });
-
-  it('restores the input, the camera and clears the dialogue', () => {
-    playCutscene([
-      { type: 'camera', ...POSE_B },
-      { type: 'say', actorId: 'ela', textKey: 'first' },
-    ]);
-    updateCutscene(FRAME_SECONDS);
-    expect(getCurrentDialogue()).not.toBeNull();
-    skipCutscene();
-    expect(isInputEnabled()).toBe(true);
-    expect(getCurrentDialogue()).toBeNull();
-    expect(getCameraPose(getPlayer())).not.toEqual(POSE_B);
-  });
-
-  it('does nothing when no cutscene is playing', () => {
-    getPlayer().x = 5;
-    skipCutscene();
-    expect(isInputEnabled()).toBe(true);
-    expect(getPlayer().x).toBe(5);
-  });
-});
-
 describe('cutscene controls', () => {
   beforeEach(() => {
     resetInput();
@@ -762,15 +661,38 @@ describe('cutscene controls', () => {
     expect(getCurrentDialogue()).not.toBeNull();
   });
 
-  it('skips the whole cutscene with the enter key', () => {
+  it('advances the dialogue with the enter key', () => {
     handleCutsceneKey('Enter', false);
-    expect(isCutscenePlaying()).toBe(false);
-    expect(isInputEnabled()).toBe(true);
+    updateCutscene(FRAME_SECONDS);
+    expect(getCurrentDialogue()).toBeNull();
+    expect(isCutscenePlaying()).toBe(true);
   });
 
-  it('does not skip with a held enter key', () => {
+  it('does not advance two lines with one enter press', () => {
+    playCutscene([
+      { type: 'say', actorId: 'ela', textKey: 'first' },
+      { type: 'say', actorId: 'eu', textKey: 'second' },
+    ]);
+    updateCutscene(FRAME_SECONDS);
+    handleCutsceneKey('Enter', false);
+    updateCutscene(FRAME_SECONDS);
+    updateCutscene(FRAME_SECONDS);
+    expect(getCurrentDialogue().textKey).toBe('second');
+  });
+
+  it('ignores an enter key that is held down', () => {
     handleCutsceneKey('Enter', true);
+    updateCutscene(FRAME_SECONDS);
+    expect(getCurrentDialogue()).not.toBeNull();
+  });
+
+  it('does not end the cutscene with any of the advance keys', () => {
+    handleCutsceneKey('Enter', false);
+    handleCutsceneKey('Space', false);
+    handleCutsceneMouse(0);
+    updateCutscene(FRAME_SECONDS);
     expect(isCutscenePlaying()).toBe(true);
+    expect(isInputEnabled()).toBe(false);
   });
 
   it('ignores other keys', () => {
@@ -781,7 +703,7 @@ describe('cutscene controls', () => {
   });
 
   it('ignores the keys when no cutscene is playing', () => {
-    skipCutscene();
+    resetCutscene();
     handleCutsceneKey('Space', false);
     expect(getCurrentDialogue()).toBeNull();
   });

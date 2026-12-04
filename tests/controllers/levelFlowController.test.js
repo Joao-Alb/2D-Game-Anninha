@@ -9,7 +9,7 @@ import {
   isPlayingLevel,
 } from '../../src/controllers/gameFlowController.js';
 import { setDebugEnabled } from '../../src/controllers/debugController.js';
-import { isCutscenePlaying, skipCutscene } from '../../src/controllers/cutsceneController.js';
+import { isCutscenePlaying } from '../../src/controllers/cutsceneController.js';
 import { startLevel, getPlayer, getActorById } from '../../src/controllers/levelController.js';
 import { resetInput, isInputEnabled } from '../../src/controllers/inputController.js';
 import { resetCamera } from '../../src/controllers/cameraController.js';
@@ -104,13 +104,6 @@ describe('level flow with cutscenes', () => {
     reachPlaying();
     expect(getCurrentStage()).toBe(FLOW_STAGES.playing);
     expect(isInputEnabled()).toBe(true);
-  });
-
-  it('starts playing when the intro is skipped', () => {
-    updateLevel(FRAME_SECONDS);
-    skipCutscene();
-    updateLevel(FRAME_SECONDS);
-    expect(isPlayingLevel()).toBe(true);
   });
 
   it('updates player, combat and companions while playing', () => {
@@ -331,15 +324,6 @@ describe('level flow with a trigger cutscene', () => {
     runUntilTriggerCutsceneEnds();
     expect(isPlayingLevel()).toBe(true);
     expect(isInputEnabled()).toBe(true);
-  });
-
-  it('goes back to playing when the cutscene is skipped', () => {
-    enterTriggerArea();
-    updateLevel(FRAME_SECONDS);
-    updateLevel(FRAME_SECONDS);
-    skipCutscene();
-    updateLevel(FRAME_SECONDS);
-    expect(isPlayingLevel()).toBe(true);
   });
 
   it('resumes the player, the combat and the companions after the cutscene', () => {

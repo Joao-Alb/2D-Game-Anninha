@@ -11,7 +11,6 @@ const TIMED_STEP = {
     step.elapsed += delta;
     return step.elapsed >= step.seconds;
   },
-  finish() {},
 };
 
 const PARALLEL_STEP = {
@@ -25,7 +24,6 @@ const PARALLEL_STEP = {
     });
     return step.steps.every((child) => child.finished);
   },
-  finish: (step) => step.steps.forEach(finishStep),
 };
 
 const STEP_HANDLERS = {
@@ -41,10 +39,6 @@ export function startStep(step) {
 
 export function updateStep(step, delta) {
   return STEP_HANDLERS[step.type].update(step, delta);
-}
-
-export function finishStep(step) {
-  STEP_HANDLERS[step.type].finish(step);
 }
 
 export function isKnownStepType(type) {

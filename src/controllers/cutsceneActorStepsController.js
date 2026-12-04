@@ -3,7 +3,7 @@ import { CUTSCENE_WALK_SPEED } from '../config/cutscene.js';
 import { hasActorId, hasPosition } from './cutsceneStepChecksController.js';
 import { getActorByReference } from './levelController.js';
 import { getFacingToward } from './actorMovementController.js';
-import { startActorAnimation, completeActorAnimation, isAnimationAvailable } from './actorAnimationController.js';
+import { startActorAnimation, isAnimationAvailable } from './actorAnimationController.js';
 
 function getStepActor(step) {
   return getActorByReference(step.actorId);
@@ -84,13 +84,11 @@ export const ACTOR_STEPS = {
     isValid: isMoveActorStepValid,
     start() {},
     update: (step, delta) => walkTowardDestination(getStepActor(step), step, delta),
-    finish: (step) => arriveAtDestination(getStepActor(step), step.to),
   },
   face: {
     isValid: (step) => hasActorId(step) && step.target !== undefined,
     start: applyFace,
     update: alwaysFinished,
-    finish: applyFace,
   },
   animate: {
     isValid: (step) => hasActorId(step) && typeof step.animation === 'string',
@@ -103,18 +101,15 @@ export const ACTOR_STEPS = {
       step.elapsed += delta;
       return step.elapsed >= getAnimationSeconds(step);
     },
-    finish: (step) => completeActorAnimation(getStepActor(step), step.animation),
   },
   setVisible: {
     isValid: (step) => hasActorId(step) && typeof step.visible === 'boolean',
     start: applyVisibility,
     update: alwaysFinished,
-    finish: applyVisibility,
   },
   teleport: {
     isValid: (step) => hasActorId(step) && hasPosition(step),
     start: applyTeleport,
     update: alwaysFinished,
-    finish: applyTeleport,
   },
 };

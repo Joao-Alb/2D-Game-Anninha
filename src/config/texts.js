@@ -15,7 +15,7 @@ export const TEXTS = {
   robotName: 'Robô do Drive-in',
   elaName: 'Ela',
   euName: 'Eu',
-  dialogueHint: 'Espaço para continuar · Enter para pular',
+  dialogueHint: 'Espaço ou Enter para continuar',
   level1IntroEuFirstMeeting: 'Foi num drive-in que a gente se conheceu. Eu lembro como se fosse hoje.',
   level1IntroEuMoonlight: 'Tinha luar, pipoca, um filme romântico... e um robô gigante de seis metros. Normal.',
   level1IntroRoboTicket: 'BIP BOP. INGRESSO, POR FAVOR.',

@@ -69,7 +69,6 @@ export const PRESENTATION_STEPS = {
       hideDialogue();
       return true;
     },
-    finish: hideDialogue,
   },
   camera: {
     isValid: (step) => hasPoint(step.position ?? {}) && hasPoint(step.lookAt ?? {}),
@@ -78,12 +77,10 @@ export const PRESENTATION_STEPS = {
       setCameraOverride(blendCameraPoses(step.from, getTargetPose(step), getSmoothProgress(step, delta)));
       return isTransitionDone(step);
     },
-    finish() {},
   },
   cameraFollow: {
     start: startCameraTransition,
     update: updateFollowTransition,
-    finish: releaseCamera,
   },
   fade: {
     isValid: (step) => Object.hasOwn(FADE_TARGETS, step.to),
@@ -92,6 +89,5 @@ export const PRESENTATION_STEPS = {
       step.fromOpacity = getFadeOpacity();
     },
     update: updateFade,
-    finish: (step) => setFadeOpacity(FADE_TARGETS[step.to]),
   },
 };

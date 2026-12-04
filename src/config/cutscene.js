@@ -7,8 +7,7 @@ export const CUTSCENE_NAMES = {
 export const CUTSCENE_WALK_SPEED = 4;
 
 export const CUTSCENE_CONTROLS = {
-  advance: ['Space', 'MouseLeft'],
-  skip: ['Enter'],
+  advance: ['Space', 'Enter', 'MouseLeft'],
 };
 
 export const FADE_TARGETS = {

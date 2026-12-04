@@ -4,7 +4,7 @@ import { setInputEnabled } from './inputController.js';
 import { setCameraOverride } from './cameraController.js';
 import { advanceDialogue, hideDialogue } from './dialogueController.js';
 import { resetFade } from './fadeController.js';
-import { buildRuntimeSteps, startStep, updateStep, finishStep } from './cutsceneStepsController.js';
+import { buildRuntimeSteps, startStep, updateStep } from './cutsceneStepsController.js';
 
 const NO_TIME_LEFT = 0;
 
@@ -69,26 +69,12 @@ export function updateCutscene(delta) {
   }
 }
 
-export function skipCutscene() {
-  if (!playing) {
-    return;
-  }
-  if (currentStep !== null) {
-    finishStep(currentStep);
-  }
-  pendingSteps.forEach(finishStep);
-  endCutscene();
-}
-
 export function handleCutsceneKey(code, isRepeat) {
   if (!playing || isRepeat) {
     return;
   }
   if (CUTSCENE_CONTROLS.advance.includes(code)) {
     advanceDialogue();
-  }
-  if (CUTSCENE_CONTROLS.skip.includes(code)) {
-    skipCutscene();
   }
 }
 
