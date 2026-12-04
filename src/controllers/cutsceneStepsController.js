@@ -1,6 +1,6 @@
 import { getActorByReference } from './levelController.js';
-import { ACTOR_STEPS } from './cutsceneActorSteps.js';
-import { PRESENTATION_STEPS } from './cutscenePresentationSteps.js';
+import { ACTOR_STEPS } from './cutsceneActorStepsController.js';
+import { PRESENTATION_STEPS } from './cutscenePresentationStepsController.js';
 
 const TIMED_STEP = {
   isValid: (step) => Number.isFinite(step.seconds),

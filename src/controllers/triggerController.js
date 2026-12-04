@@ -9,8 +9,12 @@ function isInsideArea(point, area) {
   return point.x >= area.minX && point.x <= area.maxX && point.z >= area.minZ && point.z <= area.maxZ;
 }
 
+function isObject(value) {
+  return typeof value === 'object' && value !== null;
+}
+
 function isAreaWellFormed(area) {
-  if (typeof area !== 'object' || area === null) {
+  if (!isObject(area)) {
     return false;
   }
   return [area.minX, area.maxX, area.minZ, area.maxZ].every(Number.isFinite);
@@ -52,16 +56,14 @@ export function isTriggerConditionWellFormed(when) {
   return TRIGGER_CONDITIONS[when.type].isWellFormed(when);
 }
 
+function hasUsableCondition(when) {
+  return isObject(when) && isKnownTriggerType(when.type) && isTriggerConditionWellFormed(when);
+}
+
 function isUsableTrigger(trigger) {
-  const { when } = trigger;
-  const isUsable =
-    typeof when === 'object' &&
-    when !== null &&
-    isKnownTriggerType(when.type) &&
-    isTriggerConditionWellFormed(when) &&
-    typeof trigger.cutscene === 'string';
+  const isUsable = isObject(trigger) && hasUsableCondition(trigger.when) && typeof trigger.cutscene === 'string';
   if (!isUsable) {
-    console.warn(`Trigger "${trigger.id}" ignored: invalid condition or cutscene`);
+    console.warn(`Trigger "${trigger?.id}" ignored: invalid condition or cutscene`);
   }
   return isUsable;
 }

@@ -4,6 +4,8 @@ Presente de aniversário (24/12) para a namorada do dono. Jogo 3D de navegador, 
 
 Contexto da história, fases e pendências: `ROTEIRO.md` (ler só ao trabalhar em fases, textos ou personagens).
 
+Como escrever fases, cutscenes e gatilhos só com dados: `docs/COMO-CRIAR-FASE.md` (ler antes de criar ou alterar conteúdo de fase).
+
 ## Objetivo técnico
 
 Construir um **motor de jogo guiado por dados**, funcional e escalável para diferentes histórias, cenários e cutscenes. Adicionar uma fase ou cutscene nova = escrever DADOS em `src/config/`, sem mexer em controllers, screens ou objects (salvo um tipo novo de forma, inimigo ou passo de cutscene).

@@ -1,6 +1,6 @@
 import { TEXTS } from '../config/texts.js';
 import { FADE_TARGETS } from '../config/cutscene.js';
-import { hasActorId } from './cutsceneStepChecks.js';
+import { hasActorId, hasPoint } from './cutsceneStepChecksController.js';
 import { getPlayer, getActorByReference } from './levelController.js';
 import { getCameraPose, getFollowPose, setCameraOverride, blendCameraPoses } from './cameraController.js';
 import { showDialogue, hideDialogue, consumeAdvanceRequest } from './dialogueController.js';
@@ -72,7 +72,7 @@ export const PRESENTATION_STEPS = {
     finish: hideDialogue,
   },
   camera: {
-    isValid: (step) => Boolean(step.position && step.lookAt),
+    isValid: (step) => hasPoint(step.position ?? {}) && hasPoint(step.lookAt ?? {}),
     start: startCameraTransition,
     update(step, delta) {
       setCameraOverride(blendCameraPoses(step.from, getTargetPose(step), getSmoothProgress(step, delta)));

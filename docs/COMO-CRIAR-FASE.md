@@ -158,7 +158,7 @@ enemies: [
 ```
 
 - `type` é a chave em `src/config/enemyTypes.js`. Lá ficam vida (`maxLife`), velocidade, `damage`, `attackRange`, `attackCooldown`, `aggroRange` e qual ator desenha o inimigo (`actorId`). Inimigo novo com a mesma lógica = nova entrada em `enemyTypes.js` (e um ator em `actors.js`).
-- `visible: false` esconde o inimigo (por exemplo, até a cutscene mandar `setVisible`). **Inimigo invisível não existe para o combate:** não persegue, não ataca, não leva dano, não bloqueia tiros e não aparece na barra de vida. Mas **conta como pendente** para `defeatAllEnemies`: a fase não pode ser vencida enquanto ele estiver vivo, mesmo escondido.
+- `visible: false` esconde o inimigo (por exemplo, até a cutscene mandar `setVisible`). **Inimigo invisível não existe para o combate:** não persegue, não ataca, não leva dano, não bloqueia tiros e não aparece na barra de vida. Mas **conta como pendente** para `defeatAllEnemies`: a fase não pode ser vencida enquanto ele estiver vivo, mesmo escondido. **Por isso, todo inimigo com `visible: false` precisa de um passo `setVisible` com `visible: true` em alguma cutscene da fase** (pelo `id` da instância ou pelo `actorId` do tipo; vale também dentro de um `parallel`). Sem isso a fase nunca pode ser vencida, e o `npm test` acusa o erro.
 - Os inimigos andam até a jogadora e batem de perto. Não há IA mais complexa que isso.
 
 ### Como as cutscenes se referem aos atores
@@ -256,7 +256,7 @@ Há 11 tipos de passo. Todos têm o campo `type`.
 { type: 'fade', to: 'clear', seconds: 1.5 }
 ```
 
-**`camera`**: leva a câmera suavemente até uma posição, olhando para um ponto. Fica lá até outro `camera` ou um `cameraFollow`. `seconds: 0` corta direto.
+**`camera`**: leva a câmera suavemente até uma posição, olhando para um ponto. `position` e `lookAt` precisam ter `x`, `y` e `z` numéricos. Fica lá até outro `camera` ou um `cameraFollow`. `seconds: 0` corta direto.
 
 ```js
 { type: 'camera', position: { x: 0, y: 7, z: 2 }, lookAt: { x: 0, y: 9, z: -22 }, seconds: 1.5 }
@@ -268,7 +268,7 @@ Há 11 tipos de passo. Todos têm o campo `type`.
 { type: 'cameraFollow', seconds: 1.2 }
 ```
 
-**`moveActor`**: o ator caminha até um ponto (`to`), virando para lá. `speed` (metros por segundo) é opcional; o padrão é 4. Atravessa o cenário (não faz colisão), então escolha caminhos livres.
+**`moveActor`**: o ator caminha até um ponto (`to`), virando para lá. `to` precisa de `x` e `z` numéricos. `speed` (metros por segundo) é opcional, mas se vier tem que ser maior que 0; o padrão é 4. Atravessa o cenário (não faz colisão), então escolha caminhos livres.
 
 ```js
 { type: 'moveActor', actorId: 'robo', to: { x: 0, z: -16 }, speed: 6 }
@@ -343,7 +343,7 @@ cutscenes: { robotHalfLife: level1RobotHalfLife },
 | `playerInArea` | `area: { minX, maxX, minZ, maxZ }` | A jogadora está dentro da área (bordas incluídas). |
 | `enemyLifeBelow` | `actorId`, `ratio` (0 a 1) | A vida do ator, em fração da vida máxima, está **abaixo** de `ratio`. `0.5` é metade. |
 | `elapsedSeconds` | `seconds` | Passaram `seconds` segundos de jogo. Só conta o tempo de jogo: a intro e as cutscenes não entram. |
-| `enemiesDefeated` | `count` | Pelo menos `count` inimigos foram derrotados. |
+| `enemiesDefeated` | `count` | Pelo menos `count` inimigos foram derrotados. `count` não pode ser maior que o total de inimigos da fase. |
 
 Exemplos:
 
@@ -447,6 +447,10 @@ npx @gltf-transform/cli optimize in.glb out.glb --texture-compress webp
 - tipo de inimigo, prefab, forma de cenário, arma ou objetivo que não existem;
 - passo de cutscene desconhecido ou com dados faltando (por exemplo `moveActor` sem `to`);
 - `actorId` ou `target` de passo que não existe na fase;
+- número que não é número em `player.x`, `player.z`, `bounds` (`minX`, `maxX`, `minZ`, `maxZ`) e `groundSize`;
+- inimigo com `visible: false` que nenhuma cutscene mostra com `setVisible`;
+- `moveActor` com `to` sem `x`/`z` numéricos ou `speed` zero/negativa, e `camera` sem `x`, `y`, `z` numéricos;
+- gatilho `enemiesDefeated` com `count` maior que o total de inimigos da fase;
 - gatilho com condição desconhecida ou incompleta, sem `id`, apontando para ator inexistente ou para uma cutscene que não está em `cutscenes`.
 
 Exemplo de saída quando algo está errado:
@@ -474,7 +478,7 @@ Escrever dados não basta quando for preciso um **tipo novo** de:
 - inimigo com comportamento diferente (hoje todos perseguem e batem de perto);
 - objetivo (`objectiveController.js`);
 - condição de gatilho (`triggerController.js`);
-- passo de cutscene (`cutsceneSteps.js`, `cutsceneActorSteps.js`, `cutscenePresentationSteps.js`);
+- passo de cutscene (`cutsceneStepsController.js`, `cutsceneActorStepsController.js`, `cutscenePresentationStepsController.js`);
 - animação de ator (`config/actorAnimation.js` e `objects/actorAnimation.js`).
 
 Nesses casos, peça ao agente de front-end. Cada um desses "mapas" aceita uma entrada nova sem mexer no resto.

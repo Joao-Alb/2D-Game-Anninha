@@ -222,6 +222,12 @@ describe('invalid triggers', () => {
     expect(console.warn).toHaveBeenCalledTimes(2);
   });
 
+  it('ignores a trigger that is null or not an object without throwing', () => {
+    enterLevel([null, 'trigger', 42, undefined]);
+    expect(takeFiredTrigger(FRAME_SECONDS)).toBeNull();
+    expect(console.warn).toHaveBeenCalledTimes(4);
+  });
+
   it('keeps the valid triggers next to the invalid ones', () => {
     enterLevel([buildTrigger({ type: 'moonRises' }), buildTrigger({ type: 'elapsedSeconds', seconds: 0 })]);
     expect(takeFiredTrigger(FRAME_SECONDS)).not.toBeNull();

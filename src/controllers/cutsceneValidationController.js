@@ -1,6 +1,6 @@
-import { isKnownStepType, isStepWellFormed, getStepActorReferences } from './cutsceneSteps.js';
+import { isKnownStepType, isStepWellFormed, getStepActorReferences } from './cutsceneStepsController.js';
 import { isKnownTriggerType, isTriggerConditionWellFormed } from './triggerController.js';
-import { validateTextKey } from './textValidation.js';
+import { validateTextKey } from './textValidationController.js';
 
 function isObject(value) {
   return typeof value === 'object' && value !== null;
@@ -63,8 +63,19 @@ function validateTriggerCondition(when, where, actorReferences) {
   return [];
 }
 
+function validateEnemiesDefeatedCount(when, where, level) {
+  const enemyCount = (level.enemies ?? []).length;
+  if (when?.type === 'enemiesDefeated' && when.count > enemyCount) {
+    return [`${where}: a condição pede ${when.count} inimigos derrotados, mas a fase só tem ${enemyCount}`];
+  }
+  return [];
+}
+
 function validateTrigger(trigger, index, level, actorReferences) {
   const where = `triggers[${index}]`;
+  if (!isObject(trigger)) {
+    return [`${where}: o gatilho precisa ser um objeto`];
+  }
   const problems = validateTriggerCondition(trigger.when, where, actorReferences);
   if (typeof trigger.id !== 'string') {
     problems.push(`${where}: o gatilho precisa de um id`);
@@ -72,7 +83,18 @@ function validateTrigger(trigger, index, level, actorReferences) {
   if (!Object.hasOwn(level.cutscenes ?? {}, trigger.cutscene)) {
     problems.push(`${where}: a cutscene "${trigger.cutscene}" não existe em cutscenes`);
   }
-  return problems;
+  return [...problems, ...validateEnemiesDefeatedCount(trigger.when, where, level)];
+}
+
+function collectSteps(steps) {
+  if (!Array.isArray(steps)) {
+    return [];
+  }
+  return steps.flatMap((step) => (isObject(step) ? [step, ...collectSteps(step.steps)] : []));
+}
+
+export function collectCutsceneSteps(level) {
+  return Object.values(level.cutscenes ?? {}).flatMap(collectSteps);
 }
 
 export function validateTriggers(level, actorReferences) {

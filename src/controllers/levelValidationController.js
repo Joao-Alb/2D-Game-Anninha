@@ -4,10 +4,11 @@ import { SCENERY_PREFABS, SCENERY_SHAPES } from '../config/sceneryPrefabs.js';
 import { PROJECTILE_TYPES } from '../config/projectileTypes.js';
 import { LEVEL_MESSAGE_KEYS } from '../config/flow.js';
 import { isKnownObjectiveType } from './objectiveController.js';
-import { validateCutscenes, validateTriggers } from './cutsceneValidationController.js';
-import { validateTextKey } from './textValidation.js';
+import { validateCutscenes, validateTriggers, collectCutsceneSteps } from './cutsceneValidationController.js';
+import { validateTextKey } from './textValidationController.js';
 
 const LEVEL_TEXT_FIELDS = ['titleKey', 'subtitleKey'];
+const BOUNDS_FIELDS = ['minX', 'maxX', 'minZ', 'maxZ'];
 const MESSAGE_OVERRIDE_KEYS = Object.values(LEVEL_MESSAGE_KEYS).flatMap(Object.values);
 
 function validateActorDefinition(actorId, where) {
@@ -114,6 +115,42 @@ function collectActorReferences(level) {
   ];
 }
 
+function validateNumberField(where, value) {
+  if (Number.isFinite(value)) {
+    return [];
+  }
+  return [`${where}: precisa ser um número`];
+}
+
+export function validateLevelGeometry(level) {
+  const playerFields = level.player === undefined ? [] : ['x', 'z'].map((field) => [`player.${field}`, level.player[field]]);
+  const boundsFields = BOUNDS_FIELDS.map((field) => [`bounds.${field}`, level.bounds?.[field]]);
+  const numberFields = [...playerFields, ...boundsFields, ['groundSize', level.groundSize]];
+  return numberFields.flatMap(([where, value]) => validateNumberField(where, value));
+}
+
+function collectRevealedActorReferences(level) {
+  return collectCutsceneSteps(level)
+    .filter((step) => step.type === 'setVisible' && step.visible === true)
+    .map((step) => step.actorId)
+    .filter((actorId) => typeof actorId === 'string');
+}
+
+function isEnemyRevealed(enemy, revealedReferences) {
+  const typeActorId = ENEMY_TYPES[enemy.type]?.actorId;
+  return revealedReferences.includes(enemy.id) || revealedReferences.includes(typeActorId);
+}
+
+export function validateHiddenEnemiesAreRevealed(level) {
+  const revealedReferences = collectRevealedActorReferences(level);
+  return (level.enemies ?? []).flatMap((enemy, index) => {
+    if (enemy.visible !== false || isEnemyRevealed(enemy, revealedReferences)) {
+      return [];
+    }
+    return [`enemies[${index}]: o inimigo "${enemy.id}" começa escondido e nenhuma cutscene o mostra com setVisible`];
+  });
+}
+
 function removeDuplicates(problems) {
   return [...new Set(problems)];
 }
@@ -122,9 +159,11 @@ export function validateLevel(level) {
   const actorReferences = collectActorReferences(level);
   return removeDuplicates([
     ...validateLevelTexts(level),
+    ...validateLevelGeometry(level),
     ...validatePlayer(level),
     ...validateCompanions(level),
     ...validateEnemies(level),
+    ...validateHiddenEnemiesAreRevealed(level),
     ...validateScenery(level),
     ...validatePlayerWeapon(level),
     ...validateObjective(level),

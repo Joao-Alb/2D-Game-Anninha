@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateLevel } from '../../src/controllers/levelValidationController.js';
+import { validateLevel, validateLevelGeometry, validateHiddenEnemiesAreRevealed } from '../../src/controllers/levelValidationController.js';
 import { LEVELS } from '../../src/config/levels/index.js';
 import { ACTORS } from '../../src/config/actors.js';
 import { ENEMY_TYPES } from '../../src/config/enemyTypes.js';
@@ -11,6 +11,7 @@ function buildLevel(overrides = {}) {
     id: 'testLevel',
     titleKey: 'level1Title',
     subtitleKey: 'level1Subtitle',
+    groundSize: 300,
     bounds: WIDE_BOUNDS,
     player: { actorId: 'ela', x: 0, z: 0, facing: 0 },
     companions: [{ id: 'eu1', actorId: 'eu', x: 3, z: 0, facing: 0 }],
@@ -269,5 +270,126 @@ describe('validateLevel triggers', () => {
     const problems = validateWithTrigger({ ...VALID_TRIGGER, when: undefined });
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain('triggers[0]');
+  });
+});
+
+describe('validateLevel trigger shape and enemy count', () => {
+  const VALID_TRIGGER = { id: 'half', when: { type: 'enemiesDefeated', count: 1 }, cutscene: 'scene1' };
+
+  it('reports a trigger that is null or not an object without throwing', () => {
+    const level = buildLevel({ cutscenes: { scene1: [] }, triggers: [null, 'trigger'] });
+    expect(validateLevel(level)).toEqual([
+      'triggers[0]: o gatilho precisa ser um objeto',
+      'triggers[1]: o gatilho precisa ser um objeto',
+    ]);
+  });
+
+  it('accepts enemiesDefeated with a count equal to the number of enemies', () => {
+    expect(validateWithTrigger(VALID_TRIGGER)).toEqual([]);
+  });
+
+  it('reports enemiesDefeated with a count above the number of enemies', () => {
+    const problems = validateWithTrigger({ ...VALID_TRIGGER, when: { type: 'enemiesDefeated', count: 2 } });
+    expect(problems).toEqual(['triggers[0]: a condição pede 2 inimigos derrotados, mas a fase só tem 1']);
+  });
+
+  it('counts zero enemies when the level has no enemies list', () => {
+    const level = buildLevel({ enemies: undefined, cutscenes: { scene1: [] }, triggers: [VALID_TRIGGER] });
+    expect(validateLevel(level)).toEqual(['triggers[0]: a condição pede 1 inimigos derrotados, mas a fase só tem 0']);
+  });
+});
+
+describe('validateLevelGeometry', () => {
+  it('has no problems when every number is valid', () => {
+    expect(validateLevelGeometry(buildLevel())).toEqual([]);
+  });
+
+  it('reports a player position that is not a number', () => {
+    const level = buildLevel({ player: { actorId: 'ela', x: '0', z: undefined, facing: 0 } });
+    expect(validateLevelGeometry(level)).toEqual(['player.x: precisa ser um número', 'player.z: precisa ser um número']);
+  });
+
+  it('reports each bounds field that is not a number', () => {
+    const level = buildLevel({ bounds: { minX: -10, maxX: 'ten', minZ: NaN } });
+    expect(validateLevelGeometry(level)).toEqual([
+      'bounds.maxX: precisa ser um número',
+      'bounds.minZ: precisa ser um número',
+      'bounds.maxZ: precisa ser um número',
+    ]);
+  });
+
+  it('reports all bounds fields when bounds is missing or null', () => {
+    expect(validateLevelGeometry(buildLevel({ bounds: undefined }))).toHaveLength(4);
+    expect(validateLevelGeometry(buildLevel({ bounds: null }))).toHaveLength(4);
+  });
+
+  it('reports a ground size that is missing or not a number', () => {
+    expect(validateLevelGeometry(buildLevel({ groundSize: undefined }))).toEqual(['groundSize: precisa ser um número']);
+    expect(validateLevelGeometry(buildLevel({ groundSize: 'big' }))).toEqual(['groundSize: precisa ser um número']);
+  });
+
+  it('does not throw when the level has no player', () => {
+    expect(validateLevelGeometry(buildLevel({ player: undefined }))).toEqual([]);
+  });
+
+  it('is part of validateLevel', () => {
+    expect(validateLevel(buildLevel({ groundSize: undefined }))).toEqual(['groundSize: precisa ser um número']);
+  });
+});
+
+describe('validateHiddenEnemiesAreRevealed', () => {
+  const HIDDEN_ENEMY = { id: 'robo1', type: 'robot', x: 20, z: 0, facing: 0, visible: false };
+  const REVEAL_BY_ID = { type: 'setVisible', actorId: 'robo1', visible: true };
+  const REVEAL_BY_TYPE = { type: 'setVisible', actorId: 'robo', visible: true };
+
+  function buildHiddenLevel(steps) {
+    return buildLevel({ enemies: [HIDDEN_ENEMY], cutscenes: { intro: steps } });
+  }
+
+  it('accepts a visible enemy without any cutscene', () => {
+    expect(validateHiddenEnemiesAreRevealed(buildLevel())).toEqual([]);
+  });
+
+  it('reports a hidden enemy that no cutscene reveals', () => {
+    const problems = validateHiddenEnemiesAreRevealed(buildLevel({ enemies: [HIDDEN_ENEMY] }));
+    expect(problems).toEqual(['enemies[0]: o inimigo "robo1" começa escondido e nenhuma cutscene o mostra com setVisible']);
+  });
+
+  it('accepts a hidden enemy revealed by its instance id', () => {
+    expect(validateHiddenEnemiesAreRevealed(buildHiddenLevel([REVEAL_BY_ID]))).toEqual([]);
+  });
+
+  it('accepts a hidden enemy revealed by the actor id of its type', () => {
+    expect(validateHiddenEnemiesAreRevealed(buildHiddenLevel([REVEAL_BY_TYPE]))).toEqual([]);
+  });
+
+  it('accepts a reveal inside a parallel step', () => {
+    const steps = [{ type: 'parallel', steps: [{ type: 'wait', seconds: 1 }, REVEAL_BY_ID] }];
+    expect(validateHiddenEnemiesAreRevealed(buildHiddenLevel(steps))).toEqual([]);
+  });
+
+  it('accepts a reveal in any cutscene of the level', () => {
+    const level = buildLevel({ enemies: [HIDDEN_ENEMY], cutscenes: { intro: [], victory: [REVEAL_BY_ID] } });
+    expect(validateHiddenEnemiesAreRevealed(level)).toEqual([]);
+  });
+
+  it('reports an enemy that is only hidden again or revealed for another actor', () => {
+    const steps = [
+      { type: 'setVisible', actorId: 'robo1', visible: false },
+      { type: 'setVisible', actorId: 'eu', visible: true },
+      { type: 'setVisible', visible: true },
+    ];
+    expect(validateHiddenEnemiesAreRevealed(buildHiddenLevel(steps))).toHaveLength(1);
+  });
+
+  it('does not throw with malformed cutscenes', () => {
+    const level = buildLevel({ enemies: [HIDDEN_ENEMY], cutscenes: { intro: 'not a list', other: [null, 7] } });
+    expect(validateHiddenEnemiesAreRevealed(level)).toHaveLength(1);
+  });
+
+  it('is part of validateLevel', () => {
+    const problems = validateLevel(buildLevel({ enemies: [HIDDEN_ENEMY] }));
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('começa escondido');
   });
 });

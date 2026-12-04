@@ -1,6 +1,6 @@
 import { ACTOR_ANIMATIONS, DEFAULT_ANIMATION_SECONDS } from '../config/actorAnimation.js';
 import { CUTSCENE_WALK_SPEED } from '../config/cutscene.js';
-import { hasActorId, hasPosition } from './cutsceneStepChecks.js';
+import { hasActorId, hasPosition } from './cutsceneStepChecksController.js';
 import { getActorByReference } from './levelController.js';
 import { getFacingToward } from './actorMovementController.js';
 import { startActorAnimation, completeActorAnimation } from './actorAnimationController.js';
@@ -72,9 +72,16 @@ function applyVisibility(step) {
   getStepActor(step).visible = step.visible;
 }
 
+function isMoveActorStepValid(step) {
+  if (!hasActorId(step) || !hasPosition(step.to ?? {})) {
+    return false;
+  }
+  return step.speed === undefined || step.speed > 0;
+}
+
 export const ACTOR_STEPS = {
   moveActor: {
-    isValid: (step) => hasActorId(step) && Boolean(step.to),
+    isValid: isMoveActorStepValid,
     start() {},
     update: (step, delta) => walkTowardDestination(getStepActor(step), step, delta),
     finish: (step) => arriveAtDestination(getStepActor(step), step.to),
