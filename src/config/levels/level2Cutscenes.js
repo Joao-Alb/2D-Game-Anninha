@@ -61,6 +61,8 @@ export const level2Proposal = [
       { type: 'animate', actorId: 'eu', animation: 'hop', seconds: 1.2 },
     ],
   },
+  { type: 'say', actorId: 'eu', textKey: 'level2ProposalEuMidnight' },
+  { type: 'say', actorId: 'ela', textKey: 'level2ProposalElaAgreeDayOne' },
   { type: 'camera', ...VIEW_OF_CATERPILLAR_ARRIVAL, seconds: CAMERA_CUT_SECONDS },
   { type: 'setVisible', actorId: 'taturana1', visible: true },
   {
