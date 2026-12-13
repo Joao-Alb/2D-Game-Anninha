@@ -1,10 +1,10 @@
-import { level2Intro, level2Proposal, level2CalendarHalfLife, level2Victory } from './level2Cutscenes.js';
+import { level2Intro, level2Proposal, level2CaterpillarHalfLife, level2Victory } from './level2Cutscenes.js';
 import { LEVEL2_GARDEN_SCENERY, LEVEL2_HEDGES, LEVEL2_FOREST } from './level2Scenery.js';
 
 const FACING_TOWARD_BACKGROUND = Math.PI;
-const FACING_TOWARD_CAMERA = 0;
 const HALF_LIFE_RATIO = 0.5;
-const BENCHES_AREA = { minX: 2, maxX: 14, minZ: -8, maxZ: 4 };
+const BENCHES_AREA = { minX: 9, maxX: 21, minZ: -16, maxZ: -4 };
+const CATERPILLAR_START_FACING = Math.PI / 2;
 
 export const level2 = {
   id: 'level2',
@@ -20,7 +20,7 @@ export const level2 = {
     { id: 'eu1', actorId: 'eu', x: -3, z: 24, facing: FACING_TOWARD_BACKGROUND },
   ],
   enemies: [
-    { id: 'calendario1', type: 'calendar', x: 12, z: -29.2, facing: FACING_TOWARD_CAMERA, visible: false },
+    { id: 'taturana1', type: 'caterpillar', x: -15, z: -25.3, facing: CATERPILLAR_START_FACING, visible: false },
   ],
   scenery: [...LEVEL2_GARDEN_SCENERY, ...LEVEL2_HEDGES, ...LEVEL2_FOREST],
   objective: { type: 'defeatAllEnemies' },
@@ -32,9 +32,9 @@ export const level2 = {
       once: true,
     },
     {
-      id: 'calendarHalfLife',
-      when: { type: 'enemyLifeBelow', actorId: 'calendario1', ratio: HALF_LIFE_RATIO },
-      cutscene: 'calendarHalfLife',
+      id: 'caterpillarHalfLife',
+      when: { type: 'enemyLifeBelow', actorId: 'taturana1', ratio: HALF_LIFE_RATIO },
+      cutscene: 'caterpillarHalfLife',
       once: true,
     },
   ],
@@ -47,7 +47,7 @@ export const level2 = {
   cutscenes: {
     intro: level2Intro,
     proposal: level2Proposal,
-    calendarHalfLife: level2CalendarHalfLife,
+    caterpillarHalfLife: level2CaterpillarHalfLife,
     victory: level2Victory,
   },
 };

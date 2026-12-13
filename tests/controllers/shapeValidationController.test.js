@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   validateLabelFields,
+  validateSphereFields,
   validateBodyPart,
   validateActorBodyParts,
 } from '../../src/controllers/shapeValidationController.js';
@@ -54,6 +55,45 @@ describe('validateLabelFields', () => {
   });
 });
 
+function buildSphere(overrides = {}) {
+  return {
+    shape: 'sphere',
+    size: { radius: 1.2 },
+    offset: ORIGIN,
+    color: 0x58b13a,
+    ...overrides,
+  };
+}
+
+describe('validateSphereFields', () => {
+  it('accepts a complete sphere', () => {
+    expect(validateSphereFields(buildSphere(), WHERE)).toEqual([]);
+  });
+
+  it('accepts a black sphere because colors are only numbers', () => {
+    expect(validateSphereFields(buildSphere({ color: 0 }), WHERE)).toEqual([]);
+  });
+
+  it('reports a zero or negative radius', () => {
+    const expected = ['part: a sphere precisa de size.radius maior que 0'];
+    expect(validateSphereFields(buildSphere({ size: { radius: 0 } }), WHERE)).toEqual(expected);
+    expect(validateSphereFields(buildSphere({ size: { radius: -1 } }), WHERE)).toEqual(expected);
+  });
+
+  it('reports a radius that is not a number or is missing', () => {
+    expect(validateSphereFields(buildSphere({ size: { radius: '1' } }), WHERE)).toHaveLength(1);
+    expect(validateSphereFields(buildSphere({ size: {} }), WHERE)).toHaveLength(1);
+  });
+
+  it('reports a missing color', () => {
+    expect(validateSphereFields(buildSphere({ color: undefined }), WHERE)).toEqual(['part: a sphere precisa de color numérica']);
+  });
+
+  it('reports both problems together', () => {
+    expect(validateSphereFields(buildSphere({ size: { radius: 0 }, color: undefined }), WHERE)).toHaveLength(2);
+  });
+});
+
 describe('validateBodyPart', () => {
   it('accepts a box part', () => {
     const part = { shape: 'box', size: { width: 1, height: 1, depth: 1 }, offset: ORIGIN, color: 0xffffff };
@@ -62,12 +102,20 @@ describe('validateBodyPart', () => {
 
   it('reports an unknown shape', () => {
     const problems = validateBodyPart({ shape: 'pyramid', size: {}, offset: ORIGIN }, WHERE);
-    expect(problems).toEqual(['part: a forma "pyramid" não existe (use box, cylinder, plane, label)']);
+    expect(problems).toEqual(['part: a forma "pyramid" não existe (use box, cylinder, plane, sphere, label)']);
   });
 
   it('reports a part without size or offset', () => {
     const problems = validateBodyPart({ shape: 'box', size: { width: 1, height: 1, depth: 1 } }, WHERE);
     expect(problems).toEqual(['part: a forma "box" precisa de size e offset']);
+  });
+
+  it('accepts a sphere part', () => {
+    expect(validateBodyPart(buildSphere(), WHERE)).toEqual([]);
+  });
+
+  it('validates the sphere fields of a sphere part', () => {
+    expect(validateBodyPart(buildSphere({ size: { radius: -2 } }), WHERE)).toHaveLength(1);
   });
 
   it('validates the label fields of a label part', () => {

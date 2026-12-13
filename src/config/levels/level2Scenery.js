@@ -2,15 +2,15 @@ const QUARTER_TURN = Math.PI / 2;
 const HALF_TURN = Math.PI;
 
 export const LEVEL2_GARDEN_SCENERY = [
-  { prefab: 'bbqHouse', x: 12, z: -23 },
-  { prefab: 'pool', x: -14, z: -8 },
-  { prefab: 'firePit', x: 8, z: -2 },
-  { prefab: 'bench', x: 8, z: -5.6 },
-  { prefab: 'bench', x: 4.4, z: -2, rotationY: QUARTER_TURN },
-  { prefab: 'bench', x: 8, z: 1.6, rotationY: HALF_TURN },
-  { prefab: 'longTable', x: -1, z: -12, rotationY: 0.3 },
-  { prefab: 'sunLounger', x: -16, z: -2.9, rotationY: HALF_TURN },
-  { prefab: 'sunLounger', x: -13, z: -2.9, rotationY: HALF_TURN },
+  { prefab: 'bbqHouse', x: -15, z: -18 },
+  { prefab: 'pool', x: 15, z: 10 },
+  { prefab: 'firePit', x: 15, z: -10 },
+  { prefab: 'bench', x: 15, z: -13.6 },
+  { prefab: 'bench', x: 11.4, z: -10, rotationY: QUARTER_TURN },
+  { prefab: 'bench', x: 15, z: -6.4, rotationY: HALF_TURN },
+  { prefab: 'longTable', x: -14, z: -9, rotationY: 0.3 },
+  { prefab: 'sunLounger', x: 13, z: 15.1, rotationY: HALF_TURN },
+  { prefab: 'sunLounger', x: 16, z: 15.1, rotationY: HALF_TURN },
 ];
 
 export const LEVEL2_HEDGES = [
@@ -35,6 +35,9 @@ export const LEVEL2_HEDGES = [
   { prefab: 'hedge', x: -25, z: -29.2 },
   { prefab: 'hedge', x: -15, z: -29.2 },
   { prefab: 'hedge', x: -5, z: -29.2 },
+  { prefab: 'hedge', x: 5, z: -29.2 },
+  { prefab: 'hedge', x: 15, z: -29.2 },
+  { prefab: 'hedge', x: 25, z: -29.2 },
 ];
 
 export const LEVEL2_FOREST = [

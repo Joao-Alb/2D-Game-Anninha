@@ -124,16 +124,29 @@ Prefab novo = adicionar uma entrada em `sceneryPrefabs.js`, que é uma lista de 
 
 | Campo | O que é |
 |-------|---------|
-| `shape` | `'box'` (`size: { width, height, depth }`), `'cylinder'` (`size: { radius, height }`), `'plane'` (`size: { width, height }`, plano fino) ou `'label'` (placa com texto, veja abaixo). |
+| `shape` | `'box'` (`size: { width, height, depth }`), `'cylinder'` (`size: { radius, height }`), `'plane'` (`size: { width, height }`, plano fino), `'sphere'` (`size: { radius }`, bola) ou `'label'` (placa com texto, veja abaixo). |
 | `position` | Centro da forma. Para uma caixa no chão, `y` é metade da altura. |
 | `color` | Cor hexadecimal. |
-| `solid` | `true` = bloqueia jogadora, inimigos, acompanhantes e tiros. Só vale para `box` e `cylinder`. Padrão: não bloqueia. |
+| `solid` | `true` = bloqueia jogadora, inimigos, acompanhantes e tiros. Só vale para `box` e `cylinder` (a `sphere` nunca bloqueia). Padrão: não bloqueia. |
 | `glows` | `true` = a cor brilha (luz de poste, telona). |
 | `rotationX`, `rotationY` | Giro em radianos (opcional). |
 
-### 4.3 Forma `label` (placa com texto)
+### 4.3 Forma `sphere` (bola)
 
-Um plano com um texto escrito nele, desenhado uma única vez quando a fase abre. Serve para placas, letreiros e a página do calendário gigante.
+```js
+{
+  shape: 'sphere',
+  size: { radius: 1.1 },
+  position: { x: 0, y: 1.1, z: 0 },
+  color: 0x58b13a,
+}
+```
+
+`size.radius` precisa ser maior que 0 e `color` precisa ser numérica (o `npm test` confere). `position` é o centro da bola, então para ela encostar no chão `y` é igual ao `radius`. Também funciona dentro de prefabs e de `bodyParts` (com `offset` no lugar de `position`); o corpo da taturana é feito só de esferas e cilindros finos.
+
+### 4.4 Forma `label` (placa com texto)
+
+Um plano com um texto escrito nele, desenhado uma única vez quando a fase abre. Serve para placas e letreiros.
 
 ```js
 {
@@ -190,20 +203,21 @@ enemies: [
 - `type` é a chave em `src/config/enemyTypes.js`. Lá ficam vida (`maxLife`), velocidade, `damage`, `attackRange`, `attackCooldown`, `aggroRange` e qual ator desenha o inimigo (`actorId`). Inimigo novo com a mesma lógica = nova entrada em `enemyTypes.js` (e um ator em `actors.js`).
 - `visible: false` esconde o inimigo (por exemplo, até a cutscene mandar `setVisible`). **Inimigo invisível não existe para o combate:** não persegue, não ataca, não leva dano, não bloqueia tiros e não aparece na barra de vida. Mas **conta como pendente** para `defeatAllEnemies`: a fase não pode ser vencida enquanto ele estiver vivo, mesmo escondido. **Por isso, todo inimigo com `visible: false` precisa de um passo `setVisible` com `visible: true` em alguma cutscene da fase** (pelo `id` da instância ou pelo `actorId` do tipo; vale também dentro de um `parallel`). Sem isso a fase nunca pode ser vencida, e o `npm test` acusa o erro.
 - Os inimigos andam até a jogadora e batem de perto. Não há IA mais complexa que isso.
-- Inimigos que existem hoje: `robot` (fase 1) e `calendar` (fase 2, o calendário gigante, ator `calendario`).
+- Inimigos que existem hoje: `robot` (fase 1) e `caterpillar` (fase 2, a taturana gigante, ator `taturana`).
 
 ### Ator com corpo feito de formas (`bodyParts`)
 
 Um ator sem GLB aparece como cápsula. Se ele tiver `bodyParts`, o corpo é montado com uma lista de peças, no mesmo formato das peças de um prefab (`shape`, `size`, `offset`, `color`, e opcionais `glows`, `rotationX`, `rotationY`). Vale para qualquer forma, inclusive `label`:
 
 ```js
-calendario: {
-  nameKey: 'calendarName',
+taturana: {
+  nameKey: 'caterpillarName',
   modelPath: null,
-  placeholderColor: 0xf4f1ea,
-  height: 6,
+  placeholderColor: 0x58b13a,
+  height: 2.8,
   scale: 1,
-  bodyParts: CALENDAR_BODY_PARTS,
+  bodyParts: CATERPILLAR_BODY_PARTS,
+  fallsOnSide: true,
 }
 ```
 
@@ -211,7 +225,8 @@ calendario: {
 - Um GLB carregado tem prioridade sobre `bodyParts`. Se o GLB não carregar, vale o `bodyParts`; sem ele, a cápsula.
 - Os movimentos do motor (balançar ao andar, pular, girar, tremer, cair) funcionam igual, porque mexem no corpo inteiro. O flash de dano pinta as peças de cor normal; placas (`label`) não piscam.
 - `bodyParts` precisa ser uma lista com pelo menos uma peça. O `npm test` confere forma, `size`, `offset` e os campos do `label`.
-- O corpo do calendário está em `src/config/calendarBody.js`.
+- `fallsOnSide: true` (opcional) faz o ator cair deitando de lado em vez de cair de costas. Use em corpos compridos no eixo `z`, como a taturana: sem isso, a queda de costas deixaria o corpo comprido em pé, apontando para o céu.
+- O corpo da taturana está em `src/config/caterpillarBody.js`.
 
 ### Como as cutscenes se referem aos atores
 
@@ -535,7 +550,7 @@ npx @gltf-transform/cli optimize in.glb out.glb --texture-compress webp
 
 - textos (`titleKey`, `subtitleKey`, falas, nomes dos atores e inimigos, mensagens) que não existem em `texts.js`;
 - tipo de inimigo, prefab, forma de cenário, arma ou objetivo que não existem;
-- `label` sem texto, sem `size` válido ou sem `color`/`background` numéricos, no cenário solto e nos `bodyParts` dos atores usados na fase;
+- `label` sem texto, sem `size` válido ou sem `color`/`background` numéricos, e `sphere` sem `size.radius` maior que 0 ou sem `color` numérica, no cenário solto e nos `bodyParts` dos atores usados na fase;
 - passo de cutscene desconhecido ou com dados faltando (por exemplo `moveActor` sem `to`);
 - `actorId` ou `target` de passo que não existe na fase;
 - número que não é número em `player.x`, `player.z`, `bounds` (`minX`, `maxX`, `minZ`, `maxZ`) e `groundSize`;
@@ -565,7 +580,7 @@ npm run build
 
 Escrever dados não basta quando for preciso um **tipo novo** de:
 
-- forma de cenário (além de `box`, `cylinder`, `plane`, `label`);
+- forma de cenário (além de `box`, `cylinder`, `plane`, `sphere`, `label`);
 - inimigo com comportamento diferente (hoje todos perseguem e batem de perto);
 - objetivo (`objectiveController.js`);
 - condição de gatilho (`triggerController.js`);

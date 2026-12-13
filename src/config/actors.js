@@ -1,4 +1,4 @@
-import { CALENDAR_BODY_PARTS } from './calendarBody.js';
+import { CATERPILLAR_BODY_PARTS } from './caterpillarBody.js';
 
 export const ACTORS = {
   ela: {
@@ -35,13 +35,14 @@ export const ACTORS = {
       sit: 'Sitting',
     },
   },
-  calendario: {
-    nameKey: 'calendarName',
+  taturana: {
+    nameKey: 'caterpillarName',
     modelPath: null,
-    placeholderColor: 0xf4f1ea,
-    height: 6,
+    placeholderColor: 0x58b13a,
+    height: 2.8,
     scale: 1,
-    bodyParts: CALENDAR_BODY_PARTS,
+    bodyParts: CATERPILLAR_BODY_PARTS,
+    fallsOnSide: true,
   },
 };
 

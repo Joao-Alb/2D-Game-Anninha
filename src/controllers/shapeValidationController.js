@@ -1,4 +1,4 @@
-import { SCENERY_SHAPES, LABEL_SHAPE } from '../config/sceneryPrefabs.js';
+import { SCENERY_SHAPES, LABEL_SHAPE, SPHERE_SHAPE } from '../config/sceneryPrefabs.js';
 
 function isPositiveNumber(value) {
   return Number.isFinite(value) && value > 0;
@@ -25,6 +25,30 @@ export function validateLabelFields(part, where) {
   return problems;
 }
 
+export function validateSphereFields(part, where) {
+  const problems = [];
+  if (!isPositiveNumber(part.size?.radius)) {
+    problems.push(`${where}: a sphere precisa de size.radius maior que 0`);
+  }
+  if (!Number.isFinite(part.color)) {
+    problems.push(`${where}: a sphere precisa de color numérica`);
+  }
+  return problems;
+}
+
+const SHAPE_FIELD_VALIDATORS = {
+  [LABEL_SHAPE]: validateLabelFields,
+  [SPHERE_SHAPE]: validateSphereFields,
+};
+
+export function validateShapeFields(part, where) {
+  const validateFields = SHAPE_FIELD_VALIDATORS[part.shape];
+  if (!validateFields) {
+    return [];
+  }
+  return validateFields(part, where);
+}
+
 export function validateBodyPart(part, where) {
   if (!SCENERY_SHAPES.includes(part.shape)) {
     return [`${where}: a forma "${part.shape}" não existe (use ${SCENERY_SHAPES.join(', ')})`];
@@ -32,10 +56,7 @@ export function validateBodyPart(part, where) {
   if (!part.size || !part.offset) {
     return [`${where}: a forma "${part.shape}" precisa de size e offset`];
   }
-  if (part.shape === LABEL_SHAPE) {
-    return validateLabelFields(part, where);
-  }
-  return [];
+  return validateShapeFields(part, where);
 }
 
 export function validateActorBodyParts(actorId, bodyParts) {

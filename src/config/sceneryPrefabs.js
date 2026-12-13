@@ -4,8 +4,9 @@ import { GARDEN_PREFABS } from './sceneryPrefabsGarden.js';
 export const BODY_COLOR_KEY = 'bodyColor';
 
 export const LABEL_SHAPE = 'label';
+export const SPHERE_SHAPE = 'sphere';
 
-export const SCENERY_SHAPES = ['box', 'cylinder', 'plane', LABEL_SHAPE];
+export const SCENERY_SHAPES = ['box', 'cylinder', 'plane', SPHERE_SHAPE, LABEL_SHAPE];
 
 const FLAT_ROTATION_X = -Math.PI / 2;
 const DARK_STRUCTURE_COLOR = 0x1a1a22;
