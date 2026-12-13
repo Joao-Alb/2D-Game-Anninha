@@ -1,8 +1,8 @@
 const EMBAUBA_TRUNK_COLOR = 0x9c9a8e;
 const EMBAUBA_CROWN_COLOR = 0x47703f;
 const IPE_TRUNK_COLOR = 0x4a3626;
-const IPE_PINK_COLOR = 0xb24a86;
-const IPE_YELLOW_COLOR = 0xd6a823;
+const IPE_CROWN_COLOR = 0x2e5e30;
+const IPE_CROWN_ALT_COLOR = 0x3d6b2a;
 
 export const FOREST_CROWN_PREFABS = {
   embauba: [
@@ -63,16 +63,18 @@ export const FOREST_CROWN_PREFABS = {
       shape: 'sphere',
       size: { radius: 2.9 },
       offset: { x: 0, y: 6.2, z: 0 },
-      color: IPE_PINK_COLOR,
+      color: IPE_CROWN_COLOR,
+      solid: false,
     },
     {
       shape: 'sphere',
       size: { radius: 2 },
       offset: { x: 1.6, y: 7.4, z: 0.6 },
-      color: IPE_PINK_COLOR,
+      color: IPE_CROWN_COLOR,
+      solid: false,
     },
   ],
-  ipeYellow: [
+  ipeAlt: [
     {
       shape: 'cylinder',
       size: { radius: 0.3, height: 4.6 },
@@ -84,13 +86,15 @@ export const FOREST_CROWN_PREFABS = {
       shape: 'sphere',
       size: { radius: 2.9 },
       offset: { x: 0, y: 6.2, z: 0 },
-      color: IPE_YELLOW_COLOR,
+      color: IPE_CROWN_ALT_COLOR,
+      solid: false,
     },
     {
       shape: 'sphere',
       size: { radius: 2 },
       offset: { x: 1.6, y: 7.4, z: 0.6 },
-      color: IPE_YELLOW_COLOR,
+      color: IPE_CROWN_ALT_COLOR,
+      solid: false,
     },
   ],
 };
