@@ -1,28 +1,28 @@
 const WIDE_VIEW_OF_GARDEN = {
-  position: { x: 0, y: 14, z: 36 },
-  lookAt: { x: 0, y: -12, z: -4 },
+  position: { x: 0, y: 18, z: 26 },
+  lookAt: { x: 0, y: -8, z: -4 },
 };
 const VIEW_OF_FIRE_PIT = {
-  position: { x: 15, y: 5, z: 1 },
-  lookAt: { x: 15, y: -1, z: -10 },
+  position: { x: 11.5, y: 5, z: 1.5 },
+  lookAt: { x: 11.5, y: -1, z: -9.5 },
 };
 const VIEW_OF_COUPLE = {
-  position: { x: 15, y: 3.4, z: -4.6 },
-  lookAt: { x: 15, y: -0.2, z: -12.4 },
+  position: { x: 11.5, y: 3.4, z: -4.1 },
+  lookAt: { x: 11.5, y: -0.2, z: -11.9 },
 };
 const VIEW_OF_CATERPILLAR_ARRIVAL = {
-  position: { x: 8, y: 7, z: -2 },
-  lookAt: { x: -6, y: 1, z: -22 },
+  position: { x: -3, y: 6, z: 7 },
+  lookAt: { x: -12, y: 1, z: -8 },
 };
 const VIEW_OF_CATERPILLAR_CLOSE = {
-  position: { x: 12, y: 4.5, z: -3 },
-  lookAt: { x: 2, y: 1, z: -12 },
+  position: { x: 9, y: 4, z: -4 },
+  lookAt: { x: -1.5, y: 1, z: -3 },
 };
 
-const ELA_SEAT = { x: 16.4, z: -12.4 };
-const EU_SEAT = { x: 13.6, z: -12.4 };
-const CATERPILLAR_BESIDE_HOUSE_WAYPOINT = { x: -3, z: -25.3 };
-const CATERPILLAR_LAWN_POINT = { x: 2, z: -12 };
+const ELA_SEAT = { x: 12.9, z: -11.9 };
+const EU_SEAT = { x: 10.1, z: -11.9 };
+const CATERPILLAR_BESIDE_HOUSE_WAYPOINT = { x: -13.2, z: -2 };
+const CATERPILLAR_LAWN_POINT = { x: -1.5, z: -2 };
 const CATERPILLAR_ENTRANCE_SPEED = 6;
 
 const CAMERA_CUT_SECONDS = 1;
