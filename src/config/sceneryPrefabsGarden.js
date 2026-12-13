@@ -2,8 +2,6 @@ const WOOD_COLOR = 0x6b4a2f;
 const DARK_WOOD_COLOR = 0x4a3220;
 const DARK_METAL_COLOR = 0x2b2b30;
 const HEDGE_COLOR = 0x1f4a26;
-const TREE_TRUNK_COLOR = 0x3a2a1c;
-const TREE_CROWN_COLOR = 0x143320;
 
 const LOUNGER_BACK_TILT = 0.8;
 
@@ -94,27 +92,13 @@ export const GARDEN_PREFABS = {
       solid: true,
     },
   ],
-  tree: [
+  hedgeShort: [
     {
-      shape: 'cylinder',
-      size: { radius: 0.45, height: 3.5 },
-      offset: { x: 0, y: 1.75, z: 0 },
-      color: TREE_TRUNK_COLOR,
-      solid: false,
-    },
-    {
-      shape: 'cylinder',
-      size: { radius: 2.6, height: 4 },
-      offset: { x: 0, y: 5, z: 0 },
-      color: TREE_CROWN_COLOR,
-      solid: false,
-    },
-    {
-      shape: 'cylinder',
-      size: { radius: 1.7, height: 3 },
-      offset: { x: 0, y: 8, z: 0 },
-      color: TREE_CROWN_COLOR,
-      solid: false,
+      shape: 'box',
+      size: { width: 6, height: 2.2, depth: 1.6 },
+      offset: { x: 0, y: 1.1, z: 0 },
+      color: HEDGE_COLOR,
+      solid: true,
     },
   ],
 };

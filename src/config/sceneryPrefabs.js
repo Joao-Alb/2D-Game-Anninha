@@ -1,5 +1,7 @@
 import { BBQ_PREFABS } from './sceneryPrefabsBbq.js';
 import { GARDEN_PREFABS } from './sceneryPrefabsGarden.js';
+import { FOREST_PALM_PREFABS } from './sceneryPrefabsForestPalms.js';
+import { FOREST_CROWN_PREFABS } from './sceneryPrefabsForestCrowns.js';
 
 export const BODY_COLOR_KEY = 'bodyColor';
 
@@ -14,6 +16,8 @@ const DARK_STRUCTURE_COLOR = 0x1a1a22;
 export const SCENERY_PREFABS = {
   ...BBQ_PREFABS,
   ...GARDEN_PREFABS,
+  ...FOREST_PALM_PREFABS,
+  ...FOREST_CROWN_PREFABS,
   car: [
     {
       shape: 'box',
