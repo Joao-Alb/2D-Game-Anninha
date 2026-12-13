@@ -1,0 +1,65 @@
+const QUARTER_TURN = Math.PI / 2;
+const HALF_TURN = Math.PI;
+
+export const LEVEL2_GARDEN_SCENERY = [
+  { prefab: 'bbqHouse', x: 12, z: -23 },
+  { prefab: 'pool', x: -14, z: -8 },
+  { prefab: 'firePit', x: 8, z: -2 },
+  { prefab: 'bench', x: 8, z: -5.6 },
+  { prefab: 'bench', x: 4.4, z: -2, rotationY: QUARTER_TURN },
+  { prefab: 'bench', x: 8, z: 1.6, rotationY: HALF_TURN },
+  { prefab: 'longTable', x: -1, z: -12, rotationY: 0.3 },
+  { prefab: 'sunLounger', x: -16, z: -2.9, rotationY: HALF_TURN },
+  { prefab: 'sunLounger', x: -13, z: -2.9, rotationY: HALF_TURN },
+];
+
+export const LEVEL2_HEDGES = [
+  { prefab: 'hedge', x: -29.2, z: -25, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: -29.2, z: -15, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: -29.2, z: -5, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: -29.2, z: 5, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: -29.2, z: 15, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: -29.2, z: 25, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: 29.2, z: -25, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: 29.2, z: -15, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: 29.2, z: -5, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: 29.2, z: 5, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: 29.2, z: 15, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: 29.2, z: 25, rotationY: QUARTER_TURN },
+  { prefab: 'hedge', x: -25, z: 29.2 },
+  { prefab: 'hedge', x: -15, z: 29.2 },
+  { prefab: 'hedge', x: -5, z: 29.2 },
+  { prefab: 'hedge', x: 5, z: 29.2 },
+  { prefab: 'hedge', x: 15, z: 29.2 },
+  { prefab: 'hedge', x: 25, z: 29.2 },
+  { prefab: 'hedge', x: -25, z: -29.2 },
+  { prefab: 'hedge', x: -15, z: -29.2 },
+  { prefab: 'hedge', x: -5, z: -29.2 },
+];
+
+export const LEVEL2_FOREST = [
+  { prefab: 'tree', x: -40, z: -37 },
+  { prefab: 'tree', x: -28, z: -38 },
+  { prefab: 'tree', x: -17, z: -36 },
+  { prefab: 'tree', x: -5, z: -38 },
+  { prefab: 'tree', x: 6, z: -36 },
+  { prefab: 'tree', x: 18, z: -38 },
+  { prefab: 'tree', x: 30, z: -36 },
+  { prefab: 'tree', x: 42, z: -37 },
+  { prefab: 'tree', x: -37, z: -24 },
+  { prefab: 'tree', x: -38, z: -10 },
+  { prefab: 'tree', x: -36, z: 4 },
+  { prefab: 'tree', x: -38, z: 18 },
+  { prefab: 'tree', x: -37, z: 32 },
+  { prefab: 'tree', x: 37, z: -26 },
+  { prefab: 'tree', x: 38, z: -12 },
+  { prefab: 'tree', x: 36, z: 2 },
+  { prefab: 'tree', x: 38, z: 16 },
+  { prefab: 'tree', x: 37, z: 30 },
+  {
+    shape: 'box',
+    size: { width: 140, height: 16, depth: 24 },
+    position: { x: 0, y: 8, z: -58 },
+    color: 0x0e1d16,
+  },
+];

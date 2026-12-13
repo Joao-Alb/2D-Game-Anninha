@@ -35,13 +35,18 @@ A jogadora é a namorada, controlando um avatar 3D dela.
 
 ## Fases
 
-### Fase 1: Ano 1 (DEFINIDA)
+### Fase 1: 2020, O primeiro encontro (DEFINIDA)
 - Cenário: cinema drive-in (foi o primeiro encontro deles). Carro, telona, estacionamento.
 - Evento: um monstro aparece por trás da telona e a jogadora luta contra ele.
 - Mecânica: andar + ação (atacar/lançar algo). Vitória: derrotar o monstro.
 - Texto inicial da fase: pendente (dono define).
 
-### Fases 2 a 5: Anos 2 a 5 (PENDENTE)
+### Fase 2: 2021, O pedido (DEFINIDA)
+- Fato real: 1º de maio de 2021 (ela sempre diz que foi 2 de maio). Churrasqueira da casa da mãe do dono, à noite, sentados no banco. Ele pediu em namoro, ela disse NÃO; depois de um silêncio, ELA perguntou se ele queria namorar com ela, e ele aceitou.
+- Cenário: churrasqueira, piscina em feijão, gramado, bancos em volta do braseiro (fotos em `docs/referencias/fase2-*.jpg`), versão bem simplificada, à noite.
+- Jogo: ir até o banco (cena do pedido) → aparece uma TATURANA gigante de trás da casinha (real: uma lagarta queimou ela recentemente no mesmo lugar; a memória dele joga a lagarta na noite do pedido) → derrotar com espetinhos; encostar nela queima. Sem rastro de fogo. Piada recorrente: "1º de maio" vs "foi dia 2".
+
+### Fases 3 a 5: Anos 3 a 5 (PENDENTE)
 Para cada ano, o dono precisa informar:
 - O momento marcante (viagem, mudança, perrengue, algo engraçado).
 - Um inimigo ou obstáculo absurdo que represente isso (ex.: boleto gigante para a fase da mudança).

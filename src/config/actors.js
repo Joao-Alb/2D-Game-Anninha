@@ -1,3 +1,5 @@
+import { CALENDAR_BODY_PARTS } from './calendarBody.js';
+
 export const ACTORS = {
   ela: {
     nameKey: 'elaName',
@@ -32,6 +34,14 @@ export const ACTORS = {
       thumbsUp: 'ThumbsUp',
       sit: 'Sitting',
     },
+  },
+  calendario: {
+    nameKey: 'calendarName',
+    modelPath: null,
+    placeholderColor: 0xf4f1ea,
+    height: 6,
+    scale: 1,
+    bodyParts: CALENDAR_BODY_PARTS,
   },
 };
 

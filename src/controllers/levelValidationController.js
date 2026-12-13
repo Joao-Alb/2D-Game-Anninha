@@ -1,11 +1,12 @@
 import { ACTORS, PLAYER_ID } from '../config/actors.js';
 import { ENEMY_TYPES } from '../config/enemyTypes.js';
-import { SCENERY_PREFABS, SCENERY_SHAPES } from '../config/sceneryPrefabs.js';
+import { SCENERY_PREFABS, SCENERY_SHAPES, LABEL_SHAPE } from '../config/sceneryPrefabs.js';
 import { PROJECTILE_TYPES } from '../config/projectileTypes.js';
 import { LEVEL_MESSAGE_KEYS } from '../config/flow.js';
 import { isKnownObjectiveType } from './objectiveController.js';
 import { validateCutscenes, validateTriggers, collectCutsceneSteps } from './cutsceneValidationController.js';
 import { validateTextKey } from './textValidationController.js';
+import { validateLabelFields, validateActorBodyParts } from './shapeValidationController.js';
 
 const LEVEL_TEXT_FIELDS = ['titleKey', 'subtitleKey'];
 const BOUNDS_FIELDS = ['minX', 'maxX', 'minZ', 'maxZ'];
@@ -15,7 +16,10 @@ function validateActorDefinition(actorId, where) {
   if (!Object.hasOwn(ACTORS, actorId)) {
     return [`${where}: o ator "${actorId}" não existe em actors.js`];
   }
-  return validateTextKey(`actors.${actorId}.nameKey`, ACTORS[actorId].nameKey);
+  return [
+    ...validateTextKey(`actors.${actorId}.nameKey`, ACTORS[actorId].nameKey),
+    ...validateActorBodyParts(actorId, ACTORS[actorId].bodyParts),
+  ];
 }
 
 function validatePlayer(level) {
@@ -57,6 +61,9 @@ function validateSceneryItem(item, index) {
   }
   if (!item.size || !item.position) {
     return [`${where}: a forma "${item.shape}" precisa de size e position`];
+  }
+  if (item.shape === LABEL_SHAPE) {
+    return validateLabelFields(item, where);
   }
   return [];
 }

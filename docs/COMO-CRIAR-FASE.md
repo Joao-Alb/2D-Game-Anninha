@@ -45,7 +45,7 @@ Cada arquivo exporta **um objeto**. Campos:
 | `groundColor` | sim | Cor do chão. |
 | `groundSize` | sim | Lado do chão quadrado, em metros. Deve ser maior que `bounds`. |
 | `bounds` | sim | Área onde jogadora, inimigos e tiros podem estar: `{ minX, maxX, minZ, maxZ }`. É a "parede invisível" da fase. |
-| `playerWeapon` | não | Arma da jogadora (chave de `config/projectileTypes.js`, hoje só `'popcorn'`). Sem ela, a jogadora não atira. |
+| `playerWeapon` | não | Arma da jogadora (chave de `config/projectileTypes.js`: `'popcorn'` (pipoca) e `'skewer'` (espetinho)). Sem ela, a jogadora não atira. |
 | `player` | sim | Onde a jogadora começa: `{ actorId, x, z, facing }`. |
 | `companions` | não | Lista de acompanhantes que seguem a jogadora. |
 | `enemies` | não | Lista de inimigos. |
@@ -99,7 +99,12 @@ A lista `scenery` aceita dois tipos de item.
 
 `prefab` é o nome de uma peça pronta de `src/config/sceneryPrefabs.js`. `x` e `z` posicionam. `rotationY` (opcional) gira a peça. `bodyColor` (opcional) pinta a carroceria (vale para `car`).
 
-Prefabs que existem hoje: `car`, `streetLamp`, `laneDash` (faixa do chão), `driveInScreen` (a telona) e `snackBar` (lanchonete).
+Prefabs que existem hoje:
+
+- fase 1 (drive-in): `car`, `streetLamp`, `laneDash` (faixa do chão), `driveInScreen` (a telona) e `snackBar` (lanchonete);
+- fase 2 (churrasqueira): `bbqHouse` (a casinha), `pool` (piscina em feijão, a água é sólida), `firePit` (braseiro com brasa e chama brilhando), `bench`, `longTable`, `sunLounger` (espreguiçadeira), `hedge` (cerca viva de 10 m de comprimento, gire com `rotationY` para as laterais) e `tree`.
+
+Os prefabs ficam em `sceneryPrefabs.js` (fase 1) e nos arquivos `sceneryPrefabsBbq.js` e `sceneryPrefabsGarden.js` (fase 2), todos juntados em `SCENERY_PREFABS`.
 
 Prefab novo = adicionar uma entrada em `sceneryPrefabs.js`, que é uma lista de formas com `offset` relativo ao ponto `x`, `z` (também só dados).
 
@@ -119,12 +124,37 @@ Prefab novo = adicionar uma entrada em `sceneryPrefabs.js`, que é uma lista de 
 
 | Campo | O que é |
 |-------|---------|
-| `shape` | `'box'` (`size: { width, height, depth }`), `'cylinder'` (`size: { radius, height }`) ou `'plane'` (`size: { width, height }`, plano fino). |
+| `shape` | `'box'` (`size: { width, height, depth }`), `'cylinder'` (`size: { radius, height }`), `'plane'` (`size: { width, height }`, plano fino) ou `'label'` (placa com texto, veja abaixo). |
 | `position` | Centro da forma. Para uma caixa no chão, `y` é metade da altura. |
 | `color` | Cor hexadecimal. |
 | `solid` | `true` = bloqueia jogadora, inimigos, acompanhantes e tiros. Só vale para `box` e `cylinder`. Padrão: não bloqueia. |
 | `glows` | `true` = a cor brilha (luz de poste, telona). |
 | `rotationX`, `rotationY` | Giro em radianos (opcional). |
+
+### 4.3 Forma `label` (placa com texto)
+
+Um plano com um texto escrito nele, desenhado uma única vez quando a fase abre. Serve para placas, letreiros e a página do calendário gigante.
+
+```js
+{
+  shape: 'label',
+  text: '2 DE MAIO',
+  size: { width: 3.4, height: 1 },
+  position: { x: 0, y: 3, z: -10 },
+  color: 0x222222,
+  background: 0xf4f1ea,
+}
+```
+
+| Campo | O que é |
+|-------|---------|
+| `text` | O texto (obrigatório, não pode ser vazio). Fica numa linha só; o motor ajusta o tamanho da letra para caber na placa. |
+| `size` | `{ width, height }` da placa, em metros. Os dois precisam ser maiores que 0. |
+| `color` | Cor do texto. |
+| `background` | Cor de fundo da placa. |
+| `position`, `rotationX`, `rotationY` | Como nas outras formas. |
+
+A placa não é afetada pela luz da cena (o texto fica sempre legível), nunca bloqueia ninguém (`solid` não vale) e só aparece de frente (o lado de `+z` com `rotationY: 0`). Placas iguais (mesmo texto, cores e tamanho) reaproveitam a mesma textura. A `label` também funciona dentro de prefabs e de `bodyParts` (seção 5), nesses casos com `offset` no lugar de `position`.
 
 ## 5. Atores, jogadora, acompanhantes e inimigos
 
@@ -160,6 +190,28 @@ enemies: [
 - `type` é a chave em `src/config/enemyTypes.js`. Lá ficam vida (`maxLife`), velocidade, `damage`, `attackRange`, `attackCooldown`, `aggroRange` e qual ator desenha o inimigo (`actorId`). Inimigo novo com a mesma lógica = nova entrada em `enemyTypes.js` (e um ator em `actors.js`).
 - `visible: false` esconde o inimigo (por exemplo, até a cutscene mandar `setVisible`). **Inimigo invisível não existe para o combate:** não persegue, não ataca, não leva dano, não bloqueia tiros e não aparece na barra de vida. Mas **conta como pendente** para `defeatAllEnemies`: a fase não pode ser vencida enquanto ele estiver vivo, mesmo escondido. **Por isso, todo inimigo com `visible: false` precisa de um passo `setVisible` com `visible: true` em alguma cutscene da fase** (pelo `id` da instância ou pelo `actorId` do tipo; vale também dentro de um `parallel`). Sem isso a fase nunca pode ser vencida, e o `npm test` acusa o erro.
 - Os inimigos andam até a jogadora e batem de perto. Não há IA mais complexa que isso.
+- Inimigos que existem hoje: `robot` (fase 1) e `calendar` (fase 2, o calendário gigante, ator `calendario`).
+
+### Ator com corpo feito de formas (`bodyParts`)
+
+Um ator sem GLB aparece como cápsula. Se ele tiver `bodyParts`, o corpo é montado com uma lista de peças, no mesmo formato das peças de um prefab (`shape`, `size`, `offset`, `color`, e opcionais `glows`, `rotationX`, `rotationY`). Vale para qualquer forma, inclusive `label`:
+
+```js
+calendario: {
+  nameKey: 'calendarName',
+  modelPath: null,
+  placeholderColor: 0xf4f1ea,
+  height: 6,
+  scale: 1,
+  bodyParts: CALENDAR_BODY_PARTS,
+}
+```
+
+- O `offset` é medido a partir dos pés do ator (`y: 0` é o chão); a frente do ator é o lado `+z`.
+- Um GLB carregado tem prioridade sobre `bodyParts`. Se o GLB não carregar, vale o `bodyParts`; sem ele, a cápsula.
+- Os movimentos do motor (balançar ao andar, pular, girar, tremer, cair) funcionam igual, porque mexem no corpo inteiro. O flash de dano pinta as peças de cor normal; placas (`label`) não piscam.
+- `bodyParts` precisa ser uma lista com pelo menos uma peça. O `npm test` confere forma, `size`, `offset` e os campos do `label`.
+- O corpo do calendário está em `src/config/calendarBody.js`.
 
 ### Como as cutscenes se referem aos atores
 
@@ -425,7 +477,7 @@ ela: {
 },
 ```
 
-- `modelPath`: caminho do GLB. `null` = cápsula.
+- `modelPath`: caminho do GLB. `null` = cápsula (ou o corpo de peças, se o ator tiver `bodyParts`).
 - `scale`: ajuste fino do tamanho do modelo. O modelo é centralizado e apoiado no chão automaticamente. Para o modelo ficar com a altura desejada, divida a altura pretendida pela altura do modelo sem escala (o robô tem cerca de 4,8 de altura, então `scale: 1.35` dá cerca de 6,5).
 - `height` e `placeholderColor` valem só para a cápsula.
 - Se o arquivo não carregar, o jogo usa a cápsula e avisa no console.
@@ -483,6 +535,7 @@ npx @gltf-transform/cli optimize in.glb out.glb --texture-compress webp
 
 - textos (`titleKey`, `subtitleKey`, falas, nomes dos atores e inimigos, mensagens) que não existem em `texts.js`;
 - tipo de inimigo, prefab, forma de cenário, arma ou objetivo que não existem;
+- `label` sem texto, sem `size` válido ou sem `color`/`background` numéricos, no cenário solto e nos `bodyParts` dos atores usados na fase;
 - passo de cutscene desconhecido ou com dados faltando (por exemplo `moveActor` sem `to`);
 - `actorId` ou `target` de passo que não existe na fase;
 - número que não é número em `player.x`, `player.z`, `bounds` (`minX`, `maxX`, `minZ`, `maxZ`) e `groundSize`;
@@ -512,7 +565,7 @@ npm run build
 
 Escrever dados não basta quando for preciso um **tipo novo** de:
 
-- forma de cenário (além de `box`, `cylinder`, `plane`);
+- forma de cenário (além de `box`, `cylinder`, `plane`, `label`);
 - inimigo com comportamento diferente (hoje todos perseguem e batem de perto);
 - objetivo (`objectiveController.js`);
 - condição de gatilho (`triggerController.js`);

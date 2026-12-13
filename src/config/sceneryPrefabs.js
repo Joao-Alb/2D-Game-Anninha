@@ -1,11 +1,18 @@
+import { BBQ_PREFABS } from './sceneryPrefabsBbq.js';
+import { GARDEN_PREFABS } from './sceneryPrefabsGarden.js';
+
 export const BODY_COLOR_KEY = 'bodyColor';
 
-export const SCENERY_SHAPES = ['box', 'cylinder', 'plane'];
+export const LABEL_SHAPE = 'label';
+
+export const SCENERY_SHAPES = ['box', 'cylinder', 'plane', LABEL_SHAPE];
 
 const FLAT_ROTATION_X = -Math.PI / 2;
 const DARK_STRUCTURE_COLOR = 0x1a1a22;
 
 export const SCENERY_PREFABS = {
+  ...BBQ_PREFABS,
+  ...GARDEN_PREFABS,
   car: [
     {
       shape: 'box',
