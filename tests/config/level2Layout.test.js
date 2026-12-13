@@ -91,7 +91,7 @@ const EDGE_PROBE_RADIUS = 0.1;
 const PATH_SAMPLE_STEP = 0.5;
 const HEDGE_PREFABS = ['hedge', 'hedgeShort'];
 const OVERLAP_TOLERANCE = 0.001;
-const FOREST_PREFABS = ['jucara', 'jucaraShort', 'giantFern', 'embauba', 'embaubaTall', 'ipe', 'ipeYellow'];
+const FOREST_PREFABS = ['jucara', 'jucaraShort', 'giantFern', 'embauba', 'embaubaTall', 'ipe', 'ipeAlt'];
 
 function buildRange(start, end, step) {
   const points = [];

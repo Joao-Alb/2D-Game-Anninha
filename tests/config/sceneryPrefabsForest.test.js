@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { SCENERY_PREFABS } from '../../src/config/sceneryPrefabs.js';
 import { validateBodyPart } from '../../src/controllers/shapeValidationController.js';
 
-const FOREST_PREFAB_NAMES = ['jucara', 'jucaraShort', 'giantFern', 'embauba', 'embaubaTall', 'ipe', 'ipeYellow'];
+const FOREST_PREFAB_NAMES = ['jucara', 'jucaraShort', 'giantFern', 'embauba', 'embaubaTall', 'ipe', 'ipeAlt'];
 const MAX_PARTS_PER_TREE = 4;
 
 describe('atlantic forest prefabs', () => {

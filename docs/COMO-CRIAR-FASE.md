@@ -103,7 +103,7 @@ Prefabs que existem hoje:
 
 - fase 1 (drive-in): `car`, `streetLamp`, `laneDash` (faixa do chão), `driveInScreen` (a telona) e `snackBar` (lanchonete);
 - fase 2 (churrasqueira): `bbqHouse` (a casinha), `pool` (piscina em feijão, a água é sólida), `firePit` (braseiro com brasa e chama brilhando), `bench`, `longTable`, `sunLounger` (espreguiçadeira), `hedge` (cerca viva de 10 m de comprimento, gire com `rotationY` para as laterais) e `hedgeShort` (a mesma cerca com 6 m, para fechar pontas);
-- mata atlântica (fase 2, nenhuma peça bloqueia ninguém): `jucara` (palmeira alta, tronco fino e tufo de folhas), `jucaraShort` (a mesma, mais baixa), `embauba` e `embaubaTall` (tronco claro e copa achatada em guarda-chuva, em duas alturas), `ipe` (copa redonda rosa), `ipeYellow` (copa redonda amarela) e `giantFern` (samambaiaçu: tronco curto e folhas em leque).
+- mata atlântica (fase 2, nenhuma peça bloqueia ninguém): `jucara` (palmeira alta, tronco fino e tufo de folhas), `jucaraShort` (a mesma, mais baixa), `embauba` e `embaubaTall` (tronco claro e copa achatada em guarda-chuva, em duas alturas), `ipe` (copa redonda verde), `ipeAlt` (copa redonda em outro tom de verde) e `giantFern` (samambaiaçu: tronco curto e folhas em leque).
 
 Os prefabs ficam em `sceneryPrefabs.js` (fase 1) e nos arquivos `sceneryPrefabsBbq.js`, `sceneryPrefabsGarden.js`, `sceneryPrefabsForestPalms.js` e `sceneryPrefabsForestCrowns.js` (fase 2), todos juntados em `SCENERY_PREFABS`.
 
