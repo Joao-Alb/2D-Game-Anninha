@@ -2,7 +2,6 @@ import { ACTOR_POSES } from '../config/actors.js';
 import {
   ACTOR_ANIMATIONS,
   ACTOR_CLIPS,
-  LYING_TILT_X,
   WALK_BOB_HEIGHT,
   WALK_BOB_SPEED,
   WALK_SWAY_ANGLE,
@@ -28,21 +27,21 @@ function isAnimating(actorState, animationName) {
   return actorState.animation !== null && actorState.animation.name === animationName;
 }
 
-function applyLyingPose(visual, tiltRatio, lyingHeight) {
-  visual.rotation.x = LYING_TILT_X * tiltRatio;
-  visual.position.y += lyingHeight * tiltRatio;
+function applyLyingPose(visual, tiltRatio, lyingPose) {
+  visual.rotation[lyingPose.axis] = lyingPose.tilt * tiltRatio;
+  visual.position.y += lyingPose.height * tiltRatio;
 }
 
-function applyPose(visual, actorState, lyingHeight, clipNames) {
+function applyPose(visual, actorState, lyingPose, clipNames) {
   if (clipNames.has(ACTOR_CLIPS.fall)) {
     return;
   }
   if (isAnimating(actorState, ACTOR_ANIMATIONS.fall)) {
-    applyLyingPose(visual, getAnimationProgress(actorState.animation), lyingHeight);
+    applyLyingPose(visual, getAnimationProgress(actorState.animation), lyingPose);
     return;
   }
   if (actorState.pose === ACTOR_POSES.lying) {
-    applyLyingPose(visual, FULL_TILT_RATIO, lyingHeight);
+    applyLyingPose(visual, FULL_TILT_RATIO, lyingPose);
   }
 }
 
@@ -89,11 +88,11 @@ function applyAnimation(visual, actorState, clipNames) {
   ANIMATION_APPLIERS[animation.name]?.(visual, getAnimationProgress(animation));
 }
 
-export function applyActorAnimation(visual, actorState, lyingHeight, clipNames) {
+export function applyActorAnimation(visual, actorState, lyingPose, clipNames) {
   visual.position.set(0, 0, 0);
   visual.rotation.set(0, 0, 0);
   visual.scale.set(1, 1, 1);
-  applyPose(visual, actorState, lyingHeight, clipNames);
+  applyPose(visual, actorState, lyingPose, clipNames);
   applyWalk(visual, actorState, clipNames);
   applyAnimation(visual, actorState, clipNames);
 }

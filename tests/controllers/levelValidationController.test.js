@@ -5,6 +5,13 @@ import { ACTORS } from '../../src/config/actors.js';
 import { ENEMY_TYPES } from '../../src/config/enemyTypes.js';
 
 const WIDE_BOUNDS = { minX: -100, maxX: 100, minZ: -100, maxZ: 100 };
+const VALID_LABEL = {
+  shape: 'label',
+  text: '2',
+  size: { width: 2, height: 1 },
+  color: 0x000000,
+  background: 0xffffff,
+};
 
 function buildLevel(overrides = {}) {
   return {
@@ -117,7 +124,7 @@ describe('validateLevel actors, enemies and scenery', () => {
 
   it('reports an unknown scenery shape', () => {
     const level = buildLevel({ scenery: [{ shape: 'pyramid', size: {}, position: { x: 0, y: 0, z: 0 } }] });
-    expect(validateLevel(level)).toEqual(['scenery[0]: a forma "pyramid" não existe (use box, cylinder, plane)']);
+    expect(validateLevel(level)).toEqual(['scenery[0]: a forma "pyramid" não existe (use box, cylinder, plane, sphere, label)']);
   });
 
   it('reports a scenery shape without size or position', () => {
@@ -128,6 +135,42 @@ describe('validateLevel actors, enemies and scenery', () => {
   it('accepts a loose scenery shape that is complete', () => {
     const shape = { shape: 'box', size: { width: 1, height: 1, depth: 1 }, position: { x: 0, y: 0.5, z: 0 }, color: 0xffffff };
     expect(validateLevel(buildLevel({ scenery: [shape] }))).toEqual([]);
+  });
+
+  it('accepts a loose label scenery item that is complete', () => {
+    const label = { ...VALID_LABEL, position: { x: 0, y: 1, z: 0 } };
+    expect(validateLevel(buildLevel({ scenery: [label] }))).toEqual([]);
+  });
+
+  it('reports a loose label without text', () => {
+    const label = { ...VALID_LABEL, text: '', position: { x: 0, y: 1, z: 0 } };
+    const problems = validateLevel(buildLevel({ scenery: [label] }));
+    expect(problems).toEqual(['scenery[0]: o label precisa de text (um texto não vazio)']);
+  });
+
+  it('accepts a loose sphere scenery item that is complete', () => {
+    const sphere = { shape: 'sphere', size: { radius: 1.5 }, position: { x: 0, y: 1.5, z: 0 }, color: 0x58b13a };
+    expect(validateLevel(buildLevel({ scenery: [sphere] }))).toEqual([]);
+  });
+
+  it('reports a loose sphere with a zero radius and without color', () => {
+    const sphere = { shape: 'sphere', size: { radius: 0 }, position: { x: 0, y: 1, z: 0 } };
+    const problems = validateLevel(buildLevel({ scenery: [sphere] }));
+    expect(problems).toEqual([
+      'scenery[0]: a sphere precisa de size.radius maior que 0',
+      'scenery[0]: a sphere precisa de color numérica',
+    ]);
+  });
+
+  it('reports an actor whose body parts are invalid', () => {
+    const originalBodyParts = ACTORS.eu.bodyParts;
+    ACTORS.eu.bodyParts = [{ shape: 'label', text: 'X', size: { width: 1, height: 1 }, offset: { x: 0, y: 0, z: 0 } }];
+    const problems = validateLevel(buildLevel());
+    ACTORS.eu.bodyParts = originalBodyParts;
+    expect(problems).toEqual([
+      'actors.eu.bodyParts[0]: o label precisa de color (cor do texto) numérica',
+      'actors.eu.bodyParts[0]: o label precisa de background (cor de fundo) numérica',
+    ]);
   });
 
   it('reports an unknown player weapon', () => {

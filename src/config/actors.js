@@ -1,3 +1,5 @@
+import { CATERPILLAR_BODY_PARTS } from './caterpillarBody.js';
+
 export const ACTORS = {
   ela: {
     nameKey: 'elaName',
@@ -32,6 +34,15 @@ export const ACTORS = {
       thumbsUp: 'ThumbsUp',
       sit: 'Sitting',
     },
+  },
+  taturana: {
+    nameKey: 'caterpillarName',
+    modelPath: null,
+    placeholderColor: 0x58b13a,
+    height: 2.8,
+    scale: 1,
+    bodyParts: CATERPILLAR_BODY_PARTS,
+    fallsOnSide: true,
   },
 };
 

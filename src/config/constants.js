@@ -12,6 +12,8 @@ export const FOG_NEAR = 60;
 export const FOG_FAR = 180;
 
 export const CYLINDER_SEGMENTS = 12;
+export const SPHERE_WIDTH_SEGMENTS = 16;
+export const SPHERE_HEIGHT_SEGMENTS = 12;
 export const SCENERY_GLOW_INTENSITY = 0.8;
 
 export const CAPSULE_RADIUS_RATIO = 0.25;
@@ -29,3 +31,10 @@ export const DEFAULT_PREFAB_BODY_COLOR = 0xffffff;
 
 export const PROJECTILE_SEGMENTS = 10;
 export const PROJECTILE_GLOW_INTENSITY = 0.6;
+
+export const LABEL_PIXELS_PER_METER = 128;
+export const LABEL_FONT_FAMILY = 'Arial, sans-serif';
+export const LABEL_FONT_WEIGHT = 'bold';
+export const LABEL_REFERENCE_FONT_PIXELS = 100;
+export const LABEL_TEXT_FILL_RATIO = 0.85;
+export const LABEL_TEXTURE_ANISOTROPY = 4;

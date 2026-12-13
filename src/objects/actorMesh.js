@@ -2,53 +2,19 @@ import * as THREE from 'three';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { ACTORS } from '../config/actors.js';
 import {
-  CAPSULE_RADIUS_RATIO,
-  CAPSULE_RADIAL_SEGMENTS,
-  CAPSULE_CAP_SEGMENTS,
-  NOSE_SIZE,
-  NOSE_DEPTH,
-  NOSE_HEIGHT_RATIO,
-  NOSE_COLOR,
-} from '../config/constants.js';
-import { HIT_FLASH_SCALE_BOOST } from '../config/actorAnimation.js';
+  HIT_FLASH_SCALE_BOOST,
+  LYING_TILT_X,
+  LYING_TILT_Z,
+  LYING_AXIS_ON_BACK,
+  LYING_AXIS_ON_SIDE,
+} from '../config/actorAnimation.js';
 import { HIT_FLASH_SECONDS } from '../config/combat.js';
+import { createBodyVisual } from './actorBody.js';
 import { applyActorAnimation } from './actorAnimation.js';
 import { createActorHitTint, setActorHitTint, disposeActorHitTint } from './actorHitTint.js';
 import { createClipPlayer, playClip, updateClipPlayer, getClipNames, disposeClipPlayer } from './actorClipPlayer.js';
 
 const NO_CLIPS = new Set();
-
-function getCapsuleGeometry(actorId, resourceCache) {
-  const { height } = ACTORS[actorId];
-  const radius = height * CAPSULE_RADIUS_RATIO;
-  const bodyLength = height - 2 * radius;
-  return resourceCache.getOrCreate(`geometry:capsule:${actorId}`, () => (
-    new THREE.CapsuleGeometry(radius, bodyLength, CAPSULE_CAP_SEGMENTS, CAPSULE_RADIAL_SEGMENTS)
-  ));
-}
-
-function getColorMaterial(color, resourceCache) {
-  return resourceCache.getOrCreate(`material:${color}`, () => new THREE.MeshLambertMaterial({ color }));
-}
-
-function getNoseGeometry(resourceCache) {
-  return resourceCache.getOrCreate('geometry:nose', () => new THREE.BoxGeometry(NOSE_SIZE, NOSE_SIZE, NOSE_DEPTH));
-}
-
-function createCapsuleVisual(actorId, resourceCache) {
-  const { height, placeholderColor } = ACTORS[actorId];
-  const visual = new THREE.Group();
-
-  const body = new THREE.Mesh(getCapsuleGeometry(actorId, resourceCache), getColorMaterial(placeholderColor, resourceCache));
-  body.position.y = height / 2;
-  visual.add(body);
-
-  const nose = new THREE.Mesh(getNoseGeometry(resourceCache), getColorMaterial(NOSE_COLOR, resourceCache));
-  nose.position.set(0, height * NOSE_HEIGHT_RATIO, height * CAPSULE_RADIUS_RATIO);
-  visual.add(nose);
-
-  return visual;
-}
 
 function disableSkinnedFrustumCulling(root) {
   root.traverse((child) => {
@@ -74,9 +40,12 @@ function createModelVisual(modelRoot) {
   return visual;
 }
 
-function getHalfDepth(visual) {
+function createLyingPose(visual, fallsOnSide) {
   const size = new THREE.Box3().setFromObject(visual).getSize(new THREE.Vector3());
-  return size.z / 2;
+  if (fallsOnSide) {
+    return { axis: LYING_AXIS_ON_SIDE, tilt: LYING_TILT_Z, height: size.x / 2 };
+  }
+  return { axis: LYING_AXIS_ON_BACK, tilt: LYING_TILT_X, height: size.z / 2 };
 }
 
 function createModelParts(actorId, model) {
@@ -89,7 +58,7 @@ function createVisualParts(actorId, model, resourceCache) {
   if (model) {
     return createModelParts(actorId, model);
   }
-  return { visual: createCapsuleVisual(actorId, resourceCache), clipPlayer: null };
+  return { visual: createBodyVisual(actorId, resourceCache), clipPlayer: null };
 }
 
 export function createActorMesh(actorId, model, resourceCache) {
@@ -98,7 +67,7 @@ export function createActorMesh(actorId, model, resourceCache) {
   actorMesh.add(visual);
   actorMesh.scale.setScalar(ACTORS[actorId].scale);
   actorMesh.userData.visual = visual;
-  actorMesh.userData.lyingHeight = getHalfDepth(visual);
+  actorMesh.userData.lyingPose = createLyingPose(visual, Boolean(ACTORS[actorId].fallsOnSide));
   actorMesh.userData.hitTint = createActorHitTint(visual);
   actorMesh.userData.clipPlayer = clipPlayer;
   actorMesh.userData.clipNames = clipPlayer ? getClipNames(clipPlayer) : NO_CLIPS;
@@ -126,8 +95,8 @@ export function updateActorMesh(actorMesh, actorState, delta, hitTintAmount) {
   actorMesh.scale.setScalar(getHitScale(actorState));
   setActorHitTint(actorMesh.userData.hitTint, hitTintAmount);
   updateClips(actorMesh, actorState, delta);
-  const { visual, lyingHeight, clipNames } = actorMesh.userData;
-  applyActorAnimation(visual, actorState, lyingHeight, clipNames);
+  const { visual, lyingPose, clipNames } = actorMesh.userData;
+  applyActorAnimation(visual, actorState, lyingPose, clipNames);
 }
 
 function disposeSkeletons(root) {

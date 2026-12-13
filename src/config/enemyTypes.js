@@ -16,4 +16,15 @@ export const ENEMY_TYPES = {
     attackCooldown: 1.4,
     aggroRange: 26,
   },
+  caterpillar: {
+    actorId: 'taturana',
+    nameKey: 'caterpillarName',
+    maxLife: 20,
+    speed: 3.6,
+    radius: 2.6,
+    damage: 15,
+    attackRange: 4.2,
+    attackCooldown: 1.4,
+    aggroRange: 45,
+  },
 };

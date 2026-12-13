@@ -1,10 +1,22 @@
 import * as THREE from 'three';
-import { CYLINDER_SEGMENTS, SCENERY_GLOW_INTENSITY, SCENERY_ROTATION_ORDER } from '../config/constants.js';
+import {
+  CYLINDER_SEGMENTS,
+  SPHERE_WIDTH_SEGMENTS,
+  SPHERE_HEIGHT_SEGMENTS,
+  SCENERY_GLOW_INTENSITY,
+  SCENERY_ROTATION_ORDER,
+} from '../config/constants.js';
+import { LABEL_SHAPE, SPHERE_SHAPE } from '../config/sceneryPrefabs.js';
+import { getLabelMaterial } from './labelMaterial.js';
+
+const createPlaneGeometry = (size) => new THREE.PlaneGeometry(size.width, size.height);
 
 export const GEOMETRY_FACTORIES = {
   box: (size) => new THREE.BoxGeometry(size.width, size.height, size.depth),
   cylinder: (size) => new THREE.CylinderGeometry(size.radius, size.radius, size.height, CYLINDER_SEGMENTS),
-  plane: (size) => new THREE.PlaneGeometry(size.width, size.height),
+  plane: createPlaneGeometry,
+  [SPHERE_SHAPE]: (size) => new THREE.SphereGeometry(size.radius, SPHERE_WIDTH_SEGMENTS, SPHERE_HEIGHT_SEGMENTS),
+  [LABEL_SHAPE]: createPlaneGeometry,
 };
 
 function getGeometry(item, resourceCache) {
@@ -26,6 +38,9 @@ function createMaterial(item) {
 }
 
 function getMaterial(item, resourceCache) {
+  if (item.shape === LABEL_SHAPE) {
+    return getLabelMaterial(item, resourceCache);
+  }
   const key = `material:${item.color}:${Boolean(item.glows)}`;
   return resourceCache.getOrCreate(key, () => createMaterial(item));
 }

@@ -22,6 +22,9 @@ export const DEFEAT_FALL_SECONDS = 0.6;
 
 export const HIT_FLASH_SCALE_BOOST = 0.15;
 export const LYING_TILT_X = -Math.PI / 2;
+export const LYING_TILT_Z = Math.PI / 2;
+export const LYING_AXIS_ON_BACK = 'x';
+export const LYING_AXIS_ON_SIDE = 'z';
 
 export const WALK_BOB_HEIGHT = 0.12;
 export const WALK_BOB_SPEED = 12;
