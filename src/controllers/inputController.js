@@ -3,7 +3,6 @@ import { CONTROLS, MOUSE_BUTTON_CODES } from '../config/controls.js';
 const pressedKeys = new Set();
 const freshPresses = new Set();
 let inputEnabled = true;
-let pointerLocked = false;
 
 function isControlKey(code) {
   return Object.values(CONTROLS).some((codes) => codes.includes(code));
@@ -35,22 +34,8 @@ export function pressPointerButton(button) {
   }
 }
 
-export function pressMouseButton(button) {
-  if (pointerLocked) {
-    pressPointerButton(button);
-  }
-}
-
-export function releaseMouseButton(button) {
+export function releasePointerButton(button) {
   releaseKey(MOUSE_BUTTON_CODES[button]);
-}
-
-export function setPointerLocked(locked) {
-  pointerLocked = locked;
-}
-
-export function isPointerLocked() {
-  return pointerLocked;
 }
 
 export function setInputEnabled(enabled) {
@@ -64,7 +49,6 @@ export function isInputEnabled() {
 export function resetInput() {
   releaseAllKeys();
   inputEnabled = true;
-  pointerLocked = false;
 }
 
 export function isActionPressed(action) {

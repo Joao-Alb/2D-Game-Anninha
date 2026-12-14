@@ -1,15 +1,9 @@
-import { LEVELS } from '../config/levels/index.js';
+import { PLATFORMER_LEVELS } from '../config/platformer/levels/index.js';
 import { FLOW_STAGES, LEVEL_STAGES, LEVEL_MESSAGE_KEYS, MESSAGE_SCREENS, SCREEN_NAMES, TEST_KEYS } from '../config/flow.js';
-import { isLevelWon, isLevelLost } from './objectiveController.js';
 import { isDebugEnabled } from './debugController.js';
 
 let currentStage = FLOW_STAGES.intro;
 let currentLevelIndex = 0;
-let levels = LEVELS;
-
-export function selectLevels(levelList) {
-  levels = levelList;
-}
 
 export function resetGameFlow() {
   currentStage = FLOW_STAGES.intro;
@@ -17,11 +11,11 @@ export function resetGameFlow() {
 }
 
 export function getFirstLevel() {
-  return levels[0];
+  return PLATFORMER_LEVELS[0];
 }
 
 export function getCurrentLevel() {
-  return levels[currentLevelIndex];
+  return PLATFORMER_LEVELS[currentLevelIndex];
 }
 
 export function getCurrentLevelIndex() {
@@ -33,7 +27,7 @@ export function getCurrentStage() {
 }
 
 export function isLastLevel() {
-  return currentLevelIndex === levels.length - 1;
+  return currentLevelIndex === PLATFORMER_LEVELS.length - 1;
 }
 
 function isInStage(stage) {
@@ -84,19 +78,6 @@ export function finishOutro() {
 export function finishDefeatPause() {
   if (isInStage(FLOW_STAGES.levelDefeat)) {
     currentStage = FLOW_STAGES.defeat;
-  }
-}
-
-export function resolveLevelOutcome() {
-  if (!isInStage(FLOW_STAGES.playing)) {
-    return;
-  }
-  if (isLevelWon()) {
-    completeLevel();
-    return;
-  }
-  if (isLevelLost()) {
-    failLevel();
   }
 }
 

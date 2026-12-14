@@ -4,6 +4,7 @@ import { createDrawingMesh } from './drawingMesh.js';
 
 const WHITE = new THREE.Color(0xffffff);
 const HIT_TINT = new THREE.Color(HIT_TINT_COLOR);
+const NO_OFFSET = 0;
 
 export function createDrawnPiece(actor, spriteId, drawings, offsetX, resourceCache) {
   const materialId = `${actor.id}:${spriteId}`;
@@ -19,7 +20,7 @@ function applyTint(meshes, hitTint, opacity) {
   });
 }
 
-export function applyDrawnEnemyPose({ group, meshes }, actor, hitTint, liftY = 0) {
+export function applyDrawnEnemyPose({ group, meshes }, actor, hitTint, liftY = NO_OFFSET) {
   group.position.set(actor.x + actor.offsetX, actor.y + actor.offsetY + liftY, 0);
   group.rotation.z = actor.rotation;
   group.scale.x = actor.facing;

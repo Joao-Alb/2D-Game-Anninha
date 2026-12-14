@@ -1,6 +1,6 @@
-import { DEFAULT_ANIMATION_SECONDS } from '../config/actorAnimation.js';
+import { DEFAULT_ANIMATION_SECONDS } from '../config/platformer/animation.js';
 import { CUTSCENE_WALK_SPEED } from '../config/cutscene.js';
-import { hasActorId } from './cutsceneStepChecksController.js';
+import { hasActorId } from './platformerStepChecksController.js';
 import { getPlatformerActorByReference } from './platformerLevelController.js';
 import { startPlatformerAnimation, isPlatformerAnimationAvailable } from './platformerAnimationController.js';
 

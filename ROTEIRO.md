@@ -6,73 +6,56 @@ Um jogo que "conta a nossa história" em 6 fases, uma por ano de namoro (6 anos 
 Tela de abertura (texto exato):
 > "Fiz um jogo de como eu me lembro da nossa história. Me perdoa se algo saiu distorcido."
 
-A jogadora é a namorada, controlando um avatar 3D dela.
+Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi removido). Referências: Hollow Knight simplificado (noite, parallax, silhuetas) e Fogo e Água (dupla de personagens com cores fortes). A jogadora controla "ela"; o dono ("eu") é NPC acompanhante.
 
 ## Restrições
 - Plataforma: navegador no PC (teclado + mouse).
 - Prazo: aniversário em 24/12; pronto até 20/12.
-- Quem constrói: Claude Code, plano Pro (uso limitado, janela de 5h + limite semanal). Preferir Sonnet para o grosso; Opus só para arquitetura ou bugs difíceis. Usar `/clear` entre tarefas grandes.
 - Escopo: 10 a 15 minutos de jogo no total, 6 fases curtas.
 - Dono não é de front-end e testa o jogo a cada etapa; vai descrever ou mandar prints do que estiver estranho.
 
 ## Cronograma
-- Até 08/12: engine + fase 1 jogável.
-- Até 15/12: as 6 fases.
-- Até 20/12: polimento, bugs, teste no PC dela (ou num PC comum), deploy.
+- Até 15/12: fases 1 e 2 em 2D (feito), roteiro das fases 3 a 6.
+- Até 20/12: fases 3 a 6, polimento, teste num PC comum, deploy.
 - 24/12: entrega.
 
-## Personagens e modelos
-- **Ela (jogável):** avatar 3D da namorada. AINDA NÃO CRIADO.
-- **Ele / dono (NPC):** o dono aparece junto na história, mas NÃO é jogável. Funciona como acompanhante (segue ela, reage, aparece em cenas). AINDA NÃO CRIADO. Usar placeholder até existir.
-- **Robô:** o dono JÁ TEM um GLB de robô. Papel a confirmar (hipótese: inimigo/monstro, por exemplo o monstro da fase 1). Confirmar o papel e o nome do arquivo antes de usar.
-- Enquanto `ela.glb` e `eu.glb` não existirem, usar placeholders (cápsulas de cores diferentes) para não travar o desenvolvimento.
-
-### Detalhes do avatar dela
-- Gerado de selfie (Avaturn ou MetaPerson Creator; Ready Player Me não existe mais). O dono pode criar o dele pela mesma ferramenta.
-- Formato: GLB. Preferir com esqueleto (rigged). Se vier parado, animar movendo o corpo todo (basta para o tom de piada).
-- Se o rosto ficar estranho, aproveitar como parte do humor da "memória distorcida".
-- Estilo cartoon é mais seguro que realista (evitar vale da estranheza).
+## Personagens
+- **Ela (jogável):** sprite rosa (placeholder do pacote Kenney). Refinar no fim (cabelo, roupa).
+- **Eu (NPC):** sprite azul, segue ela, reage e aparece nas cenas. Refinar no fim.
+- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2).
+- Controles: A/D ou setas andam; W/Espaço/seta pra cima pulam (pulo duplo no ar); clique ou J atira; Enter/Espaço/clique avançam o diálogo.
 
 ## Fases
 
-### Fase 1: 2020, O primeiro encontro (DEFINIDA)
-- Cenário: cinema drive-in (foi o primeiro encontro deles). Carro, telona, estacionamento.
-- Evento: um monstro aparece por trás da telona e a jogadora luta contra ele.
-- Mecânica: andar + ação (atacar/lançar algo). Vitória: derrotar o monstro.
-- Texto inicial da fase: pendente (dono define).
+### Fase 1: 2020, O primeiro encontro (FEITA em 2D)
+- Cenário: cinema drive-in à noite. Carros e van como plataformas, barraquinha de pipoca, telona no fim.
+- Robô gigante do drive-in aparece ao lado da telona; arma: pipoca.
 
-### Fase 2: 2021, O pedido (DEFINIDA)
-- Fato real: 1º de maio de 2021 (ela sempre diz que foi 2 de maio). Churrasqueira da casa da mãe do dono, à noite, sentados no banco. Ele pediu em namoro, ela disse NÃO; depois de um silêncio, ELA perguntou se ele queria namorar com ela, e ele aceitou.
-- Cenário: churrasqueira, piscina em feijão, gramado, bancos em volta do braseiro (fotos em `docs/referencias/fase2-*.jpg`), versão bem simplificada, à noite. Layout (visto de onde ela começa): casa no fundo à esquerda, piscina na frente à direita, bancos + braseiro no fundo à direita.
-- Jogo: ir até o banco (cena do pedido) → aparece uma TATURANA gigante de trás da casinha (real: uma lagarta queimou ela recentemente no mesmo lugar; a memória dele joga a lagarta na noite do pedido) → derrotar com espetinhos; encostar nela queima. Sem rastro de fogo. Piada recorrente: "1º de maio" vs "foi dia 2".
+### Fase 2: 2021, O pedido (FEITA em 2D)
+- Fato real: jantar no dia 1º de maio de 2021, mas a conversa foi depois da meia-noite (dia 2). Na hora ELA combinou que valia dia 1; hoje ela jura que foi dia 2. Churrasqueira da casa da mãe do dono, à noite, no banco. Ele pediu em namoro, ela disse NÃO; depois de um silêncio, ELA perguntou se ele queria, e ele aceitou.
+- Cenário de lado: casa (esquerda) → piscina (buraco para pular) → bancos + braseiro + mesa (direita). Fotos em `docs/referencias/fase2-*.jpg`.
+- Taturana gigante (real: uma lagarta queimou ela em 2026 no mesmo lugar; a memória dele joga a lagarta na noite do pedido). Arma: espetinho. Piada recorrente: "dia 1" vs "dia 2".
 
-### Fases 3 a 5: Anos 3 a 5 (PENDENTE)
-Para cada ano, o dono precisa informar:
+### Fases 3 a 5: 2022 a 2024 (PENDENTE)
+Para cada ano, o dono informa:
 - O momento marcante (viagem, mudança, perrengue, algo engraçado).
-- Um inimigo ou obstáculo absurdo que represente isso (ex.: boleto gigante para a fase da mudança).
+- Um inimigo ou obstáculo absurdo que represente isso.
 - Uma variação de regra opcional (no máximo uma por fase).
 
-| Fase | Momento marcante | Inimigo/obstáculo | Regra extra |
-|------|------------------|-------------------|-------------|
-| 2 | ? | ? | ? |
-| 3 | ? | ? | ? |
-| 4 | ? | ? | ? |
-| 5 | ? | ? | ? |
+| Fase | Ano | Momento marcante | Inimigo/obstáculo | Regra extra |
+|------|-----|------------------|-------------------|-------------|
+| 3 | 2022 | ? | ? | ? |
+| 4 | 2023 | ? | ? | ? |
+| 5 | 2024 | ? | ? | ? |
 
 ### Fase 6: hoje (PROPOSTA, a confirmar)
-Sem inimigo. Ela anda por um cenário coletando "lembranças" e no final aparece uma mensagem pessoal do dono. Alternativa: chefão final. Decisão pendente.
+Sem inimigo: coletar "lembranças" e no final uma mensagem pessoal do dono. Alternativa: chefão final. Decisão pendente.
 
 ## Pendências gerais
-- Criar `ela.glb` e `eu.glb` (ainda não existem).
-- Confirmar o papel do GLB do robô e o nome do arquivo.
-- Definir como o dono (NPC) se comporta: segue ela? Aparece só em cenas? Comenta com balões de texto?
-- Nome da namorada (para textos personalizados): pendente.
-- Mensagem final: pendente (dono escreve).
-- Roteiro das fases 2 a 6: pendente.
-- Áudio/música: não definido (opcional; só se sobrar tempo e tokens).
-- Controles: WASD + mouse + espaço/clique. Confirmar após o primeiro teste.
-- Telas de pausa/derrota/reiniciar: definir o mínimo (reiniciar a fase ao perder, sem punição).
+- Roteiro das fases 3 a 6.
+- Modo 2 jogadores no mesmo teclado (estilo Fogo e Água)? Pergunta em aberto.
+- Sprites próprios dela e dele (refinar no fim).
+- Nome da namorada (para textos personalizados).
+- Mensagem final (dono escreve).
+- Áudio/música: opcional, só se sobrar tempo.
 - Hospedagem: Netlify ou GitHub Pages, mais zip local como plano B.
-
-## Primeiro pedido sugerido ao Claude Code
-> Leia o CLAUDE.md. Crie o projeto com Vite + Three.js e o engine mínimo: cena, jogador (cubo por enquanto) andando com WASD e câmera em terceira pessoa, botão de ação, loop e carregamento de fase por módulo. Mostre como rodar antes de seguir. Depois implemente a tela de abertura e a fase 1 conforme o ROTEIRO.md, com placeholders para ela (jogável) e para o dono (NPC acompanhante). Só depois trocamos pelos GLBs.

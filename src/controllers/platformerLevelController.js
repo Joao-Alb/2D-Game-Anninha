@@ -1,10 +1,8 @@
-import { ACTOR_ROLES, PLAYER_ID } from '../config/actors.js';
+import { ACTOR_ROLES, PLAYER_ID, FACING_RIGHT } from '../config/platformer/actors.js';
 import { PLAYER_MAX_LIFE } from '../config/combat.js';
 import { PLAYER_BODY_SIZE, COMPANION_BODY_SIZE } from '../config/platformer/physics.js';
-import { ENEMY_STATES } from '../config/enemyTypes.js';
-import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
+import { PLATFORMER_ENEMY_TYPES, ENEMY_STATES } from '../config/platformer/enemyTypes.js';
 import { PLATFORMER_WEAPONS } from '../config/platformer/weapons.js';
-import { FACING_RIGHT } from '../config/platformer/actors.js';
 import { buildBodyFields } from './platformerBodyController.js';
 import { loadPlatformerMap } from './platformerMapController.js';
 
@@ -23,7 +21,7 @@ function buildActor({ id, actorId, role, x, y, facing = FACING_RIGHT, visible = 
     animation: null,
     frameIndex: 0,
     walkTime: 0,
-    crawlTime: 0,
+    walkCycleTime: 0,
     offsetX: 0,
     offsetY: 0,
     rotation: 0,

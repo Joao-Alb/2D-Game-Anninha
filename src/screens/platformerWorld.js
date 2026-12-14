@@ -6,7 +6,7 @@ import { createTileMapMesh } from '../objects/tileMapMesh.js';
 import { createParallaxLayer, updateParallaxLayer } from '../objects/parallaxLayer.js';
 import { createPropMesh, updatePropMesh } from '../objects/propMesh.js';
 import { createLightGlow, updateLightGlow } from '../objects/lightGlow.js';
-import { createPlatformerActorMesh, updatePlatformerActorMesh } from '../objects/platformerActorMesh.js';
+import { createAtlasActor, updateAtlasActor } from '../objects/atlasActor.js';
 import { createCaterpillarMesh, updateCaterpillarMesh } from '../objects/caterpillarMesh.js';
 import { createRobotMesh, updateRobotMesh } from '../objects/robotMesh.js';
 import { createProjectilePool, updateProjectilePool } from '../objects/projectilePool.js';
@@ -21,7 +21,7 @@ import { getFlameFrameIndex, getGlowFlicker } from '../controllers/platformerAmb
 
 const ACTOR_BUILDERS = {
   atlas: (actor, context) => ({
-    mesh: createPlatformerActorMesh(actor, PIXEL_ATLASES, context.textures, context.resourceCache),
+    mesh: createAtlasActor(actor, PIXEL_ATLASES, context.textures, context.resourceCache),
     object: null,
   }),
   caterpillar: (actor, context) => {
@@ -36,7 +36,7 @@ const ACTOR_BUILDERS = {
 };
 
 const ACTOR_UPDATERS = {
-  atlas: (entry, actor) => updatePlatformerActorMesh(entry.mesh, actor, getPlatformerHitTint(actor), getPlatformerActorOpacity(actor)),
+  atlas: (entry, actor) => updateAtlasActor(entry.mesh, actor, getPlatformerHitTint(actor), getPlatformerActorOpacity(actor)),
   caterpillar: (entry, actor) => updateCaterpillarMesh(entry.object, actor, getPlatformerHitTint(actor)),
   robot: (entry, actor) => updateRobotMesh(entry.object, actor, getPlatformerHitTint(actor)),
 };

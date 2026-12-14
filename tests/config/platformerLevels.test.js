@@ -9,6 +9,8 @@ import { getSpriteDrawing } from '../../src/controllers/platformerArtController.
 import { LEVEL1_MAP_ROWS } from '../../src/config/platformer/levels/level1Map.js';
 import { LEVEL2_MAP_ROWS } from '../../src/config/platformer/levels/level2Map.js';
 import { TILE_PIXELS } from '../../src/config/platformer/view.js';
+import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
+import { PLATFORMER_ANIMATIONS } from '../../src/config/platformer/animation.js';
 
 function findLevel(levelId) {
   return PLATFORMER_LEVELS.find((candidate) => candidate.id === levelId);
@@ -52,6 +54,32 @@ describe('every platformer level of the game', () => {
         expect(spawn.y).toBeLessThanOrEqual(tileMap.rows);
         expect(solid.has(`${Math.floor(spawn.x)},${Math.floor(spawn.y + 0.5)}`)).toBe(false);
       });
+    });
+  });
+});
+
+const DEFEAT_ANIMATION_NAMES = [PLATFORMER_ANIMATIONS.fall, PLATFORMER_ANIMATIONS.collapse];
+
+function getLongestDefeatSeconds(level) {
+  return Math.max(...level.enemies.map((enemy) => PLATFORMER_ENEMY_TYPES[enemy.type].defeatSeconds));
+}
+
+function collectSteps(steps) {
+  return steps.flatMap((step) => [step, ...collectSteps(step.steps ?? [])]);
+}
+
+describe('the victory cutscene of every platformer level', () => {
+  PLATFORMER_LEVELS.forEach((level) => {
+    const victorySteps = level.cutscenes.victory;
+
+    it(`level "${level.id}" does not restart the defeat animation of its enemies`, () => {
+      const animations = collectSteps(victorySteps).filter((step) => step.type === 'animate');
+      animations.forEach((step) => expect(DEFEAT_ANIMATION_NAMES).not.toContain(step.animation));
+    });
+
+    it(`level "${level.id}" starts by waiting for the defeat animation to end`, () => {
+      expect(victorySteps[0].type).toBe('wait');
+      expect(victorySteps[0].seconds).toBeGreaterThanOrEqual(getLongestDefeatSeconds(level));
     });
   });
 });

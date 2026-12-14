@@ -1,4 +1,4 @@
-import { ACTOR_ROLES } from '../config/actors.js';
+import { ACTOR_ROLES } from '../config/platformer/actors.js';
 import { HIT_FLASH_SECONDS } from '../config/combat.js';
 import { BLINK_PERIOD_SECONDS, DOWNED_OPACITY } from '../config/platformer/animation.js';
 import { getActorHitTint } from './damageFeedbackController.js';

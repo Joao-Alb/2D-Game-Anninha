@@ -8,8 +8,8 @@ import {
   isHudBarFlashing,
   getActorHitTint,
 } from '../../src/controllers/damageFeedbackController.js';
-import { startLevel, getPlayer, getActorById } from '../../src/controllers/levelController.js';
 import { applyDamage } from '../../src/controllers/damageController.js';
+import { ACTOR_ROLES } from '../../src/config/platformer/actors.js';
 import {
   DAMAGE_VIGNETTE_PEAK_OPACITY,
   DAMAGE_VIGNETTE_SECONDS,
@@ -26,34 +26,39 @@ import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
 const FRAME_SECONDS = 0.05;
 const LONG_PAUSE_SECONDS = 100;
 const PRECISION_DIGITS = 5;
-const PULSE_ALLOWED = true;
-const PULSE_NOT_ALLOWED = false;
+const NO_WATCHED_PLAYER = null;
 const LOW_LIFE_DAMAGE = PLAYER_MAX_LIFE * 0.8;
+const ENEMY_MAX_LIFE = 20;
 
-function buildLevel() {
-  return {
-    player: { actorId: 'ela', x: 0, z: 0, facing: 0 },
-    enemies: [{ id: 'robo1', type: 'robot', x: 50, z: 0, facing: 0 }],
-  };
+let player = null;
+let enemy = null;
+
+function buildActor(role, maxLife) {
+  return { role, life: maxLife, maxLife, invulnerableRemaining: 0, hitFlashRemaining: 0 };
+}
+
+function resetActors() {
+  player = buildActor(ACTOR_ROLES.player, PLAYER_MAX_LIFE);
+  enemy = buildActor(ACTOR_ROLES.enemy, ENEMY_MAX_LIFE);
 }
 
 function hitAndWait(seconds) {
   triggerDamageFeedback();
-  updateDamageFeedback(seconds, PULSE_ALLOWED);
+  updateDamageFeedback(seconds, player);
 }
 
 function reduceLifeToLow() {
-  applyDamage(getPlayer(), LOW_LIFE_DAMAGE, 0);
+  applyDamage(player, LOW_LIFE_DAMAGE, 0);
 }
 
 describe('damage vignette', () => {
   beforeEach(() => {
-    startLevel(buildLevel());
+    resetActors();
     resetDamageFeedback();
   });
 
   it('is invisible when the player was never hit', () => {
-    updateDamageFeedback(FRAME_SECONDS, PULSE_ALLOWED);
+    updateDamageFeedback(FRAME_SECONDS, player);
     expect(getDamageVignetteOpacity()).toBe(0);
   });
 
@@ -64,11 +69,11 @@ describe('damage vignette', () => {
 
   it('fades out smoothly, falling faster at the start than at the end', () => {
     triggerDamageFeedback();
-    updateDamageFeedback(DAMAGE_VIGNETTE_SECONDS / 4, PULSE_ALLOWED);
+    updateDamageFeedback(DAMAGE_VIGNETTE_SECONDS / 4, player);
     const quarter = getDamageVignetteOpacity();
-    updateDamageFeedback(DAMAGE_VIGNETTE_SECONDS / 4, PULSE_ALLOWED);
+    updateDamageFeedback(DAMAGE_VIGNETTE_SECONDS / 4, player);
     const half = getDamageVignetteOpacity();
-    updateDamageFeedback(DAMAGE_VIGNETTE_SECONDS / 4, PULSE_ALLOWED);
+    updateDamageFeedback(DAMAGE_VIGNETTE_SECONDS / 4, player);
     const threeQuarters = getDamageVignetteOpacity();
     expect(quarter).toBeLessThan(DAMAGE_VIGNETTE_PEAK_OPACITY);
     expect(half).toBeLessThan(quarter);
@@ -98,62 +103,62 @@ describe('damage vignette', () => {
 
 describe('low life pulse', () => {
   beforeEach(() => {
-    startLevel(buildLevel());
+    resetActors();
     resetDamageFeedback();
   });
 
   it('stays off while the life is above the threshold', () => {
-    applyDamage(getPlayer(), PLAYER_MAX_LIFE / 2, 0);
-    updateDamageFeedback(LOW_LIFE_PULSE_SECONDS / 2, PULSE_ALLOWED);
+    applyDamage(player, PLAYER_MAX_LIFE / 2, 0);
+    updateDamageFeedback(LOW_LIFE_PULSE_SECONDS / 2, player);
     expect(getDamageVignetteOpacity()).toBe(0);
   });
 
   it('turns on when the life reaches the threshold', () => {
     reduceLifeToLow();
-    updateDamageFeedback(LOW_LIFE_PULSE_SECONDS / 2, PULSE_ALLOWED);
+    updateDamageFeedback(LOW_LIFE_PULSE_SECONDS / 2, player);
     expect(getDamageVignetteOpacity()).toBeCloseTo(LOW_LIFE_MAX_OPACITY, PRECISION_DIGITS);
   });
 
   it('pulses between the minimum and the maximum opacity', () => {
     reduceLifeToLow();
-    updateDamageFeedback(LOW_LIFE_PULSE_SECONDS, PULSE_ALLOWED);
+    updateDamageFeedback(LOW_LIFE_PULSE_SECONDS, player);
     expect(getDamageVignetteOpacity()).toBeCloseTo(LOW_LIFE_MIN_OPACITY, PRECISION_DIGITS);
   });
 
   it('turns off when the player dies', () => {
     reduceLifeToLow();
-    updateDamageFeedback(FRAME_SECONDS, PULSE_ALLOWED);
-    applyDamage(getPlayer(), PLAYER_MAX_LIFE, 0);
-    updateDamageFeedback(DAMAGE_VIGNETTE_SECONDS, PULSE_ALLOWED);
+    updateDamageFeedback(FRAME_SECONDS, player);
+    applyDamage(player, PLAYER_MAX_LIFE, 0);
+    updateDamageFeedback(DAMAGE_VIGNETTE_SECONDS, player);
     expect(getDamageVignetteOpacity()).toBe(0);
   });
 
-  it('turns off when the level is no longer running', () => {
+  it('turns off when no player is being watched', () => {
     reduceLifeToLow();
-    updateDamageFeedback(LOW_LIFE_PULSE_SECONDS / 2, PULSE_ALLOWED);
-    updateDamageFeedback(FRAME_SECONDS, PULSE_NOT_ALLOWED);
+    updateDamageFeedback(LOW_LIFE_PULSE_SECONDS / 2, player);
+    updateDamageFeedback(FRAME_SECONDS, NO_WATCHED_PLAYER);
     expect(getDamageVignetteOpacity()).toBe(0);
   });
 
   it('turns off again when the life goes back above the threshold', () => {
     reduceLifeToLow();
-    updateDamageFeedback(FRAME_SECONDS, PULSE_ALLOWED);
-    getPlayer().life = PLAYER_MAX_LIFE;
-    updateDamageFeedback(FRAME_SECONDS, PULSE_ALLOWED);
+    updateDamageFeedback(FRAME_SECONDS, player);
+    player.life = PLAYER_MAX_LIFE;
+    updateDamageFeedback(FRAME_SECONDS, player);
     expect(getDamageVignetteOpacity()).toBe(0);
   });
 
   it('shows the strongest of the hit vignette and the pulse', () => {
     reduceLifeToLow();
     triggerDamageFeedback();
-    updateDamageFeedback(FRAME_SECONDS, PULSE_ALLOWED);
+    updateDamageFeedback(FRAME_SECONDS, player);
     expect(getDamageVignetteOpacity()).toBeGreaterThan(LOW_LIFE_MAX_OPACITY);
   });
 });
 
 describe('camera shake', () => {
   beforeEach(() => {
-    startLevel(buildLevel());
+    resetActors();
     resetDamageFeedback();
   });
 
@@ -197,7 +202,7 @@ describe('camera shake', () => {
 
 describe('hud bar flash and body tint', () => {
   beforeEach(() => {
-    startLevel(buildLevel());
+    resetActors();
     resetDamageFeedback();
   });
 
@@ -208,26 +213,26 @@ describe('hud bar flash and body tint', () => {
   it('flashes the hud bar right after a hit and stops after the flash time', () => {
     triggerDamageFeedback();
     expect(isHudBarFlashing()).toBe(true);
-    updateDamageFeedback(HUD_BAR_FLASH_SECONDS, PULSE_ALLOWED);
+    updateDamageFeedback(HUD_BAR_FLASH_SECONDS, player);
     expect(isHudBarFlashing()).toBe(false);
   });
 
   it('tints the player body right after a hit', () => {
     triggerDamageFeedback();
-    expect(getActorHitTint(getPlayer())).toBe(1);
+    expect(getActorHitTint(player)).toBe(1);
   });
 
   it('stops tinting the player body after the body flash time', () => {
     hitAndWait(BODY_FLASH_SECONDS);
-    expect(getActorHitTint(getPlayer())).toBe(0);
+    expect(getActorHitTint(player)).toBe(0);
   });
 
   it('never tints the player without a hit', () => {
-    expect(getActorHitTint(getPlayer())).toBe(0);
+    expect(getActorHitTint(player)).toBe(0);
   });
 
   it('never tints an enemy', () => {
     triggerDamageFeedback();
-    expect(getActorHitTint(getActorById('robo1'))).toBe(0);
+    expect(getActorHitTint(enemy)).toBe(0);
   });
 });

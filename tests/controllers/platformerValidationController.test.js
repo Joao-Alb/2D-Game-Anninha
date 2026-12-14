@@ -1,9 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { validatePlatformerLevel } from '../../src/controllers/platformerValidationController.js';
+import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
+import { PLATFORMER_WEAPONS } from '../../src/config/platformer/weapons.js';
 import { buildPlatformerLevel, buildMapRows, TEST_LEGEND } from '../helpers/platformerFixtures.js';
 
 function validateWith(overrides) {
   return validatePlatformerLevel(buildPlatformerLevel(overrides));
+}
+
+function validateWhileChanging(target, field, value, overrides) {
+  const originalValue = target[field];
+  target[field] = value;
+  try {
+    return validateWith(overrides).join();
+  } finally {
+    target[field] = originalValue;
+  }
 }
 
 describe('validatePlatformerLevel', () => {
@@ -92,5 +104,32 @@ describe('validatePlatformerLevel', () => {
     const problems = validateWith({ playerWeapon: 'bazooka', objective: { type: 'nothing' } }).join();
     expect(problems).toContain('bazooka');
     expect(problems).toContain('nothing');
+  });
+
+  it('reports a defeat animation of an enemy type that does not exist', () => {
+    const problems = validateWhileChanging(PLATFORMER_ENEMY_TYPES.caterpillar, 'defeatAnimation', 'explode', {});
+    expect(problems).toContain('explode');
+    expect(problems).toContain('defeatAnimation');
+  });
+
+  it('reports an enemy type sprite that does not exist', () => {
+    const problems = validateWhileChanging(PLATFORMER_ENEMY_TYPES.caterpillar, 'spriteIds', ['ghostSprite'], {});
+    expect(problems).toContain('ghostSprite');
+    expect(problems).toContain('spriteIds');
+  });
+
+  it('reports a weapon sprite that does not exist', () => {
+    const problems = validateWhileChanging(PLATFORMER_WEAPONS.skewer, 'spriteId', 'ghostSprite', {});
+    expect(problems).toContain('ghostSprite');
+    expect(problems).toContain('skewer');
+  });
+
+  it('does not check enemy types that the level does not use', () => {
+    const problems = validateWhileChanging(PLATFORMER_ENEMY_TYPES.robot, 'defeatAnimation', 'explode', {});
+    expect(problems).toBe('');
+  });
+
+  it('accepts a level without weapon', () => {
+    expect(validateWith({ playerWeapon: undefined })).toEqual([]);
   });
 });

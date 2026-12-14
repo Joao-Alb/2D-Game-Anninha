@@ -11,7 +11,7 @@ const ORDER_BY_ROLE = {
   enemy: RENDER_ORDER.enemy,
 };
 
-export function createPlatformerActorMesh(actor, atlases, textures, resourceCache) {
+export function createAtlasActor(actor, atlases, textures, resourceCache) {
   const definition = PLATFORMER_ACTORS[actor.actorId];
   const mesh = createAtlasSprite(
     {
@@ -29,7 +29,7 @@ export function createPlatformerActorMesh(actor, atlases, textures, resourceCach
   return mesh;
 }
 
-export function updatePlatformerActorMesh(mesh, actor, hitTint, opacity) {
+export function updateAtlasActor(mesh, actor, hitTint, opacity) {
   const definition = PLATFORMER_ACTORS[actor.actorId];
   const { atlas, texture, widthTiles } = mesh.userData;
   setAtlasSpriteFrame(mesh, atlas, texture, actor.frameIndex);

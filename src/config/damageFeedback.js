@@ -16,4 +16,3 @@ export const HUD_BAR_FLASH_SECONDS = 0.3;
 
 export const BODY_FLASH_SECONDS = 0.35;
 export const BODY_FLASH_BLINKS = 2;
-export const BODY_FLASH_COLOR = 0xff2a1a;

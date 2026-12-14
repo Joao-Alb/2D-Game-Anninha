@@ -1,6 +1,6 @@
 import { TEXTS } from '../config/texts.js';
 import { FADE_TARGETS } from '../config/cutscene.js';
-import { hasActorId } from './cutsceneStepChecksController.js';
+import { hasActorId } from './platformerStepChecksController.js';
 import { getPlatformerActorByReference } from './platformerLevelController.js';
 import {
   getPlatformerCameraX,

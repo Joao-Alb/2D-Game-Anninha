@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
-  selectLevels,
   resetGameFlow,
   startGame,
   beginPlaying,
@@ -14,7 +13,6 @@ import {
   getNextScreen,
   isLastLevel,
 } from '../../src/controllers/gameFlowController.js';
-import { PLATFORMER_LEVELS } from '../../src/config/platformer/levels/index.js';
 import { FLOW_STAGES, SCREEN_NAMES } from '../../src/config/flow.js';
 
 function winCurrentLevel() {
@@ -25,7 +23,6 @@ function winCurrentLevel() {
 
 describe('platformer game flow', () => {
   beforeEach(() => {
-    selectLevels(PLATFORMER_LEVELS);
     resetGameFlow();
     startGame();
   });

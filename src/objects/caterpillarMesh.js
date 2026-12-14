@@ -30,15 +30,15 @@ export function createCaterpillarMesh(actor, drawings, resourceCache) {
   return { group, bodies, head, meshes };
 }
 
-function getWaveHeight(crawlTime, segmentIndex) {
-  return Math.max(0, Math.sin(crawlTime * CRAWL_WAVE_SPEED - segmentIndex * CRAWL_WAVE_PHASE)) * CRAWL_WAVE_HEIGHT;
+function getWaveHeight(walkCycleTime, segmentIndex) {
+  return Math.max(0, Math.sin(walkCycleTime * CRAWL_WAVE_SPEED - segmentIndex * CRAWL_WAVE_PHASE)) * CRAWL_WAVE_HEIGHT;
 }
 
 export function updateCaterpillarMesh(caterpillar, actor, hitTint) {
   const { bodies, head } = caterpillar;
   applyDrawnEnemyPose(caterpillar, actor, hitTint);
   bodies.forEach(({ index, mesh }) => {
-    mesh.position.y = getWaveHeight(actor.crawlTime, index);
+    mesh.position.y = getWaveHeight(actor.walkCycleTime, index);
   });
-  head.position.y = getWaveHeight(actor.crawlTime, HEAD_WAVE_INDEX);
+  head.position.y = getWaveHeight(actor.walkCycleTime, HEAD_WAVE_INDEX);
 }
