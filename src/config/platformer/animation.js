@@ -1,0 +1,21 @@
+export const PLATFORMER_ANIMATIONS = {
+  hop: 'hop',
+  shake: 'shake',
+  fall: 'fall',
+};
+
+export const HOP_COUNT = 3;
+export const HOP_HEIGHT = 0.7;
+export const SHAKE_CYCLES = 10;
+export const SHAKE_DISTANCE = 0.12;
+export const FALL_BLINKS = 8;
+export const FALL_SINK_DISTANCE = 0.8;
+export const CRAWL_WAVE_SPEED = 7;
+export const CRAWL_WAVE_PHASE = 0.9;
+export const CRAWL_WAVE_HEIGHT = 0.16;
+export const CATERPILLAR_SEGMENT_COUNT = 5;
+export const CATERPILLAR_SEGMENT_SPACING = 1.1;
+export const CATERPILLAR_HEAD_OFFSET = 2.8;
+export const CATERPILLAR_FIRST_BODY_OFFSET = 1.3;
+export const BLINK_PERIOD_SECONDS = 0.1;
+export const DOWNED_OPACITY = 0.35;

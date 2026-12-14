@@ -12,7 +12,7 @@ import { getDamageVignetteOpacity } from '../controllers/damageFeedbackControlle
 import { getFadeOpacity } from '../controllers/fadeController.js';
 import { getCrosshairVisible } from '../controllers/crosshairController.js';
 
-function createTitleOverlay(level) {
+export function createTitleOverlay(level) {
   const overlay = createOverlay('level-title-overlay');
   setOverlayVariable(overlay, '--title-seconds', `${LEVEL_TITLE_SECONDS}s`);
   addTextElement(overlay, 'h1', 'level-title', TEXTS[level.titleKey]);

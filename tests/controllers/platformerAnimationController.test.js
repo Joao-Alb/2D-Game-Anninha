@@ -1,0 +1,110 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import {
+  updatePlatformerAnimations,
+  startPlatformerAnimation,
+  isPlatformerAnimationAvailable,
+} from '../../src/controllers/platformerAnimationController.js';
+import { startPlatformerLevel, getPlatformerActorById, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
+import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../../src/config/platformer/actors.js';
+import { HOP_HEIGHT, SHAKE_DISTANCE } from '../../src/config/platformer/animation.js';
+import { buildPlatformerLevel } from '../helpers/platformerFixtures.js';
+
+const FRAMES = PLATFORMER_ACTORS.ela.frames;
+
+describe('platformer sprite frames', () => {
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel()));
+
+  it('uses the idle frame when standing', () => {
+    const player = getPlatformerPlayer();
+    player.onGround = true;
+    updatePlatformerAnimations(0.1);
+    expect(player.frameIndex).toBe(FRAMES.idle[0]);
+  });
+
+  it('uses the jump frame in the air', () => {
+    const player = getPlatformerPlayer();
+    player.onGround = false;
+    updatePlatformerAnimations(0.1);
+    expect(player.frameIndex).toBe(FRAMES.jump[0]);
+  });
+
+  it('alternates the walk frames while walking', () => {
+    const player = getPlatformerPlayer();
+    player.onGround = true;
+    player.moving = true;
+    const seen = new Set();
+    for (let step = 0; step < 6; step += 1) {
+      updatePlatformerAnimations(WALK_FRAME_SECONDS);
+      seen.add(player.frameIndex);
+    }
+    expect(seen).toEqual(new Set(FRAMES.walk));
+  });
+
+  it('goes back to the first frame when it stops', () => {
+    const player = getPlatformerPlayer();
+    player.onGround = true;
+    player.moving = true;
+    updatePlatformerAnimations(WALK_FRAME_SECONDS * 1.5);
+    player.moving = false;
+    updatePlatformerAnimations(0.1);
+    expect(player.walkTime).toBe(0);
+    expect(player.frameIndex).toBe(FRAMES.idle[0]);
+  });
+
+  it('does not give sprite frames to the caterpillar but counts its crawl time', () => {
+    const enemy = getPlatformerActorById('taturana1');
+    enemy.moving = true;
+    updatePlatformerAnimations(0.5);
+    expect(enemy.crawlTime).toBeCloseTo(0.5, 5);
+    enemy.moving = false;
+    updatePlatformerAnimations(0.5);
+    expect(enemy.crawlTime).toBeCloseTo(0.5, 5);
+  });
+});
+
+describe('platformer cutscene animations', () => {
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel()));
+
+  it('knows the supported animations', () => {
+    expect(isPlatformerAnimationAvailable('hop')).toBe(true);
+    expect(isPlatformerAnimationAvailable('shake')).toBe(true);
+    expect(isPlatformerAnimationAvailable('fall')).toBe(true);
+    expect(isPlatformerAnimationAvailable('spin')).toBe(false);
+  });
+
+  it('lifts the actor during a hop and puts it back at the end', () => {
+    const companion = getPlatformerActorById('eu1');
+    startPlatformerAnimation(companion, 'hop', 1);
+    updatePlatformerAnimations(1 / 6);
+    expect(companion.offsetY).toBeGreaterThan(0);
+    expect(companion.offsetY).toBeLessThanOrEqual(HOP_HEIGHT);
+    updatePlatformerAnimations(1);
+    expect(companion.offsetY).toBe(0);
+    expect(companion.animation).toBeNull();
+  });
+
+  it('moves the actor sideways during a shake and puts it back at the end', () => {
+    const enemy = getPlatformerActorById('taturana1');
+    startPlatformerAnimation(enemy, 'shake', 1);
+    updatePlatformerAnimations(0.025);
+    expect(Math.abs(enemy.offsetX)).toBeGreaterThan(0);
+    expect(Math.abs(enemy.offsetX)).toBeLessThanOrEqual(SHAKE_DISTANCE);
+    updatePlatformerAnimations(2);
+    expect(enemy.offsetX).toBe(0);
+  });
+
+  it('blinks and sinks while falling and disappears at the end', () => {
+    const enemy = getPlatformerActorById('taturana1');
+    startPlatformerAnimation(enemy, 'fall', 1);
+    const opacities = new Set();
+    for (let step = 0; step < 20; step += 1) {
+      updatePlatformerAnimations(0.04);
+      opacities.add(enemy.opacity);
+    }
+    expect(opacities.size).toBeGreaterThan(1);
+    expect(enemy.offsetY).toBeLessThan(0);
+    updatePlatformerAnimations(1);
+    expect(enemy.opacity).toBe(0);
+    expect(enemy.animation).toBeNull();
+  });
+});

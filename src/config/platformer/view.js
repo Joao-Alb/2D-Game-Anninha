@@ -1,0 +1,36 @@
+export const TILE_PIXELS = 18;
+export const TARGET_VIEW_HEIGHT_PIXELS = 252;
+export const PIXEL_ART_PIXEL_RATIO = 1;
+export const CAMERA_DEPTH = 100;
+export const CAMERA_FOLLOW_SPEED = 5;
+export const CAMERA_LOOK_AHEAD = 2.5;
+export const CAMERA_FIGHT_LOOK_AHEAD = 5;
+export const CAMERA_BOTTOM_OFFSET = 1;
+export const CAMERA_SNAP_PIXELS = TILE_PIXELS;
+export const ATLAS_UV_INSET_TEXELS = 0.02;
+export const MAX_VIEW_HALF_WIDTH = 40;
+export const PARALLAX_VIEW_WIDTH_FACTOR = 4;
+
+export const RENDER_ORDER = {
+  sky: 0,
+  stars: 1,
+  moon: 2,
+  farForest: 3,
+  nearForest: 4,
+  houseGlow: 5,
+  props: 6,
+  tiles: 7,
+  frontProps: 8,
+  enemy: 9,
+  companion: 10,
+  player: 11,
+  projectiles: 12,
+  glow: 13,
+};
+
+export const NIGHT_TILE_TINT = 0x9fb0ee;
+export const HIT_TINT_COLOR = 0xff3a2a;
+export const GLOW_TEXTURE_PIXELS = 64;
+export const GLOW_FLICKER_SECONDS = 0.35;
+export const GLOW_FLICKER_AMOUNT = 0.18;
+export const FLAME_FRAME_SECONDS = 0.16;

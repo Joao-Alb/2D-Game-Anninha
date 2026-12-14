@@ -1,0 +1,20 @@
+export const GRAVITY = 55;
+export const MAX_FALL_SPEED = 22;
+export const WALK_SPEED = 6.5;
+export const JUMP_HEIGHT = 3;
+export const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
+export const COYOTE_SECONDS = 0.1;
+export const JUMP_BUFFER_SECONDS = 0.12;
+export const MAX_PHYSICS_DELTA_SECONDS = 1 / 30;
+export const COLLISION_EPSILON = 0.000001;
+export const FALL_LIMIT_Y = -1;
+export const WATER_DAMAGE = 10;
+export const PLAYER_BODY_SIZE = { width: 0.8, height: 1.15 };
+export const COMPANION_BODY_SIZE = { width: 0.8, height: 1.15 };
+
+export const COMPANION_FOLLOW_DISTANCE = 2.2;
+export const COMPANION_TELEPORT_DISTANCE = 16;
+export const COMPANION_WALL_LOOKAHEAD = 0.25;
+export const COMPANION_EDGE_LOOKAHEAD = 0.1;
+export const COMPANION_STEP_UP_HEIGHT = 1.2;
+export const COMPANION_STEP_UP_RANGE = 4;

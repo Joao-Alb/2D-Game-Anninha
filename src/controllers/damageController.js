@@ -19,11 +19,11 @@ export function applyDamage(actor, amount, invulnerableSeconds) {
   return true;
 }
 
-function tickTimers(actor, delta) {
+export function tickActorDamageTimers(actor, delta) {
   actor.invulnerableRemaining = Math.max(0, actor.invulnerableRemaining - delta);
   actor.hitFlashRemaining = Math.max(0, actor.hitFlashRemaining - delta);
 }
 
 export function updateDamageTimers(delta) {
-  getActors().forEach((actor) => tickTimers(actor, delta));
+  getActors().forEach((actor) => tickActorDamageTimers(actor, delta));
 }

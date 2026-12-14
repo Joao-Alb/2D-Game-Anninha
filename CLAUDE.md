@@ -6,6 +6,10 @@ Contexto da história, fases e pendências: `ROTEIRO.md` (ler só ao trabalhar e
 
 Como escrever fases, cutscenes e gatilhos só com dados: `docs/COMO-CRIAR-FASE.md` (ler antes de criar ou alterar conteúdo de fase).
 
+## Protótipo 2D (branch `spike/platformer-2d`)
+
+O jogo abre em plataforma 2D pixel art (visão de lado). O 3D continua no código e abre com `?3d`. Guia em `docs/FASE-2D.md`.
+
 ## Objetivo técnico
 
 Construir um **motor de jogo guiado por dados**, funcional e escalável para diferentes histórias, cenários e cutscenes. Adicionar uma fase ou cutscene nova = escrever DADOS em `src/config/`, sem mexer em controllers, screens ou objects (salvo um tipo novo de forma, inimigo ou passo de cutscene).
@@ -30,6 +34,7 @@ camadas config → main.js → screens/objects → controllers → repositories/
 | Regras: fluxo de fases, input, jogador, câmera, colisão, acompanhante, inimigos, combate, objetivo, cutscenes | `src/controllers/` |
 | Carregar GLB | `src/repositories/assetRepository.js` |
 | Modelos 3D | `public/assets/models/` (`robo.glb` existe; `ela.glb` e `eu.glb` ainda não) |
+| Fases e dados do modo 2D (padrão) | `src/config/platformer/` (mapas, atores, física, atlas, câmera). O resto da tabela vale para o modo `?3d` |
 
 ## Personagens
 

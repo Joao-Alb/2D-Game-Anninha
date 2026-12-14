@@ -1,0 +1,189 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import {
+  playPlatformerCutscene,
+  updatePlatformerCutscene,
+  isPlatformerCutscenePlaying,
+  resetPlatformerCutscene,
+  handlePlatformerCutsceneKey,
+  handlePlatformerCutsceneMouse,
+} from '../../src/controllers/platformerCutsceneController.js';
+import { startPlatformerLevel, getPlatformerActorById } from '../../src/controllers/platformerLevelController.js';
+import { getCurrentDialogue } from '../../src/controllers/dialogueController.js';
+import { getFadeOpacity } from '../../src/controllers/fadeController.js';
+import { isInputEnabled, resetInput } from '../../src/controllers/inputController.js';
+import {
+  getPlatformerCameraX,
+  getFollowCameraX,
+  setPlatformerViewport,
+  resetPlatformerCamera,
+  updatePlatformerCamera,
+} from '../../src/controllers/platformerCameraController.js';
+import { updatePlatformerAnimations } from '../../src/controllers/platformerAnimationController.js';
+import { buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
+
+const FRAME_SECONDS = 0.1;
+const EU_LINE = { type: 'say', actorId: 'eu', textKey: 'level2ProposalEuAsk' };
+const ELA_LINE = { type: 'say', actorId: 'ela', textKey: 'level2ProposalElaNo' };
+
+function run(seconds) {
+  const frames = Math.round(seconds / FRAME_SECONDS);
+  for (let frame = 0; frame < frames; frame += 1) {
+    updatePlatformerCutscene(FRAME_SECONDS);
+  }
+}
+
+describe('platformer cutscenes', () => {
+  beforeEach(() => {
+    resetInput();
+    startPlatformerLevel(buildPlatformerLevel());
+    setPlatformerViewport(1280, 720);
+    resetPlatformerCamera();
+    resetPlatformerCutscene();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  it('shows a line with the speaker name and waits for the player to advance', () => {
+    playPlatformerCutscene([EU_LINE, ELA_LINE]);
+    run(1);
+    expect(getCurrentDialogue()).toEqual({ speakerNameKey: 'euName', textKey: 'level2ProposalEuAsk' });
+    handlePlatformerCutsceneKey('Enter', false);
+    run(0.1);
+    expect(getCurrentDialogue().textKey).toBe('level2ProposalElaNo');
+  });
+
+  it('advances with Space and with the left mouse button', () => {
+    playPlatformerCutscene([EU_LINE, ELA_LINE, EU_LINE]);
+    run(0.1);
+    handlePlatformerCutsceneKey('Space', false);
+    run(0.1);
+    expect(getCurrentDialogue().textKey).toBe('level2ProposalElaNo');
+    handlePlatformerCutsceneMouse(0);
+    run(0.1);
+    expect(getCurrentDialogue().textKey).toBe('level2ProposalEuAsk');
+  });
+
+  it('ignores held keys and keys that do not advance', () => {
+    playPlatformerCutscene([EU_LINE, ELA_LINE]);
+    run(0.1);
+    handlePlatformerCutsceneKey('Enter', true);
+    handlePlatformerCutsceneKey('KeyA', false);
+    run(0.1);
+    expect(getCurrentDialogue().textKey).toBe('level2ProposalEuAsk');
+  });
+
+  it('moves a line on by itself when it has a duration', () => {
+    playPlatformerCutscene([{ ...EU_LINE, seconds: 1 }, ELA_LINE]);
+    run(1.5);
+    expect(getCurrentDialogue().textKey).toBe('level2ProposalElaNo');
+  });
+
+  it('blocks the player input while playing and gives it back at the end', () => {
+    playPlatformerCutscene([{ type: 'wait', seconds: 0.5 }]);
+    expect(isInputEnabled()).toBe(false);
+    run(1);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    expect(isInputEnabled()).toBe(true);
+    expect(getCurrentDialogue()).toBeNull();
+  });
+
+  it('does nothing for an empty cutscene', () => {
+    playPlatformerCutscene([]);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    expect(isInputEnabled()).toBe(true);
+  });
+
+  it('skips steps that are unknown or badly formed and warns', () => {
+    playPlatformerCutscene([{ type: 'dance' }, { type: 'say', actorId: 'nobody', textKey: 'level2ProposalEuAsk' }, { type: 'wait' }]);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    expect(console.warn).toHaveBeenCalledTimes(3);
+  });
+
+  it('skips camera steps from the 3D engine', () => {
+    playPlatformerCutscene([{ type: 'camera', position: { x: 0, y: 0, z: 0 }, lookAt: { x: 0, y: 0, z: 0 } }]);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+  });
+
+  it('walks an actor to a point and stops there', () => {
+    playPlatformerCutscene([{ type: 'moveActor', actorId: 'taturana1', x: 20, speed: 5 }]);
+    run(1);
+    expect(getPlatformerActorById('taturana1').x).toBeCloseTo(25, 5);
+    run(4);
+    expect(getPlatformerActorById('taturana1').x).toBe(20);
+    expect(getPlatformerActorById('taturana1').moving).toBe(false);
+  });
+
+  it('turns the actor toward where it is walking', () => {
+    playPlatformerCutscene([{ type: 'moveActor', actorId: 'eu', x: 0 }]);
+    run(0.2);
+    expect(getPlatformerActorById('eu1').facing).toBe(-1);
+  });
+
+  it('teleports and faces actors', () => {
+    playPlatformerCutscene([
+      { type: 'teleport', actorId: 'ela', x: 12, y: GROUND_TOP },
+      { type: 'teleport', actorId: 'eu', x: 14, y: GROUND_TOP },
+      { type: 'face', actorId: 'ela', target: 'eu' },
+      { type: 'face', actorId: 'eu', target: 'ela' },
+    ]);
+    run(0.1);
+    expect(getPlatformerActorById('player').x).toBe(12);
+    expect(getPlatformerActorById('player').facing).toBe(1);
+    expect(getPlatformerActorById('eu1').facing).toBe(-1);
+  });
+
+  it('shows and hides an actor', () => {
+    playPlatformerCutscene([{ type: 'setVisible', actorId: 'taturana1', visible: false }]);
+    run(0.1);
+    expect(getPlatformerActorById('taturana1').visible).toBe(false);
+  });
+
+  it('runs steps in parallel and finishes when all are done', () => {
+    playPlatformerCutscene([
+      {
+        type: 'parallel',
+        steps: [
+          { type: 'wait', seconds: 0.3 },
+          { type: 'animate', actorId: 'eu', animation: 'hop', seconds: 0.6 },
+        ],
+      },
+      { ...ELA_LINE },
+    ]);
+    run(0.3);
+    updatePlatformerAnimations(0.1);
+    expect(getCurrentDialogue()).toBeNull();
+    expect(getPlatformerActorById('eu1').animation).not.toBeNull();
+    run(0.5);
+    expect(getCurrentDialogue().textKey).toBe('level2ProposalElaNo');
+  });
+
+  it('fades to black and back to clear', () => {
+    playPlatformerCutscene([{ type: 'fade', to: 'black', seconds: 1 }, { type: 'fade', to: 'clear', seconds: 1 }]);
+    run(1);
+    expect(getFadeOpacity()).toBeCloseTo(1, 5);
+    run(1.2);
+    expect(getFadeOpacity()).toBeCloseTo(0, 5);
+  });
+
+  it('pans the camera to a point', () => {
+    playPlatformerCutscene([{ type: 'cameraPan', x: 20, seconds: 1 }, { type: 'wait', seconds: 5 }]);
+    run(1.2);
+    updatePlatformerCamera(FRAME_SECONDS);
+    expect(getPlatformerCameraX()).toBeCloseTo(20, 5);
+  });
+
+  it('lets the camera follow the player again after panning', () => {
+    playPlatformerCutscene([{ type: 'cameraPan', x: 25, seconds: 0.2 }, { type: 'cameraFollow', seconds: 0.5 }]);
+    run(1.5);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    updatePlatformerCamera(FRAME_SECONDS);
+    expect(getPlatformerCameraX()).toBeCloseTo(getFollowCameraX(), 0);
+  });
+
+  it('restarts when another cutscene is played over it', () => {
+    playPlatformerCutscene([EU_LINE]);
+    run(0.1);
+    playPlatformerCutscene([ELA_LINE]);
+    run(0.1);
+    expect(getCurrentDialogue().textKey).toBe('level2ProposalElaNo');
+  });
+});

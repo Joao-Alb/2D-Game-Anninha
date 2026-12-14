@@ -2,19 +2,34 @@ import * as THREE from 'three';
 import './style.css';
 import { CAMERA_FOV, CAMERA_NEAR, CAMERA_FAR, MAX_PIXEL_RATIO } from './config/renderer.js';
 import { DEBUG_ENABLED } from './config/debug.js';
+import { USE_3D_GAME } from './config/gameMode.js';
+import { PIXEL_ART_PIXEL_RATIO } from './config/platformer/view.js';
 import { createDebugOverlay } from './screens/debugOverlay.js';
 import { createIntroScreen } from './screens/introScreen.js';
 import { createLevelScreen } from './screens/levelScreen.js';
 import { createMessageScreen } from './screens/messageScreen.js';
+import { createPlatformerIntroScreen } from './screens/platformerIntroScreen.js';
+import { createPlatformerLevelScreen } from './screens/platformerLevelScreen.js';
 
-const SCREEN_FACTORIES = {
+const SCREEN_FACTORIES_3D = {
   intro: createIntroScreen,
   level: createLevelScreen,
   message: createMessageScreen,
 };
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+const SCREEN_FACTORIES_2D = {
+  intro: createPlatformerIntroScreen,
+  level: createPlatformerLevelScreen,
+  message: createMessageScreen,
+};
+
+const SCREEN_FACTORIES = USE_3D_GAME ? SCREEN_FACTORIES_3D : SCREEN_FACTORIES_2D;
+const PIXEL_RATIO = USE_3D_GAME ? Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO) : PIXEL_ART_PIXEL_RATIO;
+
+document.body.classList.toggle('pixel-mode', !USE_3D_GAME);
+
+const renderer = new THREE.WebGLRenderer({ antialias: USE_3D_GAME });
+renderer.setPixelRatio(PIXEL_RATIO);
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
@@ -50,6 +65,7 @@ function onWindowResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  activeScreen?.resize?.(window.innerWidth, window.innerHeight);
 }
 window.addEventListener('resize', onWindowResize);
 
@@ -62,7 +78,7 @@ function animate(timestamp) {
   const delta = timer.getDelta();
   screen.update(delta);
   if (screen === activeScreen) {
-    renderer.render(screen.scene, camera);
+    renderer.render(screen.scene, screen.camera ?? camera);
   }
   debugOverlay?.update(delta);
 }

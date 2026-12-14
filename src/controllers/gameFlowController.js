@@ -5,6 +5,11 @@ import { isDebugEnabled } from './debugController.js';
 
 let currentStage = FLOW_STAGES.intro;
 let currentLevelIndex = 0;
+let levels = LEVELS;
+
+export function selectLevels(levelList) {
+  levels = levelList;
+}
 
 export function resetGameFlow() {
   currentStage = FLOW_STAGES.intro;
@@ -12,11 +17,11 @@ export function resetGameFlow() {
 }
 
 export function getFirstLevel() {
-  return LEVELS[0];
+  return levels[0];
 }
 
 export function getCurrentLevel() {
-  return LEVELS[currentLevelIndex];
+  return levels[currentLevelIndex];
 }
 
 export function getCurrentLevelIndex() {
@@ -28,7 +33,7 @@ export function getCurrentStage() {
 }
 
 export function isLastLevel() {
-  return currentLevelIndex === LEVELS.length - 1;
+  return currentLevelIndex === levels.length - 1;
 }
 
 function isInStage(stage) {

@@ -1,0 +1,96 @@
+import { describe, it, expect } from 'vitest';
+import { validatePlatformerLevel } from '../../src/controllers/platformerValidationController.js';
+import { buildPlatformerLevel, buildMapRows, TEST_LEGEND } from '../helpers/platformerFixtures.js';
+
+function validateWith(overrides) {
+  return validatePlatformerLevel(buildPlatformerLevel(overrides));
+}
+
+describe('validatePlatformerLevel', () => {
+  it('accepts a correct level', () => {
+    expect(validateWith({})).toEqual([]);
+  });
+
+  it('reports a map glyph that is not in the legend', () => {
+    const rows = buildMapRows().map((row, index) => (index === 0 ? `?${row.slice(1)}` : row));
+    expect(validateWith({ map: { rows, legend: TEST_LEGEND } })[0]).toContain('"?"');
+  });
+
+  it('reports a map without rows', () => {
+    expect(validateWith({ map: { rows: [], legend: TEST_LEGEND } })[0]).toContain('map');
+  });
+
+  it('reports a legend tile that does not exist in the atlas', () => {
+    const legend = { ...TEST_LEGEND, G: { tileIndex: 9999, solid: true } };
+    expect(validateWith({ map: { rows: buildMapRows(), legend } }).join()).toContain('atlas');
+  });
+
+  it('reports a spawn outside the map', () => {
+    expect(validateWith({ player: { actorId: 'ela', x: 500, y: 3 } }).join()).toContain('fora do mapa');
+  });
+
+  it('reports a spawn without coordinates', () => {
+    expect(validateWith({ player: { actorId: 'ela' } }).join()).toContain('player');
+  });
+
+  it('reports an unknown actor', () => {
+    expect(validateWith({ player: { actorId: 'ghost', x: 5, y: 3 } }).join()).toContain('ghost');
+  });
+
+  it('reports an unknown enemy type', () => {
+    const enemies = [{ id: 'x', type: 'dragon', x: 5, y: 3 }];
+    expect(validateWith({ enemies }).join()).toContain('dragon');
+  });
+
+  it('reports a missing text key in the title and in messages', () => {
+    expect(validateWith({ titleKey: 'missingTitle' }).join()).toContain('missingTitle');
+    expect(validateWith({ messages: { victoryTitleKey: 'missingText' } }).join()).toContain('missingText');
+    expect(validateWith({ messages: { whatever: 'level2Title' } }).join()).toContain('desconhecido');
+  });
+
+  it('reports a missing text key in a cutscene line', () => {
+    const cutscenes = { intro: [{ type: 'say', actorId: 'ela', textKey: 'missingText' }] };
+    expect(validateWith({ cutscenes }).join()).toContain('mal formado');
+  });
+
+  it('reports a cutscene step with an unknown type', () => {
+    expect(validateWith({ cutscenes: { intro: [{ type: 'dance' }] } }).join()).toContain('dance');
+  });
+
+  it('reports a cutscene step that talks about an actor that is not in the level', () => {
+    const cutscenes = { intro: [{ type: 'face', actorId: 'ela', target: 'nobody' }] };
+    expect(validateWith({ cutscenes }).join()).toContain('nobody');
+  });
+
+  it('reports problems inside parallel steps', () => {
+    const cutscenes = { intro: [{ type: 'parallel', steps: [{ type: 'dance' }] }] };
+    expect(validateWith({ cutscenes }).join()).toContain('steps[0]');
+  });
+
+  it('reports a trigger that points to a missing cutscene', () => {
+    const triggers = [{ id: 't', when: { type: 'playerInArea', area: { minX: 1, maxX: 2 } }, cutscene: 'gone' }];
+    expect(validateWith({ triggers }).join()).toContain('gone');
+  });
+
+  it('reports a trigger with an unknown or badly formed condition', () => {
+    const cutscenes = { c: [{ type: 'wait', seconds: 1 }] };
+    const unknown = [{ id: 't', when: { type: 'nope' }, cutscene: 'c' }];
+    const badlyFormed = [{ id: 't', when: { type: 'playerInArea' }, cutscene: 'c' }];
+    expect(validateWith({ cutscenes, triggers: unknown }).join()).toContain('nope');
+    expect(validateWith({ cutscenes, triggers: badlyFormed }).join()).toContain('mal formada');
+  });
+
+  it('reports an unknown sprite or render order in the backdrop', () => {
+    const layers = [{ id: 'l', sprite: 'missingSprite', order: 'sky', worldSpeed: 0, repeat: true, bottom: 0 }];
+    const props = [{ id: 'p', sprites: ['bench'], order: 'nowhere', x: 1, y: 3 }];
+    const problems = validateWith({ layers, props }).join();
+    expect(problems).toContain('missingSprite');
+    expect(problems).toContain('nowhere');
+  });
+
+  it('reports an unknown weapon and an unknown objective', () => {
+    const problems = validateWith({ playerWeapon: 'bazooka', objective: { type: 'nothing' } }).join();
+    expect(problems).toContain('bazooka');
+    expect(problems).toContain('nothing');
+  });
+});

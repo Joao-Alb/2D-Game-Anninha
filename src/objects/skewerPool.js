@@ -1,0 +1,31 @@
+import * as THREE from 'three';
+import { RENDER_ORDER } from '../config/platformer/view.js';
+import { createDrawingMesh, getDrawingSize } from './drawingMesh.js';
+
+const OUT_OF_SIGHT_Y = -100;
+
+export function createSkewerPool(drawing, capacity, resourceCache) {
+  const group = new THREE.Group();
+  const size = getDrawingSize(drawing);
+  const meshes = Array.from({ length: capacity }, () => {
+    const mesh = createDrawingMesh('skewer', drawing, RENDER_ORDER.projectiles, resourceCache);
+    mesh.visible = false;
+    group.add(mesh);
+    return mesh;
+  });
+  return { group, meshes, height: size.height };
+}
+
+export function updateSkewerPool(pool, projectiles) {
+  pool.meshes.forEach((mesh, index) => {
+    const projectile = projectiles[index];
+    mesh.visible = projectile !== undefined;
+    if (projectile === undefined) {
+      mesh.position.y = OUT_OF_SIGHT_Y;
+      return;
+    }
+    const widthTiles = Math.abs(mesh.scale.x);
+    mesh.scale.x = projectile.direction * widthTiles;
+    mesh.position.set(projectile.x, projectile.y - pool.height / 2, 0);
+  });
+}

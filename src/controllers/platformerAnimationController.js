@@ -1,0 +1,108 @@
+import {
+  PLATFORMER_ANIMATIONS,
+  HOP_COUNT,
+  HOP_HEIGHT,
+  SHAKE_CYCLES,
+  SHAKE_DISTANCE,
+  FALL_BLINKS,
+  FALL_SINK_DISTANCE,
+  DOWNED_OPACITY,
+} from '../config/platformer/animation.js';
+import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../config/platformer/actors.js';
+import { getPlatformerActors } from './platformerLevelController.js';
+import { getProgress } from './easingController.js';
+
+const FULL_TURN = Math.PI * 2;
+const HALF_BLINK_COUNT = 2;
+const INVISIBLE = 0;
+const FULLY_VISIBLE = 1;
+
+export function isPlatformerAnimationAvailable(animationName) {
+  return Object.hasOwn(PLATFORMER_ANIMATIONS, animationName);
+}
+
+export function startPlatformerAnimation(actor, name, seconds) {
+  actor.animation = { name, elapsed: 0, seconds };
+}
+
+function getFrameKey(actor) {
+  if (!actor.onGround) {
+    return 'jump';
+  }
+  if (actor.moving) {
+    return 'walk';
+  }
+  return 'idle';
+}
+
+function updateFrame(actor, delta) {
+  const definition = PLATFORMER_ACTORS[actor.actorId];
+  if (definition === undefined) {
+    return;
+  }
+  actor.walkTime = actor.moving ? actor.walkTime + delta : 0;
+  const frames = definition.frames[getFrameKey(actor)];
+  actor.frameIndex = frames[Math.floor(actor.walkTime / WALK_FRAME_SECONDS) % frames.length];
+}
+
+function updateCrawlTime(actor, delta) {
+  if (actor.moving) {
+    actor.crawlTime += delta;
+  }
+}
+
+function clearVisualEffects(actor) {
+  actor.offsetX = 0;
+  actor.offsetY = 0;
+  actor.opacity = FULLY_VISIBLE;
+}
+
+function applyHop(actor, progress) {
+  actor.offsetY = Math.abs(Math.sin(Math.PI * HOP_COUNT * progress)) * HOP_HEIGHT;
+}
+
+function applyShake(actor, progress) {
+  actor.offsetX = Math.sin(FULL_TURN * SHAKE_CYCLES * progress) * SHAKE_DISTANCE * (1 - progress);
+}
+
+function applyFall(actor, progress) {
+  const blinkOn = Math.floor(progress * FALL_BLINKS * HALF_BLINK_COUNT) % HALF_BLINK_COUNT === 0;
+  actor.opacity = blinkOn ? FULLY_VISIBLE : DOWNED_OPACITY;
+  actor.offsetY = -progress * FALL_SINK_DISTANCE;
+}
+
+const ANIMATION_EFFECTS = {
+  [PLATFORMER_ANIMATIONS.hop]: applyHop,
+  [PLATFORMER_ANIMATIONS.shake]: applyShake,
+  [PLATFORMER_ANIMATIONS.fall]: applyFall,
+};
+
+function finishAnimation(actor) {
+  const wasFalling = actor.animation.name === PLATFORMER_ANIMATIONS.fall;
+  actor.animation = null;
+  clearVisualEffects(actor);
+  if (wasFalling) {
+    actor.opacity = INVISIBLE;
+  }
+}
+
+function updateAnimation(actor, delta) {
+  if (actor.animation === null) {
+    return;
+  }
+  actor.animation.elapsed += delta;
+  const progress = getProgress(actor.animation.elapsed, actor.animation.seconds);
+  if (progress >= 1) {
+    finishAnimation(actor);
+    return;
+  }
+  ANIMATION_EFFECTS[actor.animation.name](actor, progress);
+}
+
+export function updatePlatformerAnimations(delta) {
+  getPlatformerActors().forEach((actor) => {
+    updateFrame(actor, delta);
+    updateCrawlTime(actor, delta);
+    updateAnimation(actor, delta);
+  });
+}
