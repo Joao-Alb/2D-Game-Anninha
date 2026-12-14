@@ -1,5 +1,10 @@
-import { PLATFORMER_ANIMATIONS } from './animation.js';
-import { DEFEAT_FALL_SECONDS } from '../actorAnimation.js';
+import { PLATFORMER_ANIMATIONS, DEFEAT_FALL_SECONDS, ROBOT_STEP_SECONDS } from './animation.js';
+
+export const ENEMY_STATES = {
+  idle: 'idle',
+  chasing: 'chasing',
+  defeated: 'defeated',
+};
 
 const ROBOT_COLLAPSE_SECONDS = 1.4;
 
@@ -22,6 +27,7 @@ export const PLATFORMER_ENEMY_TYPES = {
   robot: {
     actorId: 'robo',
     spriteIds: ['robotStepA', 'robotStepB'],
+    stepSeconds: ROBOT_STEP_SECONDS,
     nameKey: 'robotName',
     maxLife: 32,
     speed: 2.6,

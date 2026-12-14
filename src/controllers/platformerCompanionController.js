@@ -1,4 +1,4 @@
-import { ACTOR_ROLES } from '../config/actors.js';
+import { ACTOR_ROLES } from '../config/platformer/actors.js';
 import {
   COMPANION_FOLLOW_DISTANCE,
   COMPANION_TELEPORT_DISTANCE,

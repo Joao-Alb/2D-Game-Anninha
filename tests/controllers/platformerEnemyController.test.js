@@ -9,7 +9,7 @@ import {
 import { startPlatformerLevel, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
 import { tickPlatformerDamageTimers } from '../../src/controllers/platformerCombatController.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
-import { ENEMY_STATES } from '../../src/config/enemyTypes.js';
+import { ENEMY_STATES } from '../../src/config/platformer/enemyTypes.js';
 import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
 import { buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
 

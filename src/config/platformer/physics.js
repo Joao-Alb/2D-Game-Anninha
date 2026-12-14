@@ -8,6 +8,7 @@ export const AIR_JUMP_HEIGHT_TILES = 2.5;
 export const AIR_JUMP_SPEED = Math.sqrt(2 * GRAVITY * AIR_JUMP_HEIGHT_TILES);
 export const COYOTE_SECONDS = 0.1;
 export const JUMP_BUFFER_SECONDS = 0.12;
+export const MAX_FRAME_DELTA_SECONDS = 0.1;
 export const MAX_PHYSICS_DELTA_SECONDS = 1 / 30;
 export const COLLISION_EPSILON = 0.000001;
 export const FALL_LIMIT_Y = -1;

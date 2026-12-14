@@ -1,7 +1,6 @@
-import { PLAYER_ID } from '../config/actors.js';
 import { LEVEL_MESSAGE_KEYS } from '../config/flow.js';
 import { PIXEL_ATLASES } from '../config/platformer/atlas.js';
-import { PLATFORMER_ACTORS } from '../config/platformer/actors.js';
+import { PLATFORMER_ACTORS, PLAYER_ID } from '../config/platformer/actors.js';
 import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
 import { PLATFORMER_WEAPONS } from '../config/platformer/weapons.js';
 import { PIXEL_SPRITES } from '../config/platformer/sprites/index.js';
@@ -9,6 +8,7 @@ import { RENDER_ORDER } from '../config/platformer/view.js';
 import { toTileMap } from '../mappers/tileMapMapper.js';
 import { validateTextKey } from './textValidationController.js';
 import { isKnownPlatformerObjectiveType } from './platformerObjectiveController.js';
+import { isPlatformerAnimationAvailable } from './platformerAnimationController.js';
 import { isKnownPlatformerTriggerType, isPlatformerTriggerConditionWellFormed } from './platformerTriggerController.js';
 import {
   isKnownPlatformerStepType,
@@ -54,6 +54,25 @@ function validateActorSprite(actorId, where) {
   return [`${where}: o ator "${actorId}" não existe em config/platformer/actors.js`];
 }
 
+function validateSpriteId(spriteId, where) {
+  if (Object.hasOwn(PIXEL_SPRITES, spriteId)) {
+    return [];
+  }
+  return [`${where}: o sprite "${spriteId}" não existe em config/platformer/sprites`];
+}
+
+function validateEnemyType(enemyTypeName, where) {
+  const enemyType = PLATFORMER_ENEMY_TYPES[enemyTypeName];
+  const sprites = enemyType.spriteIds.flatMap((spriteId) => validateSpriteId(spriteId, `${where}.spriteIds`));
+  if (isPlatformerAnimationAvailable(enemyType.defeatAnimation)) {
+    return sprites;
+  }
+  return [
+    ...sprites,
+    `${where}.defeatAnimation: a animação "${enemyType.defeatAnimation}" não existe em config/platformer/animation.js`,
+  ];
+}
+
 function validateEnemy(level, enemy, index) {
   const where = `enemies[${index}]`;
   if (!Object.hasOwn(PLATFORMER_ENEMY_TYPES, enemy.type)) {
@@ -62,6 +81,7 @@ function validateEnemy(level, enemy, index) {
   return [
     ...validateSpawn(level, enemy, where),
     ...validateTextKey(`${where}.nameKey`, PLATFORMER_ENEMY_TYPES[enemy.type].nameKey),
+    ...validateEnemyType(enemy.type, where),
   ];
 }
 
@@ -99,21 +119,25 @@ function validateBackdrop(level) {
 }
 
 function validateDrawable(item, spriteId, where) {
-  const problems = [];
-  if (!Object.hasOwn(PIXEL_SPRITES, spriteId)) {
-    problems.push(`${where}: o sprite "${spriteId}" não existe em config/platformer/sprites`);
-  }
+  const problems = validateSpriteId(spriteId, where);
   if (!Object.hasOwn(RENDER_ORDER, item.order)) {
     problems.push(`${where}: a ordem "${item.order}" não existe em RENDER_ORDER`);
   }
   return problems;
 }
 
-function validateWeaponAndObjective(level) {
-  const problems = [];
-  if (level.playerWeapon !== undefined && !Object.hasOwn(PLATFORMER_WEAPONS, level.playerWeapon)) {
-    problems.push(`playerWeapon: a arma "${level.playerWeapon}" não existe em config/platformer/weapons.js`);
+function validateWeapon(weaponName) {
+  if (weaponName === undefined) {
+    return [];
   }
+  if (!Object.hasOwn(PLATFORMER_WEAPONS, weaponName)) {
+    return [`playerWeapon: a arma "${weaponName}" não existe em config/platformer/weapons.js`];
+  }
+  return validateSpriteId(PLATFORMER_WEAPONS[weaponName].spriteId, `playerWeapon "${weaponName}"`);
+}
+
+function validateWeaponAndObjective(level) {
+  const problems = validateWeapon(level.playerWeapon);
   if (!isKnownPlatformerObjectiveType(level.objective?.type)) {
     problems.push(`objective: o tipo "${level.objective?.type}" não existe`);
   }

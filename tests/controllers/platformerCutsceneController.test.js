@@ -98,11 +98,6 @@ describe('platformer cutscenes', () => {
     expect(console.warn).toHaveBeenCalledTimes(3);
   });
 
-  it('skips camera steps from the 3D engine', () => {
-    playPlatformerCutscene([{ type: 'camera', position: { x: 0, y: 0, z: 0 }, lookAt: { x: 0, y: 0, z: 0 } }]);
-    expect(isPlatformerCutscenePlaying()).toBe(false);
-  });
-
   it('walks an actor to a point and stops there', () => {
     playPlatformerCutscene([{ type: 'moveActor', actorId: 'taturana1', x: 20, speed: 5 }]);
     run(1);

@@ -7,9 +7,13 @@ import {
 import { startPlatformerLevel, getPlatformerActorById, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
 import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../../src/config/platformer/actors.js';
 import { HOP_HEIGHT, SHAKE_DISTANCE, AIR_JUMP_SPIN_SECONDS, COLLAPSE_ANGLE, COLLAPSE_BLINK_START } from '../../src/config/platformer/animation.js';
-import { buildPlatformerLevel } from '../helpers/platformerFixtures.js';
+import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
+import { buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
 
 const FRAMES = PLATFORMER_ACTORS.ela.frames;
+const ROBOT_STEP_SECONDS = PLATFORMER_ENEMY_TYPES.robot.stepSeconds;
+const ROBOT_FRAME_COUNT = PLATFORMER_ENEMY_TYPES.robot.spriteIds.length;
+const ROBOT = { id: 'robo1', type: 'robot', x: 30, y: GROUND_TOP, facing: 1, visible: true };
 
 describe('platformer sprite frames', () => {
   beforeEach(() => startPlatformerLevel(buildPlatformerLevel()));
@@ -55,10 +59,48 @@ describe('platformer sprite frames', () => {
     const enemy = getPlatformerActorById('taturana1');
     enemy.moving = true;
     updatePlatformerAnimations(0.5);
-    expect(enemy.crawlTime).toBeCloseTo(0.5, 5);
+    expect(enemy.walkCycleTime).toBeCloseTo(0.5, 5);
     enemy.moving = false;
     updatePlatformerAnimations(0.5);
-    expect(enemy.crawlTime).toBeCloseTo(0.5, 5);
+    expect(enemy.walkCycleTime).toBeCloseTo(0.5, 5);
+  });
+});
+
+describe('robot step frames', () => {
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel({ enemies: [ROBOT] })));
+
+  it('starts on the first step frame', () => {
+    const robot = getPlatformerActorById('robo1');
+    updatePlatformerAnimations(0.1);
+    expect(robot.frameIndex).toBe(0);
+  });
+
+  it('alternates the step frame while the robot walks', () => {
+    const robot = getPlatformerActorById('robo1');
+    robot.moving = true;
+    const seen = [];
+    for (let step = 0; step < ROBOT_FRAME_COUNT * 2; step += 1) {
+      updatePlatformerAnimations(ROBOT_STEP_SECONDS);
+      seen.push(robot.frameIndex);
+    }
+    expect(seen).toEqual([1, 0, 1, 0]);
+  });
+
+  it('keeps the current step frame when the robot stops', () => {
+    const robot = getPlatformerActorById('robo1');
+    robot.moving = true;
+    updatePlatformerAnimations(ROBOT_STEP_SECONDS);
+    robot.moving = false;
+    updatePlatformerAnimations(ROBOT_STEP_SECONDS * 3);
+    expect(robot.frameIndex).toBe(1);
+  });
+
+  it('does not touch the frame of the caterpillar', () => {
+    startPlatformerLevel(buildPlatformerLevel());
+    const caterpillar = getPlatformerActorById('taturana1');
+    caterpillar.moving = true;
+    updatePlatformerAnimations(ROBOT_STEP_SECONDS);
+    expect(caterpillar.frameIndex).toBe(0);
   });
 });
 

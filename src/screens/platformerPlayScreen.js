@@ -15,8 +15,14 @@ import {
 } from '../controllers/platformerCameraController.js';
 import { createResourceCache } from '../objects/resourceCache.js';
 import { createPlatformerCamera, applyPlatformerCamera } from '../objects/platformerCamera.js';
-import { applyDamageVignette, applyFade, applyDialogue } from './levelOverlays.js';
-import { createPlatformerOverlays, removePlatformerOverlays, applyPlatformerHud } from './platformerOverlays.js';
+import {
+  createPlatformerOverlays,
+  removePlatformerOverlays,
+  applyPlatformerHud,
+  applyDamageVignette,
+  applyFade,
+  applyDialogue,
+} from './platformerOverlays.js';
 import { buildPlatformerWorld, applyPlatformerWorld } from './platformerWorld.js';
 import { bindPlatformerInput } from './platformerInput.js';
 import { goToNextScreen } from './navigation.js';
@@ -46,7 +52,7 @@ function createWorldApplier(world, overlays, camera) {
   };
 }
 
-export async function createPlatformerLevelScreen({ canvas, goTo }) {
+export async function createPlatformerPlayScreen({ canvas, goTo }) {
   const level = getCurrentLevel();
   const textures = await loadPixelAtlasTextures();
   preparePlatformerLevel(level);

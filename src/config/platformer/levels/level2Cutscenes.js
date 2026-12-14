@@ -8,6 +8,7 @@ const CATERPILLAR_OFFSCREEN = { x: 52, y: GROUND_Y };
 const CATERPILLAR_LAWN_X = 66;
 const CATERPILLAR_BESIDE_SCREEN_X = 60;
 const CATERPILLAR_ENTRANCE_SPEED = 6;
+const CATERPILLAR_FALL_WAIT_SECONDS = 0.6;
 
 const CAMERA_PAN_SECONDS = 1;
 const INTRO_PAN_SECONDS = 2;
@@ -15,6 +16,7 @@ const CAMERA_RETURN_SECONDS = 1.2;
 const PAUSE_AFTER_REFUSAL_SECONDS = 1.5;
 const PAUSE_AFTER_SILENCE_SECONDS = 1;
 const SILENCE_LINE_SECONDS = 1.8;
+const EU_HOP_SECONDS = 1.2;
 
 export const level2Intro = [
   { type: 'fade', to: 'black', seconds: 0 },
@@ -42,7 +44,7 @@ export const level2Proposal = [
     type: 'parallel',
     steps: [
       { type: 'say', actorId: 'eu', textKey: 'level2ProposalEuAccept' },
-      { type: 'animate', actorId: 'eu', animation: 'hop', seconds: 1.2 },
+      { type: 'animate', actorId: 'eu', animation: 'hop', seconds: EU_HOP_SECONDS },
     ],
   },
   { type: 'say', actorId: 'eu', textKey: 'level2ProposalEuMidnight' },
@@ -80,14 +82,8 @@ export const level2CaterpillarHalfLife = [
 ];
 
 export const level2Victory = [
-  { type: 'wait', seconds: 0.8 },
-  {
-    type: 'parallel',
-    steps: [
-      { type: 'animate', actorId: 'taturana1', animation: 'fall', seconds: 0.8 },
-      { type: 'animate', actorId: 'eu', animation: 'hop', seconds: 1.2 },
-    ],
-  },
+  { type: 'wait', seconds: CATERPILLAR_FALL_WAIT_SECONDS },
+  { type: 'animate', actorId: 'eu', animation: 'hop', seconds: EU_HOP_SECONDS },
   { type: 'say', actorId: 'eu', textKey: 'level2VictoryEu' },
   { type: 'say', actorId: 'ela', textKey: 'level2VictoryEla' },
   { type: 'fade', to: 'black', seconds: 1.5 },

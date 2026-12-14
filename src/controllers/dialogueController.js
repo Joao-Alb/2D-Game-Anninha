@@ -1,10 +1,10 @@
-import { ACTORS } from '../config/actors.js';
+import { ACTOR_NAME_KEYS } from '../config/platformer/actors.js';
 
 let currentDialogue = null;
 let advanceRequested = false;
 
 export function showDialogue(speaker, textKey) {
-  currentDialogue = { speakerNameKey: ACTORS[speaker.actorId].nameKey, textKey };
+  currentDialogue = { speakerNameKey: ACTOR_NAME_KEYS[speaker.actorId], textKey };
   advanceRequested = false;
 }
 

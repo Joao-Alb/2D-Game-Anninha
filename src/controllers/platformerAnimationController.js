@@ -13,6 +13,7 @@ import {
   DOWNED_OPACITY,
 } from '../config/platformer/animation.js';
 import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../config/platformer/actors.js';
+import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
 import { getPlatformerActors } from './platformerLevelController.js';
 import { getProgress } from './easingController.js';
 
@@ -50,10 +51,18 @@ function updateFrame(actor, delta) {
   actor.frameIndex = frames[Math.floor(actor.walkTime / WALK_FRAME_SECONDS) % frames.length];
 }
 
-function updateCrawlTime(actor, delta) {
+function updateWalkCycleTime(actor, delta) {
   if (actor.moving) {
-    actor.crawlTime += delta;
+    actor.walkCycleTime += delta;
   }
+}
+
+function updateStepFrame(actor) {
+  const enemyType = PLATFORMER_ENEMY_TYPES[actor.type];
+  if (enemyType?.stepSeconds === undefined) {
+    return;
+  }
+  actor.frameIndex = Math.floor(actor.walkCycleTime / enemyType.stepSeconds) % enemyType.spriteIds.length;
 }
 
 function clearVisualEffects(actor) {
@@ -131,7 +140,8 @@ function updateAnimation(actor, delta) {
 export function updatePlatformerAnimations(delta) {
   getPlatformerActors().forEach((actor) => {
     updateFrame(actor, delta);
-    updateCrawlTime(actor, delta);
+    updateWalkCycleTime(actor, delta);
+    updateStepFrame(actor);
     startPendingAirJumpSpin(actor);
     updateAnimation(actor, delta);
   });

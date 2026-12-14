@@ -1,52 +1,53 @@
-# Jogo de aniversário (Three.js) — ann-ani-2026
+# Jogo de aniversário (plataforma 2D pixel art) — ann-ani-2026
 
-Presente de aniversário (24/12) para a namorada do dono. Jogo 3D de navegador, single-player, PC (teclado + mouse). Tom: humor, "memória distorcida". Pronto até 20/12.
+Presente de aniversário (24/12) para a namorada do dono. Jogo de navegador em plataforma 2D de lado, pixel art, single-player, PC (teclado + mouse). Tom: humor, "memória distorcida". Pronto até 20/12.
 
 Contexto da história, fases e pendências: `ROTEIRO.md` (ler só ao trabalhar em fases, textos ou personagens).
 
 Como escrever fases, cutscenes e gatilhos só com dados: `docs/COMO-CRIAR-FASE.md` (ler antes de criar ou alterar conteúdo de fase).
 
-## Protótipo 2D (branch `spike/platformer-2d`)
-
-O jogo abre em plataforma 2D pixel art (visão de lado). O 3D continua no código e abre com `?3d`. Guia em `docs/FASE-2D.md`.
-
 ## Objetivo técnico
 
-Construir um **motor de jogo guiado por dados**, funcional e escalável para diferentes histórias, cenários e cutscenes. Adicionar uma fase ou cutscene nova = escrever DADOS em `src/config/`, sem mexer em controllers, screens ou objects (salvo um tipo novo de forma, inimigo ou passo de cutscene).
+Construir um **motor de jogo guiado por dados**, funcional e escalável para diferentes histórias, cenários e cutscenes. Adicionar uma fase ou cutscene nova = escrever DADOS em `src/config/platformer/`, sem mexer em controllers, screens ou objects (salvo um tipo novo de inimigo, de arma ou de passo de cutscene).
+
+O Three.js é usado só como renderizador 2D: câmera ortográfica, planos com textura e filtro de pixel (nearest). Não existe mais código 3D.
 
 ## Lei do projeto
 
 A skill global `frontend-architecture` (`~/.claude/skills/frontend-architecture/SKILL.md`) vence qualquer outra instrução:
-camadas config → main.js → screens/objects → controllers → repositories/mappers → models; regra de negócio só em controllers; **zero comentários no código**; testes Vitest em `tests/` para controllers e mappers; `npx eslint src`, `npm test` e `npm run build` sempre passando.
+camadas config → main.js → screens/objects → controllers → repositories/mappers → models; regra de negócio só em controllers; **zero comentários no código**; testes Vitest em `tests/` para controllers e mappers; `npx eslint src tests`, `npm test` e `npm run build` sempre passando.
 
 ## Onde cada peça do jogo mora
 
 | Peça | Arquivo(s) |
 |------|-----------|
 | Loop, renderer, resize, troca de telas (com `dispose`) | `src/main.js` |
-| Dados de cada fase (limites, cenário, atores, inimigos, objetivo, cutscenes) | `src/config/levels/levelN.js` + ordem em `src/config/levels/index.js` |
-| Definição de atores (ela, eu, robo): GLB ou placeholder, escala, cor | `src/config/actors.js` |
-| Tipos de inimigo (vida, velocidade, dano, alcance) | `src/config/enemyTypes.js` |
+| Dados de cada fase (mapa, spawn, inimigos, gatilhos, cutscenes, fundo) | `src/config/platformer/levels/levelN.js` e vizinhos (`levelNMap.js`, `levelNBackdrop.js`, `levelNCutscenes.js`) |
+| Ordem das fases | `src/config/platformer/levels/index.js` |
+| Atores (ela, eu): quadros do atlas, papéis, nomes | `src/config/platformer/actors.js` |
+| Tipos de inimigo (vida, velocidade, dano, animação de derrota), armas, animações | `src/config/platformer/enemyTypes.js`, `weapons.js`, `animation.js` |
+| Física, câmera, ordem de desenho, atlas | `src/config/platformer/physics.js`, `view.js`, `atlas.js` |
+| Desenhos em dados (casa, banco, taturana, robô, carros, telona, lua, mata, morros) | `src/config/platformer/sprites/` |
+| Arte pronta (Kenney, CC0) | `public/assets/pixel/` (`tiles.png`, `characters.png`) |
 | Textos pt-BR | `src/config/texts.js` |
-| Constantes (velocidades, câmera, cores) | `src/config/constants.js`, `src/config/renderer.js` |
-| Telas: abertura, fase, mensagem (vitória/derrota/fim) | `src/screens/` |
-| Desenho: formas do cenário, atores, projéteis, HUD | `src/objects/` |
-| Regras: fluxo de fases, input, jogador, câmera, colisão, acompanhante, inimigos, combate, objetivo, cutscenes | `src/controllers/` |
-| Carregar GLB | `src/repositories/assetRepository.js` |
-| Modelos 3D | `public/assets/models/` (`robo.glb` existe; `ela.glb` e `eu.glb` ainda não) |
-| Fases e dados do modo 2D (padrão) | `src/config/platformer/` (mapas, atores, física, atlas, câmera). O resto da tabela vale para o modo `?3d` |
+| Constantes gerais (vida, dano, controles, fluxo, cutscene, debug, feedback de dano) | `src/config/combat.js`, `controls.js`, `flow.js`, `cutscene.js`, `debug.js`, `damageFeedback.js`, `constants.js` |
+| Telas: abertura, fase (`platformerPlayScreen`), mensagem (vitória/derrota/fim) | `src/screens/` |
+| Desenho: mapa de tiles, atores, inimigos, projéteis, fundo em camadas, HUD, diálogo | `src/objects/` |
+| Regras: fluxo de fases, input, jogador, câmera, colisão, acompanhante, inimigos, combate, objetivo, gatilhos, cutscenes, feedback de dano | `src/controllers/` (os `platformer*Controller.js` e os compartilhados `gameFlow`, `input`, `damage`, `damageFeedback`, `dialogue`, `fade`, `message`, `easing`, `debug`) |
+| Mapa ASCII em tiles | `src/mappers/tileMapMapper.js` + `src/models/` |
+| Carregar textura do atlas | `src/repositories/assetRepository.js` |
 
 ## Personagens
 
-- **ela** (jogável), **eu** (o dono, NPC acompanhante que segue ela), **robo** (inimigo da fase 1, `public/assets/models/robo.glb`, ~9,5k triângulos, sem esqueleto e sem animação: animar movendo o corpo inteiro).
-- Sem GLB: cápsula colorida. Trocar placeholder por GLB = mudar só `src/config/actors.js`.
-- GLBs são estáticos: animações são procedurais (balançar ao andar, pular, girar), aplicadas no `objects/`, a partir do estado vindo do controller.
+- **ela** (jogável) e **eu** (o dono, NPC acompanhante que segue ela): sprites do pacote Kenney, quadros em `config/platformer/actors.js`.
+- **robo** (inimigo da fase 1) e **taturana** (inimigo da fase 2): desenhados como dados em `config/platformer/sprites/` (o robô em dois quadros de passo, a taturana em cabeça e corpo).
+- Animações são procedurais, calculadas no controller (`platformerAnimationController`) e aplicadas no `objects/`: balançar, pular, girar, tombar, piscar.
+- Trocar ou criar um personagem = dados em `src/config/platformer/` (atlas, quadros ou desenho em `sprites/`).
 
 ## Regras de trabalho
 
 - Não adicionar dependências sem necessidade clara. Base: `three` + `vite` + `vitest` + `eslint`.
 - Sem física pesada, sem IA complexa: inimigos andam até a jogadora e atacam de perto.
-- Performance: personagem ≤ ~100k triângulos, textura ≤ 2048, GLB ≤ ~15 MB, 60 FPS. Modo debug (`?debug` na URL) mostra FPS e `renderer.info`.
-- GLB pesado: `npx @gltf-transform/cli optimize in.glb out.glb --texture-compress webp`.
+- Performance: sprites em pixel art, atlas ≤ 2048, 60 FPS. Modo debug (`?debug` na URL) mostra FPS e `renderer.info`.
 - Git: NUNCA usar `git worktree`. Commits por task, em branch própria, merge na `main` após aprovação.
 - Deploy final: build estático (Netlify ou GitHub Pages) + zip jogável local.

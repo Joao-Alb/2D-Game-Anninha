@@ -26,3 +26,5 @@ export const BLINK_PERIOD_SECONDS = 0.1;
 export const DOWNED_OPACITY = 0.35;
 export const ROBOT_STEP_SECONDS = 0.3;
 export const ROBOT_BOB_HEIGHT = 0.1;
+export const DEFAULT_ANIMATION_SECONDS = 1;
+export const DEFEAT_FALL_SECONDS = 0.6;

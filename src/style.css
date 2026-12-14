@@ -8,6 +8,8 @@ body {
 
 canvas {
   display: block;
+  image-rendering: pixelated;
+  background: #050816;
 }
 
 .overlay {
@@ -23,6 +25,8 @@ canvas {
   text-align: center;
   color: #fff7e6;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  font-family: 'Courier New', Courier, monospace;
+  letter-spacing: 0.02em;
 }
 
 .intro-message {
@@ -52,8 +56,8 @@ canvas {
   color: #2b1b12;
   background: #ffd54a;
   border: none;
-  border-radius: 999px;
-  box-shadow: 0 6px 0 #c9a227;
+  border-radius: 0;
+  box-shadow: 0 6px 0 #c9a227, 0 0 0 4px #2b1b12;
   cursor: pointer;
   text-shadow: none;
 }
@@ -66,7 +70,7 @@ canvas {
 
 .overlay-button:active {
   transform: translateY(4px);
-  box-shadow: 0 2px 0 #c9a227;
+  box-shadow: 0 2px 0 #c9a227, 0 0 0 4px #2b1b12;
 }
 
 .level-title-overlay {
@@ -107,33 +111,6 @@ canvas {
   pointer-events: none;
 }
 
-.crosshair {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: var(--crosshair-ring-size);
-  height: var(--crosshair-ring-size);
-  box-sizing: border-box;
-  transform: translate(-50%, -50%);
-  border: var(--crosshair-ring-thickness) solid var(--crosshair-color);
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--crosshair-outline-color), inset 0 0 0 1px var(--crosshair-outline-color);
-  pointer-events: none;
-}
-
-.crosshair::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--crosshair-dot-size);
-  height: var(--crosshair-dot-size);
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: var(--crosshair-color);
-  box-shadow: 0 0 0 1px var(--crosshair-outline-color);
-}
-
 .hud-overlay {
   align-items: flex-start;
   justify-content: flex-start;
@@ -162,11 +139,11 @@ canvas {
 }
 
 .hud-bar {
-  height: 1rem;
+  height: 1.1rem;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.55);
-  border: 2px solid #fff7e6;
-  border-radius: 999px;
+  background: rgba(5, 6, 13, 0.85);
+  border: 3px solid #fff7e6;
+  border-radius: 0;
 }
 
 .hud-bar-fill {
@@ -177,24 +154,19 @@ canvas {
 }
 
 .hud-player-bar .hud-bar-fill {
-  background: #5ddf7a;
+  background: #ff5fa8;
 }
 
 .hud-enemy-bar .hud-bar-fill {
-  background: #e8554a;
+  background: #8fe06a;
 }
 
 .hud-player-bar {
-  transition: border-color 0.1s, box-shadow 0.1s;
+  transition: box-shadow 0.1s;
 }
 
 .hud-player-bar.hud-bar-hit {
-  border-color: #ff3b30;
   box-shadow: 0 0 0.8rem #ff3b30;
-}
-
-.hud-player-bar.hud-bar-hit .hud-bar-fill {
-  background: #ff3b30;
 }
 
 .overlay-hidden {
@@ -214,8 +186,9 @@ canvas {
 }
 
 .dialogue-overlay {
-  justify-content: flex-end;
-  padding-bottom: 9vh;
+  justify-content: flex-start;
+  padding-top: 14vh;
+  padding-bottom: 2rem;
   pointer-events: none;
 }
 
@@ -227,9 +200,11 @@ canvas {
   padding: 1rem 1.6rem;
   box-sizing: border-box;
   text-align: left;
-  background: rgba(5, 6, 13, 0.82);
-  border: 2px solid #fff7e6;
-  border-radius: 1rem;
+  background: rgba(8, 10, 28, 0.92);
+  border: 4px solid #fff7e6;
+  border-radius: 0;
+  box-shadow: 0 0 0 4px #05060d, 8px 8px 0 4px rgba(0, 0, 0, 0.6);
+  font-family: 'Courier New', Courier, monospace;
 }
 
 .dialogue-name {
@@ -254,49 +229,10 @@ canvas {
   align-items: flex-end;
   justify-content: flex-start;
   padding: 1rem;
-  font-family: monospace;
   font-size: 0.9rem;
   text-align: right;
   white-space: pre;
   pointer-events: none;
-}
-
-.pixel-mode canvas {
-  image-rendering: pixelated;
-  background: #050816;
-}
-
-.pixel-mode .overlay {
-  font-family: 'Courier New', Courier, monospace;
-  letter-spacing: 0.02em;
-}
-
-.pixel-mode .overlay-button {
-  border-radius: 0;
-  box-shadow: 0 6px 0 #c9a227, 0 0 0 4px #2b1b12;
-}
-
-.pixel-mode .dialogue-box {
-  background: rgba(8, 10, 28, 0.92);
-  border: 4px solid #fff7e6;
-  border-radius: 0;
-  box-shadow: 0 0 0 4px #05060d, 8px 8px 0 4px rgba(0, 0, 0, 0.6);
-  font-family: 'Courier New', Courier, monospace;
-}
-
-.pixel-mode .hud-bar {
-  height: 1.1rem;
-  background: rgba(5, 6, 13, 0.85);
-  border: 3px solid #fff7e6;
-  border-radius: 0;
-}
-
-.pixel-mode .hud-player-bar .hud-bar-fill {
-  background: #ff5fa8;
-}
-
-.pixel-mode .hud-enemy-bar .hud-bar-fill {
-  background: #8fe06a;
 }
 
 .pixel-vignette-overlay {
@@ -306,10 +242,4 @@ canvas {
 
 .platformer-hint-overlay {
   animation: title-fade 14s ease-in forwards;
-}
-
-.pixel-mode .dialogue-overlay {
-  justify-content: flex-start;
-  padding-top: 14vh;
-  padding-bottom: 2rem;
 }

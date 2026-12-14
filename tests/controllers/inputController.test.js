@@ -8,10 +8,8 @@ import {
   getMoveIntent,
   consumeActionPress,
   isActionPressed,
-  pressMouseButton,
-  releaseMouseButton,
-  setPointerLocked,
-  isPointerLocked,
+  pressPointerButton,
+  releasePointerButton,
 } from '../../src/controllers/inputController.js';
 
 describe('inputController', () => {
@@ -156,29 +154,21 @@ describe('inputController', () => {
     expect(consumeActionPress('action')).toBe(false);
   });
 
-  it('triggers the action with the left mouse button when the pointer is locked', () => {
-    setPointerLocked(true);
-    pressMouseButton(0);
+  it('triggers the action with the left mouse button', () => {
+    pressPointerButton(0);
     expect(consumeActionPress('action')).toBe(true);
-    releaseMouseButton(0);
+    releasePointerButton(0);
     expect(isActionPressed('action')).toBe(false);
   });
 
-  it('ignores the mouse click that only locks the pointer', () => {
-    pressMouseButton(0);
-    expect(consumeActionPress('action')).toBe(false);
-  });
-
   it('ignores mouse buttons that are not mapped', () => {
-    setPointerLocked(true);
-    pressMouseButton(2);
+    pressPointerButton(2);
     expect(consumeActionPress('action')).toBe(false);
   });
 
-  it('remembers the pointer lock until reset', () => {
-    setPointerLocked(true);
-    expect(isPointerLocked()).toBe(true);
-    resetInput();
-    expect(isPointerLocked()).toBe(false);
+  it('ignores the release of mouse buttons that are not mapped', () => {
+    pressPointerButton(0);
+    releasePointerButton(2);
+    expect(isActionPressed('action')).toBe(true);
   });
 });

@@ -13,14 +13,14 @@ import {
   BODY_FLASH_SECONDS,
   BODY_FLASH_BLINKS,
 } from '../config/damageFeedback.js';
-import { ACTOR_ROLES } from '../config/actors.js';
+import { ACTOR_ROLES } from '../config/platformer/actors.js';
 import { getProgress } from './easingController.js';
-import { getPlayer } from './levelController.js';
 import { isAlive, getLifeRatio } from './damageController.js';
 
 const NO_DAMAGE_YET = Infinity;
 const FULL_TURN = Math.PI * 2;
 const NO_TINT = 0;
+const NO_WATCHED_PLAYER = null;
 
 let secondsSinceDamage = NO_DAMAGE_YET;
 let lowLifePulseActive = false;
@@ -40,8 +40,8 @@ function isLowLife(player) {
   return isAlive(player) && getLifeRatio(player) <= LOW_LIFE_RATIO;
 }
 
-function updateLowLifePulse(delta, pulseAllowed) {
-  lowLifePulseActive = pulseAllowed && isLowLife(getPlayer());
+function updateLowLifePulse(delta, watchedPlayer) {
+  lowLifePulseActive = watchedPlayer !== NO_WATCHED_PLAYER && isLowLife(watchedPlayer);
   if (!lowLifePulseActive) {
     lowLifePulseSeconds = 0;
     return;
@@ -49,9 +49,9 @@ function updateLowLifePulse(delta, pulseAllowed) {
   lowLifePulseSeconds += delta;
 }
 
-export function updateDamageFeedback(delta, pulseAllowed) {
+export function updateDamageFeedback(delta, watchedPlayer) {
   secondsSinceDamage += delta;
-  updateLowLifePulse(delta, pulseAllowed);
+  updateLowLifePulse(delta, watchedPlayer);
 }
 
 function getRemainingRatio(seconds) {

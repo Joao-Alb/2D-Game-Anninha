@@ -1,10 +1,11 @@
 import {
   FLOW_STAGES,
+  LEVEL_ACTIVE_STAGES,
   LEVEL_OUTRO_PAUSE_SECONDS,
   LEVEL_DEFEAT_PAUSE_SECONDS,
 } from '../config/flow.js';
 import { CUTSCENE_NAMES } from '../config/cutscene.js';
-import { MAX_FRAME_DELTA_SECONDS } from '../config/movement.js';
+import { MAX_FRAME_DELTA_SECONDS } from '../config/platformer/physics.js';
 import {
   getCurrentLevel,
   getCurrentStage,
@@ -27,13 +28,14 @@ import { resetPlatformerTriggers, takeFiredPlatformerTrigger } from './platforme
 import { updatePlatformerPlayer } from './platformerPlayerController.js';
 import { updatePlatformerCompanions, settleActorsOnGround } from './platformerCompanionController.js';
 import { updatePlatformerCombat, tickPlatformerDamageTimers } from './platformerCombatController.js';
+import { getPlatformerPlayer } from './platformerLevelController.js';
 import { isPlatformerLevelWon, isPlatformerLevelLost } from './platformerObjectiveController.js';
 import { updatePlatformerAnimations } from './platformerAnimationController.js';
 import { updatePlatformerCamera, resetPlatformerCamera } from './platformerCameraController.js';
 import { updatePlatformerAmbient, resetPlatformerAmbient } from './platformerAmbientController.js';
 import { resetDamageFeedback, updateDamageFeedback } from './damageFeedbackController.js';
 
-const NO_LOW_LIFE_PULSE = false;
+const NO_WATCHED_PLAYER = null;
 
 let preparedStage = null;
 let pauseRemaining = 0;
@@ -164,6 +166,13 @@ function clampFrameDelta(delta) {
   return Math.min(delta, MAX_FRAME_DELTA_SECONDS);
 }
 
+function getPlayerWatchedForLowLife() {
+  if (LEVEL_ACTIVE_STAGES.includes(getCurrentStage())) {
+    return getPlatformerPlayer();
+  }
+  return NO_WATCHED_PLAYER;
+}
+
 export function updatePlatformerLevel(rawDelta) {
   const delta = clampFrameDelta(rawDelta);
   prepareStageIfNew();
@@ -171,5 +180,5 @@ export function updatePlatformerLevel(rawDelta) {
   updatePlatformerAnimations(delta);
   updatePlatformerAmbient(delta);
   updatePlatformerCamera(delta);
-  updateDamageFeedback(delta, NO_LOW_LIFE_PULSE);
+  updateDamageFeedback(delta, getPlayerWatchedForLowLife());
 }

@@ -1,7 +1,6 @@
-import { ACTOR_ROLES } from '../config/actors.js';
-import { ENEMY_STATES } from '../config/enemyTypes.js';
+import { ACTOR_ROLES } from '../config/platformer/actors.js';
 import { ENEMY_INVULNERABLE_SECONDS } from '../config/combat.js';
-import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
+import { PLATFORMER_ENEMY_TYPES, ENEMY_STATES } from '../config/platformer/enemyTypes.js';
 import { getPlatformerActors, getPlatformerPlayer } from './platformerLevelController.js';
 import { applyDamage, isAlive } from './damageController.js';
 import { damagePlatformerPlayer } from './platformerPlayerController.js';

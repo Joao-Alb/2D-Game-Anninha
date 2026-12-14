@@ -6,10 +6,17 @@ import { damagePlatformerEnemy } from '../../src/controllers/platformerEnemyCont
 import { resetPlatformerProjectiles } from '../../src/controllers/platformerProjectileController.js';
 import { resetInput } from '../../src/controllers/inputController.js';
 import { handlePlatformerCutsceneKey } from '../../src/controllers/platformerCutsceneController.js';
-import { selectLevels, startGame, resetGameFlow, getCurrentStage, shouldLeaveLevel } from '../../src/controllers/gameFlowController.js';
+import { startGame, resetGameFlow, getCurrentStage, shouldLeaveLevel } from '../../src/controllers/gameFlowController.js';
 import { FLOW_STAGES, LEVEL_OUTRO_PAUSE_SECONDS, LEVEL_DEFEAT_PAUSE_SECONDS } from '../../src/config/flow.js';
+import { getDamageVignetteOpacity } from '../../src/controllers/damageFeedbackController.js';
+import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
+import { LOW_LIFE_RATIO } from '../../src/config/damageFeedback.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import { buildPlatformerLevel } from '../helpers/platformerFixtures.js';
+
+const { mockLevels } = vi.hoisted(() => ({ mockLevels: [] }));
+
+vi.mock('../../src/config/platformer/levels/index.js', () => ({ PLATFORMER_LEVELS: mockLevels }));
 
 const FRAME_SECONDS = 0.05;
 const HUGE_FRAME_SECONDS = 10;
@@ -18,7 +25,8 @@ const SAY_ELA = { type: 'say', actorId: 'ela', textKey: 'level2ProposalElaNo' };
 
 function startFlow(levelOverrides = {}) {
   const level = buildPlatformerLevel(levelOverrides);
-  selectLevels([level]);
+  mockLevels.length = 0;
+  mockLevels.push(level);
   resetGameFlow();
   startGame();
   resetInput();
@@ -131,5 +139,43 @@ describe('platformer level flow', () => {
     getPlatformerPlayer().life = 0;
     runFrames(2);
     expect(getCurrentStage()).toBe(FLOW_STAGES.levelIntro);
+  });
+});
+
+describe('low life pulse in the platformer flow', () => {
+  beforeEach(() => vi.spyOn(console, 'warn').mockImplementation(() => {}));
+
+  it('does not pulse while the player has plenty of life', () => {
+    startFlow();
+    runFrames(5);
+    expect(getDamageVignetteOpacity()).toBe(0);
+  });
+
+  it('pulses while the player is playing with low life', () => {
+    startFlow();
+    runFrames(2);
+    getPlatformerPlayer().life = PLAYER_MAX_LIFE * LOW_LIFE_RATIO;
+    runFrames(5);
+    expect(getDamageVignetteOpacity()).toBeGreaterThan(0);
+  });
+
+  it('stops pulsing when the player dies', () => {
+    startFlow();
+    runFrames(2);
+    getPlatformerPlayer().life = PLAYER_MAX_LIFE * LOW_LIFE_RATIO;
+    runFrames(5);
+    getPlatformerPlayer().life = 0;
+    runFrames(2);
+    expect(getDamageVignetteOpacity()).toBe(0);
+  });
+
+  it('stops pulsing once the level is won', () => {
+    startFlow();
+    runFrames(2);
+    getPlatformerPlayer().life = PLAYER_MAX_LIFE * LOW_LIFE_RATIO;
+    damagePlatformerEnemy(getPlatformerActorById('taturana1'), ENEMY_MAX_LIFE);
+    runFrames(3);
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelOutro);
+    expect(getDamageVignetteOpacity()).toBe(0);
   });
 });

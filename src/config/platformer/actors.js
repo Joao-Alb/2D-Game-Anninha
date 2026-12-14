@@ -30,3 +30,18 @@ export const ACTOR_MESH_KINDS = {
   taturana: 'caterpillar',
   robo: 'robot',
 };
+
+export const PLAYER_ID = 'player';
+
+export const ACTOR_ROLES = {
+  player: 'player',
+  companion: 'companion',
+  enemy: 'enemy',
+};
+
+export const ACTOR_NAME_KEYS = {
+  ela: 'elaName',
+  eu: 'euName',
+  robo: 'robotName',
+  taturana: 'caterpillarName',
+};

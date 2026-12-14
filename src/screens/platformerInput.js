@@ -4,7 +4,7 @@ import {
   releaseKey,
   releaseAllKeys,
   pressPointerButton,
-  releaseMouseButton,
+  releasePointerButton,
 } from '../controllers/inputController.js';
 import { handlePlatformerCutsceneKey, handlePlatformerCutsceneMouse } from '../controllers/platformerCutsceneController.js';
 import { goToNextScreen } from './navigation.js';
@@ -45,7 +45,7 @@ function bindMouse(canvas) {
   }
 
   function onMouseUp(event) {
-    releaseMouseButton(event.button);
+    releasePointerButton(event.button);
   }
 
   canvas.addEventListener('mousedown', onMouseDown);
