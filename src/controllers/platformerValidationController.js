@@ -1,0 +1,177 @@
+import { PLAYER_ID } from '../config/actors.js';
+import { LEVEL_MESSAGE_KEYS } from '../config/flow.js';
+import { PIXEL_ATLASES } from '../config/platformer/atlas.js';
+import { PLATFORMER_ACTORS } from '../config/platformer/actors.js';
+import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
+import { PLATFORMER_WEAPONS } from '../config/platformer/weapons.js';
+import { PIXEL_SPRITES } from '../config/platformer/sprites/index.js';
+import { RENDER_ORDER } from '../config/platformer/view.js';
+import { toTileMap } from '../mappers/tileMapMapper.js';
+import { validateTextKey } from './textValidationController.js';
+import { isKnownPlatformerObjectiveType } from './platformerObjectiveController.js';
+import { isKnownPlatformerTriggerType, isPlatformerTriggerConditionWellFormed } from './platformerTriggerController.js';
+import {
+  isKnownPlatformerStepType,
+  isPlatformerStepWellFormed,
+  getPlatformerStepActorReferences,
+} from './platformerCutsceneStepsController.js';
+
+const LEVEL_TEXT_FIELDS = ['titleKey', 'subtitleKey'];
+const MESSAGE_OVERRIDE_KEYS = Object.values(LEVEL_MESSAGE_KEYS).flatMap(Object.values);
+const ATLAS_TILE_COUNT = PIXEL_ATLASES.tiles.columns * PIXEL_ATLASES.tiles.rows;
+
+function validateMap(level) {
+  if (!Array.isArray(level.map?.rows) || level.map.rows.length === 0 || typeof level.map.legend !== 'object') {
+    return ['map: a fase precisa de rows (lista de textos) e legend'];
+  }
+  const tileMap = toTileMap(level.map.rows, level.map.legend);
+  const unknown = tileMap.unknownGlyphs.map((glyph) => `map: o caractere "${glyph}" não existe na legenda`);
+  const badTiles = Object.entries(level.map.legend)
+    .filter(([, entry]) => entry.tileIndex !== null && !(entry.tileIndex >= 0 && entry.tileIndex < ATLAS_TILE_COUNT))
+    .map(([glyph]) => `map.legend: o caractere "${glyph}" aponta para um tile que não existe no atlas`);
+  return [...unknown, ...badTiles];
+}
+
+function isInsideMap(level, spawn) {
+  const columns = Math.max(0, ...level.map.rows.map((row) => row.length));
+  return spawn.x >= 0 && spawn.x <= columns && spawn.y >= 0 && spawn.y <= level.map.rows.length;
+}
+
+function validateSpawn(level, spawn, where) {
+  if (!Number.isFinite(spawn?.x) || !Number.isFinite(spawn?.y)) {
+    return [`${where}: precisa de x e y numéricos`];
+  }
+  if (!isInsideMap(level, spawn)) {
+    return [`${where}: a posição (${spawn.x}, ${spawn.y}) está fora do mapa`];
+  }
+  return [];
+}
+
+function validateActorSprite(actorId, where) {
+  if (Object.hasOwn(PLATFORMER_ACTORS, actorId)) {
+    return [];
+  }
+  return [`${where}: o ator "${actorId}" não existe em config/platformer/actors.js`];
+}
+
+function validateEnemy(level, enemy, index) {
+  const where = `enemies[${index}]`;
+  if (!Object.hasOwn(PLATFORMER_ENEMY_TYPES, enemy.type)) {
+    return [`${where}: o tipo "${enemy.type}" não existe em config/platformer/enemyTypes.js`];
+  }
+  return [
+    ...validateSpawn(level, enemy, where),
+    ...validateTextKey(`${where}.nameKey`, PLATFORMER_ENEMY_TYPES[enemy.type].nameKey),
+  ];
+}
+
+function validateActors(level) {
+  const companions = (level.companions ?? []).flatMap((companion, index) => [
+    ...validateSpawn(level, companion, `companions[${index}]`),
+    ...validateActorSprite(companion.actorId, `companions[${index}]`),
+  ]);
+  const enemies = (level.enemies ?? []).flatMap((enemy, index) => validateEnemy(level, enemy, index));
+  return [
+    ...validateSpawn(level, level.player, 'player'),
+    ...validateActorSprite(level.player?.actorId, 'player'),
+    ...companions,
+    ...enemies,
+  ];
+}
+
+function validateTexts(level) {
+  const fields = LEVEL_TEXT_FIELDS.flatMap((field) => validateTextKey(field, level[field]));
+  const overrides = Object.entries(level.messages ?? {}).flatMap(([field, textKey]) => {
+    if (!MESSAGE_OVERRIDE_KEYS.includes(field)) {
+      return [`messages.${field}: campo desconhecido`];
+    }
+    return validateTextKey(`messages.${field}`, textKey);
+  });
+  return [...fields, ...overrides];
+}
+
+function validateBackdrop(level) {
+  const layers = (level.layers ?? []).flatMap((layer) => validateDrawable(layer, layer.sprite, `layers.${layer.id}`));
+  const props = (level.props ?? []).flatMap((prop) =>
+    prop.sprites.flatMap((spriteId) => validateDrawable(prop, spriteId, `props.${prop.id}`)),
+  );
+  return [...layers, ...props];
+}
+
+function validateDrawable(item, spriteId, where) {
+  const problems = [];
+  if (!Object.hasOwn(PIXEL_SPRITES, spriteId)) {
+    problems.push(`${where}: o sprite "${spriteId}" não existe em config/platformer/sprites`);
+  }
+  if (!Object.hasOwn(RENDER_ORDER, item.order)) {
+    problems.push(`${where}: a ordem "${item.order}" não existe em RENDER_ORDER`);
+  }
+  return problems;
+}
+
+function validateWeaponAndObjective(level) {
+  const problems = [];
+  if (level.playerWeapon !== undefined && !Object.hasOwn(PLATFORMER_WEAPONS, level.playerWeapon)) {
+    problems.push(`playerWeapon: a arma "${level.playerWeapon}" não existe em config/platformer/weapons.js`);
+  }
+  if (!isKnownPlatformerObjectiveType(level.objective?.type)) {
+    problems.push(`objective: o tipo "${level.objective?.type}" não existe`);
+  }
+  return problems;
+}
+
+function collectActorReferences(level) {
+  const enemyIds = (level.enemies ?? []).map((enemy) => enemy.id);
+  const companionIds = (level.companions ?? []).map((companion) => companion.id);
+  const actorIds = [level.player, ...(level.companions ?? [])].map((actor) => actor.actorId);
+  return [PLAYER_ID, ...companionIds, ...enemyIds, ...actorIds];
+}
+
+function validateStep(step, where, level) {
+  if (!isKnownPlatformerStepType(step.type)) {
+    return [`${where}: o passo "${step.type}" não existe`];
+  }
+  const problems = [];
+  if (!isPlatformerStepWellFormed(step)) {
+    problems.push(`${where}: o passo "${step.type}" está mal formado`);
+  }
+  const references = collectActorReferences(level);
+  getPlatformerStepActorReferences(step)
+    .filter((reference) => !references.includes(reference))
+    .forEach((reference) => problems.push(`${where}: o ator "${reference}" não existe nesta fase`));
+  const children = (step.steps ?? []).flatMap((child, index) => validateStep(child, `${where}.steps[${index}]`, level));
+  return [...problems, ...children];
+}
+
+function validateCutscenes(level) {
+  return Object.entries(level.cutscenes ?? {}).flatMap(([name, steps]) =>
+    steps.flatMap((step, index) => validateStep(step, `cutscenes.${name}[${index}]`, level)),
+  );
+}
+
+function validateTrigger(level, trigger, index) {
+  const where = `triggers[${index}]`;
+  const problems = [];
+  if (!isKnownPlatformerTriggerType(trigger.when?.type)) {
+    return [`${where}: a condição "${trigger.when?.type}" não existe`];
+  }
+  if (!isPlatformerTriggerConditionWellFormed(trigger.when)) {
+    problems.push(`${where}: a condição "${trigger.when.type}" está mal formada`);
+  }
+  if (!Object.hasOwn(level.cutscenes ?? {}, trigger.cutscene)) {
+    problems.push(`${where}: a cutscene "${trigger.cutscene}" não existe em cutscenes`);
+  }
+  return problems;
+}
+
+export function validatePlatformerLevel(level) {
+  return [
+    ...validateMap(level),
+    ...validateActors(level),
+    ...validateTexts(level),
+    ...validateBackdrop(level),
+    ...validateWeaponAndObjective(level),
+    ...validateCutscenes(level),
+    ...(level.triggers ?? []).flatMap((trigger, index) => validateTrigger(level, trigger, index)),
+  ];
+}

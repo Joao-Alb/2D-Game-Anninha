@@ -1,0 +1,106 @@
+import { DEFAULT_ANIMATION_SECONDS } from '../config/actorAnimation.js';
+import { CUTSCENE_WALK_SPEED } from '../config/cutscene.js';
+import { hasActorId } from './cutsceneStepChecksController.js';
+import { getPlatformerActorByReference } from './platformerLevelController.js';
+import { startPlatformerAnimation, isPlatformerAnimationAvailable } from './platformerAnimationController.js';
+
+function getStepActor(step) {
+  return getPlatformerActorByReference(step.actorId);
+}
+
+function alwaysFinished() {
+  return true;
+}
+
+function faceToward(actor, targetX) {
+  const direction = Math.sign(targetX - actor.x);
+  if (direction !== 0) {
+    actor.facing = direction;
+  }
+}
+
+function resolveFaceTargetX(target) {
+  if (typeof target === 'string') {
+    return getPlatformerActorByReference(target).x;
+  }
+  return target.x;
+}
+
+function applyFace(step) {
+  faceToward(getStepActor(step), resolveFaceTargetX(step.target));
+}
+
+function walkTowardDestination(actor, step, delta) {
+  const distance = Math.abs(step.x - actor.x);
+  const stepLength = (step.speed ?? CUTSCENE_WALK_SPEED) * delta;
+  faceToward(actor, step.x);
+  if (distance <= stepLength) {
+    actor.x = step.x;
+    actor.moving = false;
+    return true;
+  }
+  actor.x += Math.sign(step.x - actor.x) * stepLength;
+  actor.moving = true;
+  return false;
+}
+
+function applyTeleport(step) {
+  const actor = getStepActor(step);
+  actor.x = step.x;
+  actor.y = step.y ?? actor.y;
+  actor.velocityX = 0;
+  actor.velocityY = 0;
+}
+
+function applyVisibility(step) {
+  getStepActor(step).visible = step.visible;
+}
+
+function getAnimationSeconds(step) {
+  return step.seconds ?? DEFAULT_ANIMATION_SECONDS;
+}
+
+function isMoveActorStepValid(step) {
+  if (!hasActorId(step) || !Number.isFinite(step.x)) {
+    return false;
+  }
+  return step.speed === undefined || step.speed > 0;
+}
+
+function isFaceTargetValid(target) {
+  return typeof target === 'string' || Number.isFinite(target?.x);
+}
+
+export const PLATFORMER_ACTOR_STEPS = {
+  moveActor: {
+    isValid: isMoveActorStepValid,
+    start() {},
+    update: (step, delta) => walkTowardDestination(getStepActor(step), step, delta),
+  },
+  face: {
+    isValid: (step) => hasActorId(step) && isFaceTargetValid(step.target),
+    start: applyFace,
+    update: alwaysFinished,
+  },
+  animate: {
+    isValid: (step) => hasActorId(step) && isPlatformerAnimationAvailable(step.animation),
+    start(step) {
+      step.elapsed = 0;
+      startPlatformerAnimation(getStepActor(step), step.animation, getAnimationSeconds(step));
+    },
+    update(step, delta) {
+      step.elapsed += delta;
+      return step.elapsed >= getAnimationSeconds(step);
+    },
+  },
+  setVisible: {
+    isValid: (step) => hasActorId(step) && typeof step.visible === 'boolean',
+    start: applyVisibility,
+    update: alwaysFinished,
+  },
+  teleport: {
+    isValid: (step) => hasActorId(step) && Number.isFinite(step.x) && (step.y === undefined || Number.isFinite(step.y)),
+    start: applyTeleport,
+    update: alwaysFinished,
+  },
+};

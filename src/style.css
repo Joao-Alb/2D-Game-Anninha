@@ -260,3 +260,56 @@ canvas {
   white-space: pre;
   pointer-events: none;
 }
+
+.pixel-mode canvas {
+  image-rendering: pixelated;
+  background: #050816;
+}
+
+.pixel-mode .overlay {
+  font-family: 'Courier New', Courier, monospace;
+  letter-spacing: 0.02em;
+}
+
+.pixel-mode .overlay-button {
+  border-radius: 0;
+  box-shadow: 0 6px 0 #c9a227, 0 0 0 4px #2b1b12;
+}
+
+.pixel-mode .dialogue-box {
+  background: rgba(8, 10, 28, 0.92);
+  border: 4px solid #fff7e6;
+  border-radius: 0;
+  box-shadow: 0 0 0 4px #05060d, 8px 8px 0 4px rgba(0, 0, 0, 0.6);
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.pixel-mode .hud-bar {
+  height: 1.1rem;
+  background: rgba(5, 6, 13, 0.85);
+  border: 3px solid #fff7e6;
+  border-radius: 0;
+}
+
+.pixel-mode .hud-player-bar .hud-bar-fill {
+  background: #ff5fa8;
+}
+
+.pixel-mode .hud-enemy-bar .hud-bar-fill {
+  background: #8fe06a;
+}
+
+.pixel-vignette-overlay {
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(2, 3, 12, 0.72) 130%);
+  pointer-events: none;
+}
+
+.platformer-hint-overlay {
+  animation: title-fade 14s ease-in forwards;
+}
+
+.pixel-mode .dialogue-overlay {
+  justify-content: flex-start;
+  padding-top: 14vh;
+  padding-bottom: 2rem;
+}

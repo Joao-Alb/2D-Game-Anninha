@@ -28,10 +28,16 @@ export function releaseAllKeys() {
   freshPresses.clear();
 }
 
-export function pressMouseButton(button) {
+export function pressPointerButton(button) {
   const code = MOUSE_BUTTON_CODES[button];
-  if (code && pointerLocked) {
+  if (code) {
     pressKey(code);
+  }
+}
+
+export function pressMouseButton(button) {
+  if (pointerLocked) {
+    pressPointerButton(button);
   }
 }
 
