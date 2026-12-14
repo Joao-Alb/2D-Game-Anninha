@@ -3,6 +3,8 @@ import {
   MAX_FALL_SPEED,
   WALK_SPEED,
   JUMP_SPEED,
+  AIR_JUMPS,
+  AIR_JUMP_SPEED,
   COYOTE_SECONDS,
   JUMP_BUFFER_SECONDS,
   MAX_PHYSICS_DELTA_SECONDS,
@@ -21,6 +23,9 @@ export function buildBodyFields({ x, y, width, height, facing = 1 }) {
     onGround: false,
     coyoteRemaining: 0,
     jumpBufferRemaining: 0,
+    jumpHeld: false,
+    airJumpsRemaining: AIR_JUMPS,
+    airJumpEffectPending: false,
     safeX: x,
     safeY: y,
   };
@@ -122,12 +127,29 @@ function applyHorizontalIntent(body, moveX) {
 
 function tryJump(body) {
   if (body.jumpBufferRemaining <= 0 || body.coyoteRemaining <= 0) {
-    return;
+    return false;
   }
   body.velocityY = JUMP_SPEED;
   body.coyoteRemaining = 0;
   body.jumpBufferRemaining = 0;
   body.onGround = false;
+  return true;
+}
+
+function tryAirJump(body, isNewPress) {
+  if (!isNewPress || body.airJumpsRemaining <= 0) {
+    return;
+  }
+  body.airJumpsRemaining -= 1;
+  body.velocityY = AIR_JUMP_SPEED;
+  body.jumpBufferRemaining = 0;
+  body.airJumpEffectPending = true;
+}
+
+function isNewJumpPress(body, jumpPressed) {
+  const isNewPress = jumpPressed && !body.jumpHeld;
+  body.jumpHeld = jumpPressed;
+  return isNewPress;
 }
 
 function applyGravity(body, delta) {
@@ -158,6 +180,7 @@ function landOnRow(body, row) {
   body.y = row + 1;
   body.velocityY = 0;
   body.onGround = true;
+  body.airJumpsRemaining = AIR_JUMPS;
 }
 
 function bumpHeadOnRow(body, row) {
@@ -191,9 +214,12 @@ function rememberSafeSpot(body) {
 
 export function stepBody(body, intent, rawDelta, isSolid) {
   const delta = clampPhysicsDelta(rawDelta);
+  const isNewPress = isNewJumpPress(body, intent.jumpPressed);
   updateTimers(body, intent.jumpPressed, delta);
   applyHorizontalIntent(body, intent.moveX);
-  tryJump(body);
+  if (!tryJump(body)) {
+    tryAirJump(body, isNewPress);
+  }
   const verticalDisplacement = applyGravity(body, delta);
   moveHorizontally(body, delta, isSolid);
   moveVertically(body, verticalDisplacement, isSolid);

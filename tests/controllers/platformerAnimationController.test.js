@@ -6,7 +6,7 @@ import {
 } from '../../src/controllers/platformerAnimationController.js';
 import { startPlatformerLevel, getPlatformerActorById, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
 import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../../src/config/platformer/actors.js';
-import { HOP_HEIGHT, SHAKE_DISTANCE } from '../../src/config/platformer/animation.js';
+import { HOP_HEIGHT, SHAKE_DISTANCE, AIR_JUMP_SPIN_SECONDS } from '../../src/config/platformer/animation.js';
 import { buildPlatformerLevel } from '../helpers/platformerFixtures.js';
 
 const FRAMES = PLATFORMER_ACTORS.ela.frames;
@@ -106,5 +106,40 @@ describe('platformer cutscene animations', () => {
     updatePlatformerAnimations(1);
     expect(enemy.opacity).toBe(0);
     expect(enemy.animation).toBeNull();
+  });
+});
+
+describe('platformer air jump spin', () => {
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel()));
+
+  it('spins the player after an air jump and puts the rotation back at the end', () => {
+    const player = getPlatformerPlayer();
+    player.airJumpEffectPending = true;
+    updatePlatformerAnimations(AIR_JUMP_SPIN_SECONDS / 2);
+    expect(player.airJumpEffectPending).toBe(false);
+    expect(player.rotation).not.toBe(0);
+    updatePlatformerAnimations(AIR_JUMP_SPIN_SECONDS);
+    expect(player.rotation).toBe(0);
+    expect(player.animation).toBeNull();
+  });
+
+  it('spins in the direction the player is facing', () => {
+    const player = getPlatformerPlayer();
+    player.facing = 1;
+    player.airJumpEffectPending = true;
+    updatePlatformerAnimations(AIR_JUMP_SPIN_SECONDS / 4);
+    const rotationFacingRight = player.rotation;
+    player.facing = -1;
+    player.airJumpEffectPending = true;
+    updatePlatformerAnimations(AIR_JUMP_SPIN_SECONDS / 4);
+    expect(rotationFacingRight).toBeLessThan(0);
+    expect(player.rotation).toBeGreaterThan(0);
+  });
+
+  it('does not spin without an air jump', () => {
+    const player = getPlatformerPlayer();
+    updatePlatformerAnimations(0.1);
+    expect(player.rotation).toBe(0);
+    expect(player.animation).toBeNull();
   });
 });

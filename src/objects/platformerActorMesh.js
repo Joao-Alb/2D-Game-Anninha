@@ -33,7 +33,15 @@ export function updatePlatformerActorMesh(mesh, actor, hitTint, opacity) {
   const definition = PLATFORMER_ACTORS[actor.actorId];
   const { atlas, texture, widthTiles } = mesh.userData;
   setAtlasSpriteFrame(mesh, atlas, texture, actor.frameIndex);
-  mesh.position.set(actor.x + actor.offsetX, actor.y + actor.offsetY - definition.spriteBottomOffset, 0);
+  const halfHeight = mesh.scale.y / 2;
+  const pivotShiftX = Math.sin(actor.rotation) * halfHeight;
+  const pivotShiftY = (1 - Math.cos(actor.rotation)) * halfHeight;
+  mesh.position.set(
+    actor.x + actor.offsetX + pivotShiftX,
+    actor.y + actor.offsetY - definition.spriteBottomOffset + pivotShiftY,
+    0,
+  );
+  mesh.rotation.z = actor.rotation;
   mesh.scale.x = actor.facing * widthTiles;
   mesh.visible = actor.visible && actor.opacity > 0;
   mesh.material.opacity = opacity;

@@ -11,7 +11,7 @@ export const TEXTS = {
   endingBody: 'Obrigado por reviver a nossa história comigo.',
   restartButton: 'Jogar de novo',
   controlsHint: 'Clique para controlar a câmera · WASD para andar · Espaço ou clique para atirar',
-  platformerControlsHint: 'A/D ou setas para andar · W, Espaço ou seta para cima para pular · J ou clique para atirar',
+  platformerControlsHint: 'A/D ou setas para andar · W, Espaço ou seta para cima para pular (e de novo no ar para pulo duplo) · J ou clique para atirar',
   playerLifeLabel: 'Vida',
   robotName: 'Robô do Drive-in',
   elaName: 'Ela',

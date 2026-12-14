@@ -8,6 +8,9 @@ import {
 import {
   WALK_SPEED,
   JUMP_HEIGHT,
+  AIR_JUMPS,
+  AIR_JUMP_HEIGHT_TILES,
+  AIR_JUMP_SPEED,
   COYOTE_SECONDS,
   JUMP_BUFFER_SECONDS,
   MAX_PHYSICS_DELTA_SECONDS,
@@ -154,8 +157,9 @@ describe('stepBody jumping', () => {
     expect(Math.abs(heights[0] - heights[1])).toBeLessThan(0.15);
   });
 
-  it('does not jump in the air after the coyote time is over', () => {
+  it('does not jump in the air after the coyote time is over when no air jump is left', () => {
     const body = buildBody(5, GROUND_TOP + 4);
+    body.airJumpsRemaining = 0;
     run(body, NO_MOVE, 3);
     const heightBefore = body.y;
     stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
@@ -184,6 +188,7 @@ describe('stepBody jumping', () => {
   it('cannot jump after the coyote time ran out', () => {
     const body = buildBody(12, GROUND_TOP);
     body.onGround = false;
+    body.airJumpsRemaining = 0;
     run(body, NO_MOVE, Math.ceil(COYOTE_SECONDS / FRAME_SECONDS) + 3, solidWithLedge);
     stepBody(body, JUMP, FRAME_SECONDS, solidWithLedge);
     expect(body.velocityY).toBeLessThanOrEqual(0);
@@ -192,6 +197,7 @@ describe('stepBody jumping', () => {
   it('remembers a jump pressed just before landing (jump buffer)', () => {
     const body = buildBody(5, GROUND_TOP + 0.3);
     body.onGround = false;
+    body.airJumpsRemaining = 0;
     stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
     expect(JUMP_BUFFER_SECONDS).toBeGreaterThan(FRAME_SECONDS * 3);
     run(body, NO_MOVE, 8);
@@ -218,6 +224,149 @@ describe('stepBody jumping', () => {
       }
     }
     expect(sawCeilingStop).toBe(true);
+  });
+});
+
+function buildFallingBody() {
+  const body = buildBody(5, GROUND_TOP + 6);
+  run(body, NO_MOVE, 3);
+  return body;
+}
+
+function highestPointAfterJump(body, isSolid = solidBelowGroundTop) {
+  let highest = body.y;
+  for (let frame = 0; frame < 90; frame += 1) {
+    stepBody(body, NO_MOVE, FRAME_SECONDS, isSolid);
+    highest = Math.max(highest, body.y);
+  }
+  return highest;
+}
+
+describe('stepBody air jump', () => {
+  it('starts with the configured number of air jumps', () => {
+    expect(buildBody(5, GROUND_TOP).airJumpsRemaining).toBe(AIR_JUMPS);
+  });
+
+  it('jumps again in the air with a new press', () => {
+    const body = buildGroundedBody(5);
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    run(body, NO_MOVE, 15);
+    const speedBefore = body.velocityY;
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    expect(body.velocityY).toBeGreaterThan(speedBefore);
+    expect(body.velocityY).toBeGreaterThan(0);
+    expect(body.airJumpsRemaining).toBe(AIR_JUMPS - 1);
+  });
+
+  it('reaches the air jump height from the moment of the press', () => {
+    const body = buildBody(5, GROUND_TOP + 8);
+    run(body, NO_MOVE, 3);
+    body.velocityY = 0;
+    const heightAtPress = body.y;
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    const highest = highestPointAfterJump(body);
+    expect(highest - heightAtPress).toBeCloseTo(AIR_JUMP_HEIGHT_TILES, 1);
+    expect(AIR_JUMP_HEIGHT_TILES).toBeLessThan(JUMP_HEIGHT);
+  });
+
+  it('does not allow a third jump', () => {
+    const body = buildGroundedBody(5);
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    run(body, NO_MOVE, 10);
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    run(body, NO_MOVE, 10);
+    const speedBefore = body.velocityY;
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    expect(body.velocityY).toBeLessThan(speedBefore);
+    expect(body.airJumpsRemaining).toBe(0);
+  });
+
+  it('gives the air jump back after landing', () => {
+    const body = buildGroundedBody(5);
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    run(body, NO_MOVE, 10);
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    run(body, NO_MOVE, 120);
+    expect(body.onGround).toBe(true);
+    expect(body.airJumpsRemaining).toBe(AIR_JUMPS);
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    run(body, NO_MOVE, 10);
+    const speedBefore = body.velocityY;
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    expect(body.velocityY).toBeGreaterThan(speedBefore);
+  });
+
+  it('does not spend the air jump on a ground jump', () => {
+    const body = buildGroundedBody(5);
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    expect(body.velocityY).toBeGreaterThan(0);
+    expect(body.airJumpsRemaining).toBe(AIR_JUMPS);
+  });
+
+  it('does not spend the air jump on a coyote time jump', () => {
+    const body = buildBody(9.4, GROUND_TOP);
+    run(body, MOVE_RIGHT, 12, solidWithLedge);
+    expect(body.onGround).toBe(false);
+    expect(body.coyoteRemaining).toBeGreaterThan(0);
+    stepBody(body, { moveX: 1, jumpPressed: true }, FRAME_SECONDS, solidWithLedge);
+    expect(body.velocityY).toBeGreaterThan(0);
+    expect(body.airJumpsRemaining).toBe(AIR_JUMPS);
+  });
+
+  it('jumps in the air while falling at full speed, cancelling the fall', () => {
+    const body = buildBody(5, GROUND_TOP + 100);
+    run(body, NO_MOVE, 60);
+    expect(body.velocityY).toBe(-MAX_FALL_SPEED);
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    expect(body.velocityY).toBeGreaterThan(AIR_JUMP_SPEED / 2);
+    expect(body.velocityY).toBeLessThanOrEqual(AIR_JUMP_SPEED);
+  });
+
+  it('does not use the air jump while the key is only held', () => {
+    const body = buildFallingBody();
+    stepBody(body, NO_MOVE, FRAME_SECONDS, solidBelowGroundTop);
+    body.jumpHeld = true;
+    const speedBefore = body.velocityY;
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    expect(body.velocityY).toBeLessThan(speedBefore);
+    expect(body.airJumpsRemaining).toBe(AIR_JUMPS);
+  });
+
+  it('does not use the air jump when the key was already down before leaving the ground', () => {
+    const body = buildGroundedBody(5);
+    run(body, JUMP, 40);
+    expect(body.airJumpsRemaining).toBe(AIR_JUMPS);
+  });
+
+  it('uses the air jump when the key is released and pressed again', () => {
+    const body = buildFallingBody();
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    expect(body.airJumpsRemaining).toBe(AIR_JUMPS - 1);
+  });
+
+  it('does not let the jump buffer spend the air jump by itself', () => {
+    const body = buildFallingBody();
+    body.jumpBufferRemaining = JUMP_BUFFER_SECONDS;
+    stepBody(body, NO_MOVE, FRAME_SECONDS, solidBelowGroundTop);
+    expect(body.airJumpsRemaining).toBe(AIR_JUMPS);
+    expect(body.velocityY).toBeLessThan(0);
+  });
+
+  it('still uses the jump buffer to jump right after landing when no air jump is left', () => {
+    const body = buildBody(5, GROUND_TOP + 0.3);
+    body.onGround = false;
+    body.airJumpsRemaining = 0;
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    run(body, NO_MOVE, 8);
+    expect(body.velocityY).toBeGreaterThan(0);
+    expect(body.airJumpsRemaining).toBe(AIR_JUMPS);
+  });
+
+  it('flags the air jump so the animation can react', () => {
+    const body = buildFallingBody();
+    expect(body.airJumpEffectPending).toBe(false);
+    stepBody(body, JUMP, FRAME_SECONDS, solidBelowGroundTop);
+    expect(body.airJumpEffectPending).toBe(true);
   });
 });
 

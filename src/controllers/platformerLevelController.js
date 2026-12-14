@@ -26,6 +26,7 @@ function buildActor({ id, actorId, role, x, y, facing = FACING_RIGHT, visible = 
     crawlTime: 0,
     offsetX: 0,
     offsetY: 0,
+    rotation: 0,
     opacity: 1,
     hitFlashRemaining: 0,
     invulnerableRemaining: 0,

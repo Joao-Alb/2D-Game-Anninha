@@ -4,6 +4,8 @@ export const PLATFORMER_ANIMATIONS = {
   fall: 'fall',
 };
 
+export const AIR_JUMP_SPIN_ANIMATION = 'airJumpSpin';
+export const AIR_JUMP_SPIN_SECONDS = 0.28;
 export const HOP_COUNT = 3;
 export const HOP_HEIGHT = 0.7;
 export const SHAKE_CYCLES = 10;

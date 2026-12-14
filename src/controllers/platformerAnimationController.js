@@ -1,5 +1,7 @@
 import {
   PLATFORMER_ANIMATIONS,
+  AIR_JUMP_SPIN_ANIMATION,
+  AIR_JUMP_SPIN_SECONDS,
   HOP_COUNT,
   HOP_HEIGHT,
   SHAKE_CYCLES,
@@ -54,6 +56,7 @@ function updateCrawlTime(actor, delta) {
 function clearVisualEffects(actor) {
   actor.offsetX = 0;
   actor.offsetY = 0;
+  actor.rotation = 0;
   actor.opacity = FULLY_VISIBLE;
 }
 
@@ -71,11 +74,24 @@ function applyFall(actor, progress) {
   actor.offsetY = -progress * FALL_SINK_DISTANCE;
 }
 
+function applyAirJumpSpin(actor, progress) {
+  actor.rotation = -actor.facing * progress * FULL_TURN;
+}
+
 const ANIMATION_EFFECTS = {
+  [AIR_JUMP_SPIN_ANIMATION]: applyAirJumpSpin,
   [PLATFORMER_ANIMATIONS.hop]: applyHop,
   [PLATFORMER_ANIMATIONS.shake]: applyShake,
   [PLATFORMER_ANIMATIONS.fall]: applyFall,
 };
+
+function startPendingAirJumpSpin(actor) {
+  if (!actor.airJumpEffectPending) {
+    return;
+  }
+  actor.airJumpEffectPending = false;
+  startPlatformerAnimation(actor, AIR_JUMP_SPIN_ANIMATION, AIR_JUMP_SPIN_SECONDS);
+}
 
 function finishAnimation(actor) {
   const wasFalling = actor.animation.name === PLATFORMER_ANIMATIONS.fall;
@@ -103,6 +119,7 @@ export function updatePlatformerAnimations(delta) {
   getPlatformerActors().forEach((actor) => {
     updateFrame(actor, delta);
     updateCrawlTime(actor, delta);
+    startPendingAirJumpSpin(actor);
     updateAnimation(actor, delta);
   });
 }
