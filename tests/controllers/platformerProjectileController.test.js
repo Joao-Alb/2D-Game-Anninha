@@ -131,4 +131,13 @@ describe('player projectiles hitting things', () => {
     expect(getPlatformerProjectiles()).toHaveLength(0);
     expect(getPlatformerEnemies()[0].life).toBe(PLATFORMER_ENEMY_TYPES.caterpillar.maxLife);
   });
+
+  it('flies through a solid block that lets shots pass and hits the enemy behind it', () => {
+    const legend = { ...TEST_LEGEND, c: { tileIndex: null, solid: true, shotsPass: true } };
+    const rows = buildMapRows().map((row, index) => (index === 5 ? `${row.slice(0, 9)}c${row.slice(10)}` : row));
+    startWithEnemyAt(16, { map: { rows, legend } });
+    tryFirePlatformerProjectile();
+    flyFor(1);
+    expect(getPlatformerEnemies()[0].life).toBe(PLATFORMER_ENEMY_TYPES.caterpillar.maxLife - getPlatformerWeapon().damage);
+  });
 });

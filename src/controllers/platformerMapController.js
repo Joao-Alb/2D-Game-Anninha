@@ -4,6 +4,7 @@ import { toTileMap } from '../mappers/tileMapMapper.js';
 
 let tileMap = null;
 let solidKeys = new Set();
+let shotBlockerKeys = new Set();
 let hazardKeys = new Set();
 
 function toKey(column, row) {
@@ -17,10 +18,14 @@ function isInsideColumns(column) {
 export function loadPlatformerMap(mapData) {
   tileMap = toTileMap(mapData.rows, mapData.legend);
   solidKeys = new Set();
+  shotBlockerKeys = new Set();
   hazardKeys = new Set();
   tileMap.tiles.forEach((tile) => {
     if (tile.solid) {
       solidKeys.add(toKey(tile.column, tile.row));
+    }
+    if (tile.solid && !tile.shotsPass) {
+      shotBlockerKeys.add(toKey(tile.column, tile.row));
     }
     if (tile.hazard) {
       hazardKeys.add(toKey(tile.column, tile.row));
@@ -41,6 +46,13 @@ export function isSolidAt(column, row) {
     return true;
   }
   return solidKeys.has(toKey(column, row));
+}
+
+export function isShotBlockedAt(column, row) {
+  if (!isInsideColumns(column)) {
+    return true;
+  }
+  return shotBlockerKeys.has(toKey(column, row));
 }
 
 function isHazardAt(column, row) {

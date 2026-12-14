@@ -5,11 +5,22 @@ import { toTileMap } from '../../src/mappers/tileMapMapper.js';
 import { TEXTS } from '../../src/config/texts.js';
 import { PIXEL_SPRITES } from '../../src/config/platformer/sprites/index.js';
 import { toPixelDrawing } from '../../src/mappers/pixelArtMapper.js';
+import { getSpriteDrawing } from '../../src/controllers/platformerArtController.js';
+import { LEVEL1_MAP_ROWS } from '../../src/config/platformer/levels/level1Map.js';
 import { LEVEL2_MAP_ROWS } from '../../src/config/platformer/levels/level2Map.js';
+import { TILE_PIXELS } from '../../src/config/platformer/view.js';
+
+function findLevel(levelId) {
+  return PLATFORMER_LEVELS.find((candidate) => candidate.id === levelId);
+}
 
 describe('every platformer level of the game', () => {
   it('has at least one level', () => {
     expect(PLATFORMER_LEVELS.length).toBeGreaterThan(0);
+  });
+
+  it('plays level 1 and then level 2', () => {
+    expect(PLATFORMER_LEVELS.map((level) => level.id)).toEqual(['level1', 'level2']);
   });
 
   PLATFORMER_LEVELS.forEach((level) => {
@@ -71,9 +82,67 @@ describe('every platformer sprite', () => {
   });
 });
 
+const SOLID_HEIGHT_BY_SPRITE = { van: 3, popcornKiosk: 2 };
+const CAR_SOLID_HEIGHT = 2;
+const FIRST_ROW_ABOVE_GROUND = 3;
+
+function getSolidHeight(spriteId) {
+  return SOLID_HEIGHT_BY_SPRITE[spriteId] ?? CAR_SOLID_HEIGHT;
+}
+
+function isSolidGlyphAt(column, rowAboveGround) {
+  const rowFromTop = LEVEL1_MAP_ROWS.length - 1 - rowAboveGround;
+  const glyph = LEVEL1_MAP_ROWS[rowFromTop][column];
+  return findLevel('level1').map.legend[glyph].solid === true;
+}
+
+describe('platformer level 1', () => {
+  it('uses the level1 texts from texts.js for every spoken line', () => {
+    const spoken = JSON.stringify(findLevel('level1').cutscenes).match(/level1[A-Za-z]+/g);
+    expect(spoken.length).toBeGreaterThanOrEqual(7);
+    spoken.forEach((textKey) => expect(Object.hasOwn(TEXTS, textKey)).toBe(true));
+  });
+
+  it('says every level 1 line of the script at least once', () => {
+    const spoken = new Set(JSON.stringify(findLevel('level1').cutscenes).match(/level1[A-Za-z]+/g));
+    const scriptLines = Object.keys(TEXTS).filter((textKey) => /^level1(Intro|RobotHalfLife|Victory)/.test(textKey));
+    scriptLines.forEach((textKey) => expect(spoken.has(textKey)).toBe(true));
+  });
+
+  it('is between three and four screens wide', () => {
+    const screenWidthInTiles = 24;
+    const columns = LEVEL1_MAP_ROWS[0].length;
+    expect(columns).toBeGreaterThanOrEqual(screenWidthInTiles * 3);
+    expect(columns).toBeLessThanOrEqual(screenWidthInTiles * 4 + 4);
+  });
+
+  it('has an invisible solid block under every car, the van and the kiosk', () => {
+    const vehicles = findLevel('level1').props.filter((prop) => /^(car|van|kiosk)/.test(prop.id));
+    expect(vehicles.length).toBeGreaterThanOrEqual(6);
+    vehicles.forEach((prop) => {
+      const spriteId = prop.sprites[0];
+      const widthInTiles = getSpriteDrawing(spriteId).width / TILE_PIXELS;
+      const firstColumn = prop.x - widthInTiles / 2;
+      const solidHeight = getSolidHeight(spriteId);
+      for (let column = firstColumn; column < firstColumn + widthInTiles; column += 1) {
+        expect(isSolidGlyphAt(column, FIRST_ROW_ABOVE_GROUND)).toBe(true);
+        expect(isSolidGlyphAt(column, FIRST_ROW_ABOVE_GROUND + solidHeight - 1)).toBe(true);
+        expect(isSolidGlyphAt(column, FIRST_ROW_ABOVE_GROUND + solidHeight)).toBe(false);
+      }
+    });
+  });
+
+  it('puts the robot hidden on the right of the screen and the player and friend on the left', () => {
+    const level = findLevel('level1');
+    expect(level.enemies[0].visible).toBe(false);
+    expect(level.player.x).toBeLessThan(level.enemies[0].x);
+    expect(level.companions[0].x).toBeLessThan(level.player.x);
+  });
+});
+
 describe('platformer level 2 texts', () => {
   it('uses the level2 texts from texts.js for every spoken line', () => {
-    const level = PLATFORMER_LEVELS.find((candidate) => candidate.id === 'level2');
+    const level = findLevel('level2');
     const spoken = JSON.stringify(level.cutscenes).match(/level2[A-Za-z]+/g);
     expect(spoken.length).toBeGreaterThan(10);
     spoken.forEach((textKey) => expect(Object.hasOwn(TEXTS, textKey)).toBe(true));

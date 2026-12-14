@@ -1,0 +1,31 @@
+export const LEVEL1_MAP_ROWS = [
+  '....................................................................................................',
+  '....................................................................................................',
+  '....................................................................................................',
+  '....................................................................................................',
+  '....................................................................................................',
+  '....................................................................................................',
+  '....................................................................................................',
+  '....................................................................................................',
+  '....................................................................................................',
+  '....................................................................................................',
+  '..................ccccc.............................................................................',
+  '..............ccccccccccccc.....cccc.....ccccc.....cccccccc.....cccc................................',
+  'ffffff...ys.Y.ccccccccccccc...Y.cccc..Yy.ccccc.y.y.cccccccc.Y.Y.cccc..Yy..................Y.Y..y....',
+  'gGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGgGGg',
+  'dDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdD',
+  'DdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDd',
+];
+
+export const LEVEL1_LEGEND = {
+  '.': { tileIndex: null },
+  c: { tileIndex: null, solid: true, shotsPass: true },
+  G: { tileIndex: 41, solid: true },
+  g: { tileIndex: 42, solid: true },
+  D: { tileIndex: 104, solid: true },
+  d: { tileIndex: 5, solid: true },
+  f: { tileIndex: 106 },
+  s: { tileIndex: 85 },
+  y: { tileIndex: 124 },
+  Y: { tileIndex: 125 },
+};

@@ -5,4 +5,5 @@ export class Tile {
   tileIndex = 0;
   solid = false;
   hazard = false;
+  shotsPass = false;
 }

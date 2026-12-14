@@ -6,7 +6,7 @@ import {
 } from '../../src/controllers/platformerAnimationController.js';
 import { startPlatformerLevel, getPlatformerActorById, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
 import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../../src/config/platformer/actors.js';
-import { HOP_HEIGHT, SHAKE_DISTANCE, AIR_JUMP_SPIN_SECONDS } from '../../src/config/platformer/animation.js';
+import { HOP_HEIGHT, SHAKE_DISTANCE, AIR_JUMP_SPIN_SECONDS, COLLAPSE_ANGLE, COLLAPSE_BLINK_START } from '../../src/config/platformer/animation.js';
 import { buildPlatformerLevel } from '../helpers/platformerFixtures.js';
 
 const FRAMES = PLATFORMER_ACTORS.ela.frames;
@@ -69,6 +69,7 @@ describe('platformer cutscene animations', () => {
     expect(isPlatformerAnimationAvailable('hop')).toBe(true);
     expect(isPlatformerAnimationAvailable('shake')).toBe(true);
     expect(isPlatformerAnimationAvailable('fall')).toBe(true);
+    expect(isPlatformerAnimationAvailable('collapse')).toBe(true);
     expect(isPlatformerAnimationAvailable('spin')).toBe(false);
   });
 
@@ -105,6 +106,52 @@ describe('platformer cutscene animations', () => {
     expect(enemy.offsetY).toBeLessThan(0);
     updatePlatformerAnimations(1);
     expect(enemy.opacity).toBe(0);
+    expect(enemy.animation).toBeNull();
+  });
+});
+
+describe('platformer collapse animation', () => {
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel()));
+
+  it('tips the actor backwards more and more, never past the collapse angle', () => {
+    const enemy = getPlatformerActorById('taturana1');
+    enemy.facing = 1;
+    startPlatformerAnimation(enemy, 'collapse', 1);
+    updatePlatformerAnimations(0.25);
+    const earlyRotation = enemy.rotation;
+    updatePlatformerAnimations(0.5);
+    expect(earlyRotation).toBeGreaterThan(0);
+    expect(enemy.rotation).toBeGreaterThan(earlyRotation);
+    expect(enemy.rotation).toBeLessThanOrEqual(COLLAPSE_ANGLE);
+  });
+
+  it('tips to the other side when the actor faces left', () => {
+    const enemy = getPlatformerActorById('taturana1');
+    enemy.facing = -1;
+    startPlatformerAnimation(enemy, 'collapse', 1);
+    updatePlatformerAnimations(0.5);
+    expect(enemy.rotation).toBeLessThan(0);
+  });
+
+  it('stays fully visible until the blinking starts', () => {
+    const enemy = getPlatformerActorById('taturana1');
+    startPlatformerAnimation(enemy, 'collapse', 1);
+    updatePlatformerAnimations(COLLAPSE_BLINK_START / 2);
+    expect(enemy.opacity).toBe(1);
+  });
+
+  it('blinks at the end and disappears when it finishes', () => {
+    const enemy = getPlatformerActorById('taturana1');
+    startPlatformerAnimation(enemy, 'collapse', 1);
+    const opacities = new Set();
+    for (let step = 0; step < 24; step += 1) {
+      updatePlatformerAnimations(0.04);
+      opacities.add(enemy.opacity);
+    }
+    expect(opacities.size).toBeGreaterThan(1);
+    updatePlatformerAnimations(1);
+    expect(enemy.opacity).toBe(0);
+    expect(enemy.rotation).toBe(0);
     expect(enemy.animation).toBeNull();
   });
 });

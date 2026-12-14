@@ -8,6 +8,8 @@ import {
   SHAKE_DISTANCE,
   FALL_BLINKS,
   FALL_SINK_DISTANCE,
+  COLLAPSE_ANGLE,
+  COLLAPSE_BLINK_START,
   DOWNED_OPACITY,
 } from '../config/platformer/animation.js';
 import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../config/platformer/actors.js';
@@ -16,6 +18,7 @@ import { getProgress } from './easingController.js';
 
 const FULL_TURN = Math.PI * 2;
 const HALF_BLINK_COUNT = 2;
+const DEFEAT_ANIMATIONS = [PLATFORMER_ANIMATIONS.fall, PLATFORMER_ANIMATIONS.collapse];
 const INVISIBLE = 0;
 const FULLY_VISIBLE = 1;
 
@@ -68,10 +71,19 @@ function applyShake(actor, progress) {
   actor.offsetX = Math.sin(FULL_TURN * SHAKE_CYCLES * progress) * SHAKE_DISTANCE * (1 - progress);
 }
 
-function applyFall(actor, progress) {
+function getBlinkOpacity(progress) {
   const blinkOn = Math.floor(progress * FALL_BLINKS * HALF_BLINK_COUNT) % HALF_BLINK_COUNT === 0;
-  actor.opacity = blinkOn ? FULLY_VISIBLE : DOWNED_OPACITY;
+  return blinkOn ? FULLY_VISIBLE : DOWNED_OPACITY;
+}
+
+function applyFall(actor, progress) {
+  actor.opacity = getBlinkOpacity(progress);
   actor.offsetY = -progress * FALL_SINK_DISTANCE;
+}
+
+function applyCollapse(actor, progress) {
+  actor.rotation = actor.facing * COLLAPSE_ANGLE * progress * progress;
+  actor.opacity = progress < COLLAPSE_BLINK_START ? FULLY_VISIBLE : getBlinkOpacity(progress);
 }
 
 function applyAirJumpSpin(actor, progress) {
@@ -83,6 +95,7 @@ const ANIMATION_EFFECTS = {
   [PLATFORMER_ANIMATIONS.hop]: applyHop,
   [PLATFORMER_ANIMATIONS.shake]: applyShake,
   [PLATFORMER_ANIMATIONS.fall]: applyFall,
+  [PLATFORMER_ANIMATIONS.collapse]: applyCollapse,
 };
 
 function startPendingAirJumpSpin(actor) {
@@ -94,10 +107,10 @@ function startPendingAirJumpSpin(actor) {
 }
 
 function finishAnimation(actor) {
-  const wasFalling = actor.animation.name === PLATFORMER_ANIMATIONS.fall;
+  const wasDefeatAnimation = DEFEAT_ANIMATIONS.includes(actor.animation.name);
   actor.animation = null;
   clearVisualEffects(actor);
-  if (wasFalling) {
+  if (wasDefeatAnimation) {
     actor.opacity = INVISIBLE;
   }
 }

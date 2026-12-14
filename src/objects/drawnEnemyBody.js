@@ -1,0 +1,28 @@
+import * as THREE from 'three';
+import { RENDER_ORDER, HIT_TINT_COLOR } from '../config/platformer/view.js';
+import { createDrawingMesh } from './drawingMesh.js';
+
+const WHITE = new THREE.Color(0xffffff);
+const HIT_TINT = new THREE.Color(HIT_TINT_COLOR);
+
+export function createDrawnPiece(actor, spriteId, drawings, offsetX, resourceCache) {
+  const materialId = `${actor.id}:${spriteId}`;
+  const mesh = createDrawingMesh(spriteId, drawings[spriteId], RENDER_ORDER.enemy, resourceCache, materialId);
+  mesh.position.x = offsetX;
+  return mesh;
+}
+
+function applyTint(meshes, hitTint, opacity) {
+  meshes.forEach((mesh) => {
+    mesh.material.color.lerpColors(WHITE, HIT_TINT, hitTint);
+    mesh.material.opacity = opacity;
+  });
+}
+
+export function applyDrawnEnemyPose({ group, meshes }, actor, hitTint, liftY = 0) {
+  group.position.set(actor.x + actor.offsetX, actor.y + actor.offsetY + liftY, 0);
+  group.rotation.z = actor.rotation;
+  group.scale.x = actor.facing;
+  group.visible = actor.visible && actor.opacity > 0;
+  applyTint(meshes, hitTint, Math.max(actor.opacity, 0));
+}

@@ -13,7 +13,12 @@ function toTile(glyph, entry, column, rowFromBottom) {
   tile.tileIndex = entry.tileIndex;
   tile.solid = entry.solid === true;
   tile.hazard = entry.hazard === true;
+  tile.shotsPass = entry.shotsPass === true;
   return tile;
+}
+
+function isEmptyEntry(entry) {
+  return entry.tileIndex === null && entry.solid !== true && entry.hazard !== true;
 }
 
 function addGlyph(tileMap, glyph, legend, column, rowFromBottom) {
@@ -24,7 +29,7 @@ function addGlyph(tileMap, glyph, legend, column, rowFromBottom) {
     }
     return;
   }
-  if (entry.tileIndex === null) {
+  if (isEmptyEntry(entry)) {
     return;
   }
   tileMap.tiles.push(toTile(glyph, entry, column, rowFromBottom));

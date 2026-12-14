@@ -4,11 +4,11 @@ import { createDrawingMesh, getDrawingSize } from './drawingMesh.js';
 
 const OUT_OF_SIGHT_Y = -100;
 
-export function createSkewerPool(drawing, capacity, resourceCache) {
+export function createProjectilePool(spriteId, drawing, capacity, resourceCache) {
   const group = new THREE.Group();
   const size = getDrawingSize(drawing);
   const meshes = Array.from({ length: capacity }, () => {
-    const mesh = createDrawingMesh('skewer', drawing, RENDER_ORDER.projectiles, resourceCache);
+    const mesh = createDrawingMesh(spriteId, drawing, RENDER_ORDER.projectiles, resourceCache);
     mesh.visible = false;
     group.add(mesh);
     return mesh;
@@ -16,7 +16,7 @@ export function createSkewerPool(drawing, capacity, resourceCache) {
   return { group, meshes, height: size.height };
 }
 
-export function updateSkewerPool(pool, projectiles) {
+export function updateProjectilePool(pool, projectiles) {
   pool.meshes.forEach((mesh, index) => {
     const projectile = projectiles[index];
     mesh.visible = projectile !== undefined;

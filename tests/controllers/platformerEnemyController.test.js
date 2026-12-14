@@ -169,3 +169,82 @@ describe('platformer caterpillar contact damage', () => {
     expect(getPlatformerPlayer().life).toBe(PLAYER_MAX_LIFE);
   });
 });
+
+const ROBOT = PLATFORMER_ENEMY_TYPES.robot;
+const CAR_ROOF_HEIGHT = 2;
+const ABOVE_ROBOT_HEIGHT = 4.5;
+
+function startWithRobot(robotOverrides = {}, playerX = 5) {
+  const robot = { id: 'robo1', type: 'robot', x: 30, y: GROUND_TOP, facing: -1, visible: true, ...robotOverrides };
+  startPlatformerLevel(buildPlatformerLevel({ enemies: [robot], player: { actorId: 'ela', x: playerX, y: GROUND_TOP, facing: 1 } }));
+}
+
+describe('platformer robot', () => {
+  beforeEach(() => startWithRobot());
+
+  it('is much taller than the player and has more life than the caterpillar', () => {
+    expect(ROBOT.height).toBeGreaterThan(getPlatformerPlayer().height * 3);
+    expect(ROBOT.maxLife).toBeGreaterThan(CATERPILLAR.maxLife);
+    expect(getEnemy().life).toBe(ROBOT.maxLife);
+  });
+
+  it('walks toward the player at its own speed and faces them', () => {
+    engageEnemy();
+    updatePlatformerEnemies(FRAME_SECONDS);
+    expect(getEnemy().x).toBeCloseTo(30 - ROBOT.speed * FRAME_SECONDS, PRECISION_DIGITS);
+    expect(getEnemy().facing).toBe(-1);
+    expect(getEnemy().moving).toBe(true);
+  });
+
+  it('reaches a player that stays still', () => {
+    engageEnemy();
+    const secondsToReach = (30 - 5) / ROBOT.speed + 1;
+    for (let elapsed = 0; elapsed < secondsToReach; elapsed += FRAME_SECONDS) {
+      updatePlatformerEnemies(FRAME_SECONDS);
+    }
+    expect(Math.abs(getEnemy().x - getPlatformerPlayer().x)).toBeLessThanOrEqual(ROBOT.stopDistance);
+  });
+
+  it('starts chasing when the player is inside its aggro range', () => {
+    updatePlatformerEnemies(FRAME_SECONDS);
+    expect(getEnemy().state).toBe(ENEMY_STATES.chasing);
+  });
+
+  it('hurts the player on contact with its own damage', () => {
+    startWithRobot({ x: 5 }, 5);
+    engageEnemy();
+    tickPlatformerDamageTimers(ROBOT.attackCooldown);
+    updatePlatformerEnemies(ROBOT.attackCooldown);
+    expect(getPlatformerPlayer().life).toBe(PLAYER_MAX_LIFE - ROBOT.damage);
+  });
+
+  it('hurts a player standing on a car roof next to it', () => {
+    startWithRobot({ x: 5 }, 5);
+    getPlatformerPlayer().y = GROUND_TOP + CAR_ROOF_HEIGHT;
+    engageEnemy();
+    updatePlatformerEnemies(ROBOT.attackCooldown);
+    expect(getPlatformerPlayer().life).toBe(PLAYER_MAX_LIFE - ROBOT.damage);
+  });
+
+  it('does not hurt a player who jumps above its head', () => {
+    startWithRobot({ x: 5 }, 5);
+    getPlatformerPlayer().y = GROUND_TOP + ABOVE_ROBOT_HEIGHT;
+    engageEnemy();
+    updatePlatformerEnemies(ROBOT.attackCooldown * 2);
+    expect(getPlatformerPlayer().life).toBe(PLAYER_MAX_LIFE);
+  });
+
+  it('collapses instead of falling when it is defeated', () => {
+    damagePlatformerEnemy(getEnemy(), ROBOT.maxLife);
+    expect(getEnemy().state).toBe(ENEMY_STATES.defeated);
+    expect(getEnemy().animation.name).toBe('collapse');
+    expect(getEnemy().animation.seconds).toBe(ROBOT.defeatSeconds);
+  });
+
+  it('keeps the caterpillar falling when it is defeated', () => {
+    startWith();
+    damagePlatformerEnemy(getEnemy(), CATERPILLAR.maxLife);
+    expect(getEnemy().animation.name).toBe(CATERPILLAR.defeatAnimation);
+    expect(getEnemy().animation.seconds).toBe(CATERPILLAR.defeatSeconds);
+  });
+});

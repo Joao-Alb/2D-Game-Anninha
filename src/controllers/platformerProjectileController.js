@@ -1,6 +1,6 @@
 import { PLATFORMER_WEAPONS, MAX_ALIVE_PROJECTILES, PROJECTILE_MAX_STEP } from '../config/platformer/weapons.js';
 import { getPlatformerPlayer, getPlatformerWeaponId } from './platformerLevelController.js';
-import { getMapColumns, isSolidAt } from './platformerMapController.js';
+import { getMapColumns, isShotBlockedAt } from './platformerMapController.js';
 import { getPlatformerEnemies, canPlatformerEnemyBeHit, damagePlatformerEnemy } from './platformerEnemyController.js';
 import { doBoxesOverlap } from './platformerCollisionController.js';
 
@@ -60,7 +60,7 @@ function isProjectileBlocked(projectile, weapon) {
   return (
     projectile.travelled >= weapon.maxDistance ||
     isOutOfWorld(projectile) ||
-    isSolidAt(Math.floor(projectile.x), Math.floor(projectile.y))
+    isShotBlockedAt(Math.floor(projectile.x), Math.floor(projectile.y))
   );
 }
 
