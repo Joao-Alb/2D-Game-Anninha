@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { loadPlatformerMap, getMapColumns, isSolidAt, isBodyInHazard } from '../../src/controllers/platformerMapController.js';
+import { loadPlatformerMap, getMapColumns, isSolidAt, isShotBlockedAt, isBodyInHazard } from '../../src/controllers/platformerMapController.js';
 import { FALL_LIMIT_Y } from '../../src/config/platformer/physics.js';
 import { TEST_LEGEND, MAP_COLUMNS, GROUND_TOP, buildMapRows, buildBody } from '../helpers/platformerFixtures.js';
 
@@ -38,6 +38,34 @@ describe('platformer map solidity', () => {
   it('treats columns outside the map as solid', () => {
     expect(isSolidAt(-1, GROUND_TOP)).toBe(true);
     expect(isSolidAt(MAP_COLUMNS, GROUND_TOP)).toBe(true);
+  });
+});
+
+describe('platformer map shots', () => {
+  const LEGEND_WITH_CAR = { ...TEST_LEGEND, c: { tileIndex: null, solid: true, shotsPass: true } };
+  const CAR_COLUMN = 8;
+
+  beforeEach(() => {
+    const rows = buildMapRows().map((row, index) => (index === 5 ? `${row.slice(0, CAR_COLUMN)}c${row.slice(CAR_COLUMN + 1)}` : row));
+    loadPlatformerMap({ rows, legend: LEGEND_WITH_CAR });
+  });
+
+  it('blocks shots with ground tiles', () => {
+    expect(isShotBlockedAt(SOLID_COLUMN, BOTTOM_ROW)).toBe(true);
+  });
+
+  it('lets shots pass through a solid block marked to let them pass', () => {
+    expect(isSolidAt(CAR_COLUMN, GROUND_TOP)).toBe(true);
+    expect(isShotBlockedAt(CAR_COLUMN, GROUND_TOP)).toBe(false);
+  });
+
+  it('does not block shots in the air', () => {
+    expect(isShotBlockedAt(SOLID_COLUMN, GROUND_TOP + 2)).toBe(false);
+  });
+
+  it('blocks shots outside the map columns', () => {
+    expect(isShotBlockedAt(-1, GROUND_TOP)).toBe(true);
+    expect(isShotBlockedAt(MAP_COLUMNS, GROUND_TOP)).toBe(true);
   });
 });
 

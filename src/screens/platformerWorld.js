@@ -8,11 +8,13 @@ import { createPropMesh, updatePropMesh } from '../objects/propMesh.js';
 import { createLightGlow, updateLightGlow } from '../objects/lightGlow.js';
 import { createPlatformerActorMesh, updatePlatformerActorMesh } from '../objects/platformerActorMesh.js';
 import { createCaterpillarMesh, updateCaterpillarMesh } from '../objects/caterpillarMesh.js';
-import { createSkewerPool, updateSkewerPool } from '../objects/skewerPool.js';
+import { createRobotMesh, updateRobotMesh } from '../objects/robotMesh.js';
+import { createProjectilePool, updateProjectilePool } from '../objects/projectilePool.js';
 import { getSpriteDrawing } from '../controllers/platformerArtController.js';
 import { getPlatformerTileMap, getMapColumns } from '../controllers/platformerMapController.js';
 import { getPlatformerActors, getPlatformerActorById } from '../controllers/platformerLevelController.js';
-import { getPlatformerProjectiles } from '../controllers/platformerProjectileController.js';
+import { getPlatformerEnemyType } from '../controllers/platformerEnemyController.js';
+import { getPlatformerProjectiles, getPlatformerWeapon } from '../controllers/platformerProjectileController.js';
 import { getPlatformerHitTint, getPlatformerActorOpacity } from '../controllers/platformerFeedbackController.js';
 import { getPlatformerCameraX } from '../controllers/platformerCameraController.js';
 import { getFlameFrameIndex, getGlowFlicker } from '../controllers/platformerAmbientController.js';
@@ -26,11 +28,17 @@ const ACTOR_BUILDERS = {
     const caterpillar = createCaterpillarMesh(actor, context.drawings, context.resourceCache);
     return { mesh: caterpillar.group, object: caterpillar };
   },
+  robot: (actor, context) => {
+    const { spriteIds } = getPlatformerEnemyType(actor);
+    const robot = createRobotMesh(actor, spriteIds, context.drawings, context.resourceCache);
+    return { mesh: robot.group, object: robot };
+  },
 };
 
 const ACTOR_UPDATERS = {
   atlas: (entry, actor) => updatePlatformerActorMesh(entry.mesh, actor, getPlatformerHitTint(actor), getPlatformerActorOpacity(actor)),
   caterpillar: (entry, actor) => updateCaterpillarMesh(entry.object, actor, getPlatformerHitTint(actor)),
+  robot: (entry, actor) => updateRobotMesh(entry.object, actor, getPlatformerHitTint(actor)),
 };
 
 function drawingsOfLevel(spriteIds) {
@@ -63,9 +71,10 @@ export function buildPlatformerWorld(level, textures, spriteIds, resourceCache) 
   const backdrop = addBackdrop(scene, level, drawings, resourceCache);
   scene.add(createTileMapMesh(getPlatformerTileMap().tiles, PIXEL_ATLASES.tiles, textures.tiles, resourceCache));
   const actors = addActors(scene, { textures, drawings, resourceCache });
-  const skewerPool = createSkewerPool(drawings.skewer, MAX_ALIVE_PROJECTILES, resourceCache);
-  scene.add(skewerPool.group);
-  return { scene, ...backdrop, actors, skewerPool };
+  const { spriteId } = getPlatformerWeapon();
+  const projectilePool = createProjectilePool(spriteId, drawings[spriteId], MAX_ALIVE_PROJECTILES, resourceCache);
+  scene.add(projectilePool.group);
+  return { scene, ...backdrop, actors, projectilePool };
 }
 
 export function applyPlatformerWorld(world) {
@@ -74,5 +83,5 @@ export function applyPlatformerWorld(world) {
   world.props.forEach((prop) => updatePropMesh(prop, getFlameFrameIndex(prop.frames.length)));
   world.glows.forEach((glow) => updateLightGlow(glow, getGlowFlicker()));
   world.actors.forEach((entry) => ACTOR_UPDATERS[entry.kind](entry, getPlatformerActorById(entry.id)));
-  updateSkewerPool(world.skewerPool, getPlatformerProjectiles());
+  updateProjectilePool(world.projectilePool, getPlatformerProjectiles());
 }

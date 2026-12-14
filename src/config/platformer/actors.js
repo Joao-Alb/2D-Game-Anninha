@@ -28,4 +28,5 @@ export const ACTOR_MESH_KINDS = {
   ela: 'atlas',
   eu: 'atlas',
   taturana: 'caterpillar',
+  robo: 'robot',
 };

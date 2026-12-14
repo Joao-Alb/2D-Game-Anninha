@@ -8,6 +8,8 @@ const LEGEND = {
   G: { tileIndex: 1, solid: true },
   W: { tileIndex: 33, hazard: true },
   f: { tileIndex: 106 },
+  c: { tileIndex: null, solid: true, shotsPass: true },
+  h: { tileIndex: null, hazard: true },
 };
 
 describe('toTileMap', () => {
@@ -64,5 +66,24 @@ describe('toTileMap', () => {
     const tileMap = toTileMap(['G', 'GGGG', 'GG'], LEGEND);
     expect(tileMap.columns).toBe(4);
     expect(tileMap.tiles).toHaveLength(7);
+  });
+
+  it('keeps a solid entry without a tile index as an invisible block', () => {
+    const tileMap = toTileMap(['c'], LEGEND);
+    expect(tileMap.tiles).toHaveLength(1);
+    expect(tileMap.tiles[0].tileIndex).toBeNull();
+    expect(tileMap.tiles[0].solid).toBe(true);
+  });
+
+  it('keeps a hazard entry without a tile index as an invisible hazard', () => {
+    const tileMap = toTileMap(['h'], LEGEND);
+    expect(tileMap.tiles).toHaveLength(1);
+    expect(tileMap.tiles[0].hazard).toBe(true);
+  });
+
+  it('copies the shots pass flag and defaults it to false', () => {
+    const [invisibleBlock, ground] = toTileMap(['cG'], LEGEND).tiles;
+    expect(invisibleBlock.shotsPass).toBe(true);
+    expect(ground.shotsPass).toBe(false);
   });
 });

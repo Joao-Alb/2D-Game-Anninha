@@ -45,7 +45,8 @@ function createTileGeometry(tiles, atlas, texture) {
 }
 
 export function createTileMapMesh(tiles, atlas, texture, resourceCache) {
-  const geometry = resourceCache.getOrCreate('tileMap:geometry', () => createTileGeometry(tiles, atlas, texture));
+  const drawnTiles = tiles.filter((tile) => tile.tileIndex !== null);
+  const geometry = resourceCache.getOrCreate('tileMap:geometry', () => createTileGeometry(drawnTiles, atlas, texture));
   const material = resourceCache.getOrCreate('tileMap:material', () => createSpriteMaterial(texture, NIGHT_TILE_TINT));
   const mesh = new THREE.Mesh(geometry, material);
   mesh.renderOrder = RENDER_ORDER.tiles;

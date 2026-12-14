@@ -2,8 +2,6 @@ import { ACTOR_ROLES } from '../config/actors.js';
 import { ENEMY_STATES } from '../config/enemyTypes.js';
 import { ENEMY_INVULNERABLE_SECONDS } from '../config/combat.js';
 import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
-import { PLATFORMER_ANIMATIONS } from '../config/platformer/animation.js';
-import { DEFEAT_FALL_SECONDS } from '../config/actorAnimation.js';
 import { getPlatformerActors, getPlatformerPlayer } from './platformerLevelController.js';
 import { applyDamage, isAlive } from './damageController.js';
 import { damagePlatformerPlayer } from './platformerPlayerController.js';
@@ -41,7 +39,8 @@ function markDefeated(enemy) {
   }
   enemy.state = ENEMY_STATES.defeated;
   enemy.moving = false;
-  startPlatformerAnimation(enemy, PLATFORMER_ANIMATIONS.fall, DEFEAT_FALL_SECONDS);
+  const enemyType = getPlatformerEnemyType(enemy);
+  startPlatformerAnimation(enemy, enemyType.defeatAnimation, enemyType.defeatSeconds);
 }
 
 export function damagePlatformerEnemy(enemy, amount) {
@@ -62,7 +61,7 @@ function updateIdleEnemy(enemy, player) {
   }
 }
 
-function crawlToward(enemy, player, delta) {
+function walkToward(enemy, player, delta) {
   const enemyType = getPlatformerEnemyType(enemy);
   const offset = player.x - enemy.x;
   enemy.moving = Math.abs(offset) > enemyType.stopDistance;
@@ -83,7 +82,7 @@ function attackIfTouching(enemy, player) {
 }
 
 function updateChasingEnemy(enemy, player, delta) {
-  crawlToward(enemy, player, delta);
+  walkToward(enemy, player, delta);
   attackIfTouching(enemy, player);
 }
 
