@@ -6,6 +6,8 @@ Contexto da história, fases e pendências: `ROTEIRO.md` (ler só ao trabalhar e
 
 Como escrever fases, cutscenes e gatilhos só com dados: `docs/COMO-CRIAR-FASE.md` (ler antes de criar ou alterar conteúdo de fase).
 
+Retomar o trabalho em outra máquina (estado atual, próximos passos, regras combinadas, memória): `docs/contexto/CONTINUAR.md`.
+
 ## Objetivo técnico
 
 Construir um **motor de jogo guiado por dados**, funcional e escalável para diferentes histórias, cenários e cutscenes. Adicionar uma fase ou cutscene nova = escrever DADOS em `src/config/platformer/`, sem mexer em controllers, screens ou objects (salvo um tipo novo de inimigo, de arma ou de passo de cutscene).

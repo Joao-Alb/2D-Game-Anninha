@@ -1,0 +1,4 @@
+- [Backend dev, sem conhecimento de front](user-backend-dev.md) — explicar front por analogia às 6 camadas; padrão front em skill global
+- [Jogo de aniversário ann-ani-2026](project-jogo-aniversario.md) — contexto, prazos (pronto 20/12), conflitos com a skill e plano de 5 tasks; roteiro em roteiro-original.md
+- [NUNCA git worktree](feedback-git-no-worktree.md) — nem isolation worktree em agentes; branches/commits liberados
+- [Autonomia no ann-ani-2026](feedback-autonomia.md) — tocar sozinho, sem perguntas bobas; foco em motor genérico data-driven com cutscenes
