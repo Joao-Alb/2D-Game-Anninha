@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RENDER_ORDER, NIGHT_TILE_TINT } from '../config/platformer/view.js';
+import { RENDER_ORDER } from '../config/platformer/view.js';
 import { getAtlasFrameUv } from './atlasUv.js';
 import { createSpriteMaterial } from './spriteMaterial.js';
 
@@ -44,10 +44,10 @@ function createTileGeometry(tiles, atlas, texture) {
   return geometry;
 }
 
-export function createTileMapMesh(tiles, atlas, texture, resourceCache) {
+export function createTileMapMesh(tiles, atlas, texture, tint, resourceCache) {
   const drawnTiles = tiles.filter((tile) => tile.tileIndex !== null);
   const geometry = resourceCache.getOrCreate('tileMap:geometry', () => createTileGeometry(drawnTiles, atlas, texture));
-  const material = resourceCache.getOrCreate('tileMap:material', () => createSpriteMaterial(texture, NIGHT_TILE_TINT));
+  const material = resourceCache.getOrCreate('tileMap:material', () => createSpriteMaterial(texture, tint));
   const mesh = new THREE.Mesh(geometry, material);
   mesh.renderOrder = RENDER_ORDER.tiles;
   return mesh;

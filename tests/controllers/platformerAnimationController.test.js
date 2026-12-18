@@ -4,10 +4,13 @@ import {
   startPlatformerAnimation,
   isPlatformerAnimationAvailable,
   getPlatformerStepBob,
+  getPlatformerStepLook,
+  isPlatformerPoseAvailable,
 } from '../../src/controllers/platformerAnimationController.js';
 import { startPlatformerLevel, getPlatformerActorById, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
 import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../../src/config/platformer/actors.js';
-import { DEFAULT_STEP_BOB_HEIGHT, HOP_HEIGHT, SHAKE_DISTANCE, AIR_JUMP_SPIN_SECONDS, COLLAPSE_ANGLE, COLLAPSE_BLINK_START } from '../../src/config/platformer/animation.js';
+import { DRAWN_ACTORS } from '../../src/config/platformer/actors.js';
+import { POSE_TRANSITION_SECONDS, SITTING_SCALE_Y, SITTING_SCALE_X, DEFAULT_STEP_BOB_HEIGHT, HOP_HEIGHT, SHAKE_DISTANCE, AIR_JUMP_SPIN_SECONDS, COLLAPSE_ANGLE, COLLAPSE_BLINK_START } from '../../src/config/platformer/animation.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import { buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
 
@@ -285,5 +288,89 @@ describe('platformer air jump spin', () => {
     updatePlatformerAnimations(0.1);
     expect(player.rotation).toBe(0);
     expect(player.animation).toBeNull();
+  });
+});
+
+describe('platformer poses', () => {
+  const HALF = 0.5;
+
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel()));
+
+  it('knows the supported poses', () => {
+    expect(isPlatformerPoseAvailable('standing')).toBe(true);
+    expect(isPlatformerPoseAvailable('sitting')).toBe(true);
+    expect(isPlatformerPoseAvailable('flying')).toBe(false);
+  });
+
+  it('squashes the actor gradually while it sits down', () => {
+    const player = getPlatformerPlayer();
+    player.pose = 'sitting';
+    updatePlatformerAnimations(POSE_TRANSITION_SECONDS * HALF);
+    expect(player.poseAmount).toBeCloseTo(HALF, 5);
+    expect(player.scaleY).toBeLessThan(1);
+    expect(player.scaleY).toBeGreaterThan(SITTING_SCALE_Y);
+  });
+
+  it('ends with the full sitting size and keeps it there', () => {
+    const player = getPlatformerPlayer();
+    player.pose = 'sitting';
+    updatePlatformerAnimations(POSE_TRANSITION_SECONDS * 2);
+    updatePlatformerAnimations(POSE_TRANSITION_SECONDS);
+    expect(player.poseAmount).toBe(1);
+    expect(player.scaleY).toBeCloseTo(SITTING_SCALE_Y, 5);
+    expect(player.scaleX).toBeCloseTo(SITTING_SCALE_X, 5);
+  });
+
+  it('goes back to normal size when it stands up again', () => {
+    const player = getPlatformerPlayer();
+    player.pose = 'sitting';
+    updatePlatformerAnimations(POSE_TRANSITION_SECONDS);
+    player.pose = 'standing';
+    updatePlatformerAnimations(POSE_TRANSITION_SECONDS);
+    expect(player.poseAmount).toBe(0);
+    expect(player.scaleX).toBe(1);
+    expect(player.scaleY).toBe(1);
+  });
+
+  it('does not change the size of an actor that stays standing', () => {
+    const companion = getPlatformerActorById('eu1');
+    updatePlatformerAnimations(POSE_TRANSITION_SECONDS);
+    expect(companion.scaleX).toBe(1);
+    expect(companion.scaleY).toBe(1);
+  });
+});
+
+describe('drawn npc step frames', () => {
+  const NPC = { id: 'senhora1', actorId: 'senhora', x: 12, y: GROUND_TOP, facing: 1, visible: true };
+  const WOMAN_STEP_SECONDS = DRAWN_ACTORS.senhora.stepSeconds;
+
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel({ npcs: [NPC] })));
+
+  it('takes the step look of a drawn npc and of an enemy type, and nothing for the player', () => {
+    expect(getPlatformerStepLook(getPlatformerActorById('senhora1'))).toBe(DRAWN_ACTORS.senhora);
+    expect(getPlatformerStepLook(getPlatformerActorById('taturana1'))).toBe(PLATFORMER_ENEMY_TYPES.caterpillar);
+    expect(getPlatformerStepLook(getPlatformerPlayer())).toBeUndefined();
+  });
+
+  it('starts on the first step frame and alternates the frame while the npc walks', () => {
+    const woman = getPlatformerActorById('senhora1');
+    updatePlatformerAnimations(0.1);
+    expect(woman.frameIndex).toBe(0);
+    woman.moving = true;
+    const seen = [];
+    for (let step = 0; step < DRAWN_ACTORS.senhora.spriteIds.length * 2; step += 1) {
+      updatePlatformerAnimations(WOMAN_STEP_SECONDS);
+      seen.push(woman.frameIndex);
+    }
+    expect(seen).toEqual([1, 0, 1, 0]);
+  });
+
+  it('bobs the walking npc and not the standing one', () => {
+    const woman = getPlatformerActorById('senhora1');
+    woman.moving = true;
+    woman.walkCycleTime = WOMAN_STEP_SECONDS / 2;
+    expect(getPlatformerStepBob(woman)).toBeCloseTo(DRAWN_ACTORS.senhora.stepBobHeight, 5);
+    woman.moving = false;
+    expect(getPlatformerStepBob(woman)).toBe(0);
   });
 });

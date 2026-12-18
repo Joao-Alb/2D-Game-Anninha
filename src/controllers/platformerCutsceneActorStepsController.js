@@ -2,7 +2,12 @@ import { DEFAULT_ANIMATION_SECONDS } from '../config/platformer/animation.js';
 import { CUTSCENE_WALK_SPEED } from '../config/cutscene.js';
 import { hasActorId } from './platformerStepChecksController.js';
 import { getPlatformerActorByReference } from './platformerLevelController.js';
-import { startPlatformerAnimation, isPlatformerAnimationAvailable } from './platformerAnimationController.js';
+import {
+  startPlatformerAnimation,
+  isPlatformerAnimationAvailable,
+  isPlatformerPoseAvailable,
+} from './platformerAnimationController.js';
+import { hasLifeBar, restoreLife } from './damageController.js';
 
 function getStepActor(step) {
   return getPlatformerActorByReference(step.actorId);
@@ -56,6 +61,17 @@ function applyVisibility(step) {
   getStepActor(step).visible = step.visible;
 }
 
+function applyPose(step) {
+  getStepActor(step).pose = step.pose;
+}
+
+function applyRestoreLife(step) {
+  const actor = getPlatformerActorByReference(step.target);
+  if (hasLifeBar(actor)) {
+    restoreLife(actor);
+  }
+}
+
 function getAnimationSeconds(step) {
   return step.seconds ?? DEFAULT_ANIMATION_SECONDS;
 }
@@ -96,6 +112,16 @@ export const PLATFORMER_ACTOR_STEPS = {
   setVisible: {
     isValid: (step) => hasActorId(step) && typeof step.visible === 'boolean',
     start: applyVisibility,
+    update: alwaysFinished,
+  },
+  setPose: {
+    isValid: (step) => hasActorId(step) && isPlatformerPoseAvailable(step.pose),
+    start: applyPose,
+    update: alwaysFinished,
+  },
+  restoreLife: {
+    isValid: (step) => typeof step.target === 'string',
+    start: applyRestoreLife,
     update: alwaysFinished,
   },
   teleport: {

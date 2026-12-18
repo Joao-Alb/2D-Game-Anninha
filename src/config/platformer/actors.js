@@ -1,5 +1,6 @@
 import { PIXEL_ATLASES } from './atlas.js';
 import { TILE_PIXELS } from './view.js';
+import { ANDEAN_WOMAN_STEP_SECONDS, ANDEAN_WOMAN_STEP_BOB_HEIGHT } from './animation.js';
 
 const CHARACTER_SPRITE_TILES = {
   width: PIXEL_ATLASES.characters.tileWidth / TILE_PIXELS,
@@ -27,6 +28,14 @@ export const PLATFORMER_ACTORS = {
   },
 };
 
+export const DRAWN_ACTORS = {
+  senhora: {
+    spriteIds: ['andeanWomanStepA', 'andeanWomanStepB'],
+    stepSeconds: ANDEAN_WOMAN_STEP_SECONDS,
+    stepBobHeight: ANDEAN_WOMAN_STEP_BOB_HEIGHT,
+  },
+};
+
 export const WALK_FRAME_SECONDS = 0.14;
 export const FACING_RIGHT = 1;
 
@@ -37,6 +46,8 @@ export const ACTOR_MESH_KINDS = {
   taturana: 'caterpillar',
   robo: 'stepped',
   bandido: 'stepped',
+  amaru: 'serpent',
+  senhora: 'stepped',
 };
 
 export const PLAYER_ID = 'player';
@@ -55,4 +66,6 @@ export const ACTOR_NAME_KEYS = {
   robo: 'robotName',
   taturana: 'caterpillarName',
   bandido: 'banditName',
+  amaru: 'amaruName',
+  senhora: 'andeanWomanName',
 };

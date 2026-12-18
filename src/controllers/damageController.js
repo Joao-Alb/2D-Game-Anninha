@@ -4,6 +4,14 @@ export function isAlive(actor) {
   return actor.life > 0;
 }
 
+export function hasLifeBar(actor) {
+  return Number.isFinite(actor.maxLife);
+}
+
+export function restoreLife(actor) {
+  actor.life = actor.maxLife;
+}
+
 export function getLifeRatio(actor) {
   return actor.life / actor.maxLife;
 }

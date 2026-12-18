@@ -26,6 +26,7 @@ import {
 } from './platformerCutsceneController.js';
 import { resetPlatformerTriggers, takeFiredPlatformerTrigger } from './platformerTriggerController.js';
 import { updatePlatformerPlayer } from './platformerPlayerController.js';
+import { updatePlatformerThinAir } from './platformerThinAirController.js';
 import { updatePlatformerCompanions, settleActorsOnGround } from './platformerCompanionController.js';
 import { updatePlatformerCombat, tickPlatformerDamageTimers } from './platformerCombatController.js';
 import { getPlatformerPlayer } from './platformerLevelController.js';
@@ -124,6 +125,7 @@ function resolveLevelOutcome() {
 
 function updatePlaying(delta) {
   updatePlatformerPlayer(delta);
+  updatePlatformerThinAir(delta);
   updatePlatformerCombat(delta);
   updatePlatformerCompanions(delta);
   resolveLevelOutcome();

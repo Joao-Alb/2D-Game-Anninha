@@ -9,12 +9,18 @@ import { getSpriteDrawing } from '../../src/controllers/platformerArtController.
 import { LEVEL1_MAP_ROWS } from '../../src/config/platformer/levels/level1Map.js';
 import { LEVEL2_MAP_ROWS } from '../../src/config/platformer/levels/level2Map.js';
 import { LEVEL3_MAP_ROWS } from '../../src/config/platformer/levels/level3Map.js';
+import { BANDIT_IDS as LEVEL3_BANDIT_IDS } from '../../src/config/platformer/levels/level3Cast.js';
 import { TILE_PIXELS } from '../../src/config/platformer/view.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import { PLATFORMER_ANIMATIONS } from '../../src/config/platformer/animation.js';
 import { PIXEL_ATLASES } from '../../src/config/platformer/atlas.js';
 import { PLAYER_BODY_SIZE } from '../../src/config/platformer/physics.js';
 import { PLATFORMER_WEAPONS } from '../../src/config/platformer/weapons.js';
+
+const SCREEN_WIDTH_TILES = 24;
+const MIN_SCREENS_WIDE = 3;
+const MAX_SCREENS_WIDE = 4;
+const MAX_WIDTH_MARGIN_TILES = 4;
 
 function findLevel(levelId) {
   return PLATFORMER_LEVELS.find((candidate) => candidate.id === levelId);
@@ -25,8 +31,8 @@ describe('every platformer level of the game', () => {
     expect(PLATFORMER_LEVELS.length).toBeGreaterThan(0);
   });
 
-  it('plays level 1, then level 2 and then level 3', () => {
-    expect(PLATFORMER_LEVELS.map((level) => level.id)).toEqual(['level1', 'level2', 'level3']);
+  it('plays level 1, then level 2, then level 3 and then level 4', () => {
+    expect(PLATFORMER_LEVELS.map((level) => level.id)).toEqual(['level1', 'level2', 'level3', 'level4']);
   });
 
   PLATFORMER_LEVELS.forEach((level) => {
@@ -143,10 +149,9 @@ describe('platformer level 1', () => {
   });
 
   it('is between three and four screens wide', () => {
-    const screenWidthInTiles = 24;
     const columns = LEVEL1_MAP_ROWS[0].length;
-    expect(columns).toBeGreaterThanOrEqual(screenWidthInTiles * 3);
-    expect(columns).toBeLessThanOrEqual(screenWidthInTiles * 4 + 4);
+    expect(columns).toBeGreaterThanOrEqual(SCREEN_WIDTH_TILES * MIN_SCREENS_WIDE);
+    expect(columns).toBeLessThanOrEqual(SCREEN_WIDTH_TILES * MAX_SCREENS_WIDE + MAX_WIDTH_MARGIN_TILES);
   });
 
   it('has an invisible solid block under every car, the van and the kiosk', () => {
@@ -192,8 +197,9 @@ const LEVEL3_CAR_PROP_PATTERN = /^car/;
 const LEVEL3_BUS_STOP_ROOF_ROW_ABOVE_GROUND = 5;
 const LEVEL3_ARENA_FIRST_COLUMN = 64;
 const LEVEL3_SCRIPT_LINES = 9;
+const LEVEL3_MIN_CAR_COUNT = 4;
+const LEVEL3_MAX_BANDIT_SIZE_RATIO = 1.5;
 const LEVEL3_INTRO_NARRATIONS = 3;
-const LEVEL3_BANDIT_IDS = ['bandido1', 'bandido2', 'bandido3', 'bandido4', 'bandido5'];
 const LEVEL3_SHOW_HALF_WIDTH_TILES = 7;
 
 function isLevel3SolidAt(column, rowAboveGround) {
@@ -255,15 +261,14 @@ describe('platformer level 3', () => {
   });
 
   it('is between three and four screens wide', () => {
-    const screenWidthInTiles = 24;
     const columns = LEVEL3_MAP_ROWS[0].length;
-    expect(columns).toBeGreaterThanOrEqual(screenWidthInTiles * 3);
-    expect(columns).toBeLessThanOrEqual(screenWidthInTiles * 4 + 4);
+    expect(columns).toBeGreaterThanOrEqual(SCREEN_WIDTH_TILES * MIN_SCREENS_WIDE);
+    expect(columns).toBeLessThanOrEqual(SCREEN_WIDTH_TILES * MAX_SCREENS_WIDE + MAX_WIDTH_MARGIN_TILES);
   });
 
   it('has an invisible solid block of two tiles under every parked car', () => {
     const cars = findLevel('level3').props.filter((prop) => LEVEL3_CAR_PROP_PATTERN.test(prop.id));
-    expect(cars.length).toBeGreaterThanOrEqual(4);
+    expect(cars.length).toBeGreaterThanOrEqual(LEVEL3_MIN_CAR_COUNT);
     cars.forEach((car) => {
       getPropColumns(car).forEach((column) => {
         expect(isLevel3SolidAt(column, FIRST_ROW_ABOVE_GROUND)).toBe(true);
@@ -328,11 +333,11 @@ describe('platformer level 3', () => {
   it('makes the bandit about the size of the player, a little taller', () => {
     const bandit = PLATFORMER_ENEMY_TYPES.bandit;
     expect(bandit.height).toBeGreaterThan(PLAYER_BODY_SIZE.height);
-    expect(bandit.height).toBeLessThan(PLAYER_BODY_SIZE.height * 1.5);
-    expect(bandit.width).toBeLessThan(PLAYER_BODY_SIZE.width * 1.5);
+    expect(bandit.height).toBeLessThan(PLAYER_BODY_SIZE.height * LEVEL3_MAX_BANDIT_SIZE_RATIO);
+    expect(bandit.width).toBeLessThan(PLAYER_BODY_SIZE.width * LEVEL3_MAX_BANDIT_SIZE_RATIO);
     const frame = getSpriteDrawing('banditStepA');
     expect(frame.height).toBeGreaterThan(PIXEL_ATLASES.characters.tileHeight);
-    expect(frame.height).toBeLessThan(PIXEL_ATLASES.characters.tileHeight * 1.5);
+    expect(frame.height).toBeLessThan(PIXEL_ATLASES.characters.tileHeight * LEVEL3_MAX_BANDIT_SIZE_RATIO);
   });
 
   it('keeps the bandits weak: they die with two pistol shots and fall like the caterpillar', () => {

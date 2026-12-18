@@ -59,3 +59,15 @@ describe('platformer level npcs', () => {
     expect(npcs[0].life).toBeUndefined();
   });
 });
+
+describe('platformer actors start standing', () => {
+  it('starts every actor with normal size and the standing pose', () => {
+    startPlatformerLevel(buildPlatformerLevel({ npcs: [buildNpcSpawn()] }));
+    getPlatformerActors().forEach((actor) => {
+      expect(actor.pose).toBe('standing');
+      expect(actor.poseAmount).toBe(0);
+      expect(actor.scaleX).toBe(1);
+      expect(actor.scaleY).toBe(1);
+    });
+  });
+});

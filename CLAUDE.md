@@ -29,7 +29,7 @@ camadas config → main.js → screens/objects → controllers → repositories/
 | Atores (ela, eu): quadros do atlas, papéis, nomes | `src/config/platformer/actors.js` |
 | Tipos de inimigo (vida, velocidade, dano, animação de derrota), armas, animações | `src/config/platformer/enemyTypes.js`, `weapons.js`, `animation.js` |
 | Física, câmera, ordem de desenho, atlas | `src/config/platformer/physics.js`, `view.js`, `atlas.js` |
-| Desenhos em dados (casa, banco, taturana, robô, bandido, carros, telona, casa de show com palco, Doja Cat, ponto de ônibus, prédios, tiro da pistolinha, lua, mata, morros) | `src/config/platformer/sprites/` |
+| Desenhos em dados (casa, banco, taturana, robô, bandido, carros, telona, casa de show com palco, Doja Cat, ponto de ônibus, prédios, tiro da pistolinha, Amaru, senhora andina, alpacas, apachetas, placa do topo, pedrinha da funda, céu de dia, nuvens, picos nevados, montanha colorida, lua, mata, morros) | `src/config/platformer/sprites/` |
 | Arte pronta (Kenney, CC0) | `public/assets/pixel/` (`tiles.png`, `characters.png`) |
 | Textos pt-BR | `src/config/texts.js` |
 | Constantes gerais (vida, dano, controles, fluxo, cutscene, debug, feedback de dano) | `src/config/combat.js`, `controls.js`, `flow.js`, `cutscene.js`, `debug.js`, `damageFeedback.js`, `constants.js` |
@@ -46,7 +46,9 @@ camadas config → main.js → screens/objects → controllers → repositories/
 - **robo** (inimigo da fase 1) e **taturana** (inimigo da fase 2): desenhados como dados em `config/platformer/sprites/` (o robô em dois quadros de passo, montado pela malha genérica `src/objects/steppedEnemyMesh.js`; a taturana em cabeça e corpo).
 - **bandido** (cinco bandidinhos da fase 3, `bandido1` a `bandido5`): desenhados em dois quadros de passo em `sprites/banditSprites.js`, na mesma malha genérica `stepped` do robô; morrem com 2 tiros da pistolinha.
 - **Doja Cat** (cenário da fase 3): prop estático `dojaCatOnStage` (`sprites/dojaSprites.js`) em cima do palco `showStage` (`sprites/stageSprites.js`), dentro da casa de show `showVenue`.
-- Animações são procedurais, calculadas no controller (`platformerAnimationController`) e aplicadas no `objects/`: balançar, pular, girar, tombar, piscar.
+- **Amaru** (chefe da fase 4, serpente do arco-íris de duas cabeças): desenhado em `sprites/amaruSprites.js` (`amaruHead`, `amaruBody`) e montado pela malha `serpent` (`src/objects/serpentMesh.js`); morre com 60 tiros da funda (`sling`, a huaraca, tiro de pedrinha cinza).
+- **senhora** (figurante da fase 4, oferece a muña): ator desenhado como dados em `DRAWN_ACTORS` (`actors.js`), dois quadros de passo em `sprites/andeanWomanSprites.js`, escondida até a cutscene. **alpacas**, apachetas e a placa "VINICUNCA 5200 m" são `props` do cenário.
+- Animações são procedurais, calculadas no controller (`platformerAnimationController`) e aplicadas no `objects/`: balançar, pular, girar, tombar, piscar, sentar (`setPose`).
 - Trocar ou criar um personagem = dados em `src/config/platformer/` (atlas, quadros ou desenho em `sprites/`).
 
 ## Regras de trabalho

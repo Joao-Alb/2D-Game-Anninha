@@ -8,13 +8,14 @@ import { createPropMesh, updatePropMesh } from '../objects/propMesh.js';
 import { createLightGlow, updateLightGlow } from '../objects/lightGlow.js';
 import { createAtlasActor, updateAtlasActor } from '../objects/atlasActor.js';
 import { createCaterpillarMesh, updateCaterpillarMesh } from '../objects/caterpillarMesh.js';
+import { createSerpentMesh, updateSerpentMesh } from '../objects/serpentMesh.js';
 import { createSteppedEnemyMesh, updateSteppedEnemyMesh } from '../objects/steppedEnemyMesh.js';
 import { createProjectilePool, updateProjectilePool } from '../objects/projectilePool.js';
-import { getSpriteDrawing } from '../controllers/platformerArtController.js';
+import { getSpriteDrawing, getPlatformerTileTint } from '../controllers/platformerArtController.js';
 import { getPlatformerTileMap, getMapColumns } from '../controllers/platformerMapController.js';
 import { getPlatformerActors, getPlatformerActorById } from '../controllers/platformerLevelController.js';
+import { getPlatformerStepBob, getPlatformerStepLook } from '../controllers/platformerAnimationController.js';
 import { getPlatformerEnemyType } from '../controllers/platformerEnemyController.js';
-import { getPlatformerStepBob } from '../controllers/platformerAnimationController.js';
 import { getPlatformerProjectiles, getPlatformerWeapon } from '../controllers/platformerProjectileController.js';
 import { getPlatformerHitTint, getPlatformerActorOpacity } from '../controllers/platformerFeedbackController.js';
 import { getPlatformerCameraX } from '../controllers/platformerCameraController.js';
@@ -29,16 +30,22 @@ const ACTOR_BUILDERS = {
     const caterpillar = createCaterpillarMesh(actor, context.drawings, context.resourceCache);
     return { mesh: caterpillar.group, object: caterpillar };
   },
-  stepped: (actor, context) => {
+  serpent: (actor, context) => {
     const { spriteIds } = getPlatformerEnemyType(actor);
-    const enemy = createSteppedEnemyMesh(actor, spriteIds, context.drawings, context.resourceCache);
-    return { mesh: enemy.group, object: enemy };
+    const serpent = createSerpentMesh(actor, spriteIds, context.drawings, context.resourceCache);
+    return { mesh: serpent.group, object: serpent };
+  },
+  stepped: (actor, context) => {
+    const { spriteIds } = getPlatformerStepLook(actor);
+    const stepped = createSteppedEnemyMesh(actor, spriteIds, context.drawings, context.resourceCache);
+    return { mesh: stepped.group, object: stepped };
   },
 };
 
 const ACTOR_UPDATERS = {
   atlas: (entry, actor) => updateAtlasActor(entry.mesh, actor, getPlatformerHitTint(actor), getPlatformerActorOpacity(actor)),
   caterpillar: (entry, actor) => updateCaterpillarMesh(entry.object, actor, getPlatformerHitTint(actor)),
+  serpent: (entry, actor) => updateSerpentMesh(entry.object, actor, getPlatformerHitTint(actor)),
   stepped: (entry, actor) => updateSteppedEnemyMesh(entry.object, actor, getPlatformerHitTint(actor), getPlatformerStepBob(actor)),
 };
 
@@ -70,7 +77,14 @@ export function buildPlatformerWorld(level, textures, spriteIds, resourceCache) 
   scene.background = new THREE.Color(level.skyColor);
   const drawings = drawingsOfLevel(spriteIds);
   const backdrop = addBackdrop(scene, level, drawings, resourceCache);
-  scene.add(createTileMapMesh(getPlatformerTileMap().tiles, PIXEL_ATLASES.tiles, textures.tiles, resourceCache));
+  const tileMap = createTileMapMesh(
+    getPlatformerTileMap().tiles,
+    PIXEL_ATLASES.tiles,
+    textures.tiles,
+    getPlatformerTileTint(level),
+    resourceCache,
+  );
+  scene.add(tileMap);
   const actors = addActors(scene, { textures, drawings, resourceCache });
   const { spriteId } = getPlatformerWeapon();
   const projectilePool = createProjectilePool(spriteId, drawings[spriteId], MAX_ALIVE_PROJECTILES, resourceCache);

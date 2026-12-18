@@ -1,3 +1,5 @@
+import { glyphRects, getGlyphSlot, getTextWidth } from './pixelFont.js';
+
 const WALL = '#2a2050';
 const WALL_LIGHT = '#3a2d6a';
 const WALL_DARK = '#1a1436';
@@ -18,45 +20,23 @@ const MARQUEE_BORDER = 3;
 const MARQUEE_BULB_STEP = 12;
 const MARQUEE_TEXT = 'DOJA CAT';
 const LETTER_PIXEL = 3;
-const LETTER_COLUMNS = 5;
-const LETTER_WIDTH = LETTER_COLUMNS * LETTER_PIXEL;
-const LETTER_SLOT = LETTER_WIDTH + LETTER_PIXEL;
+const LETTER_SLOT = getGlyphSlot(LETTER_PIXEL);
 const LETTER_TOP = 22;
-const MARQUEE_TEXT_WIDTH = MARQUEE_TEXT.length * LETTER_SLOT - LETTER_PIXEL;
+const MARQUEE_TEXT_WIDTH = getTextWidth(MARQUEE_TEXT, LETTER_PIXEL);
 const LETTER_START_X = MARQUEE_X + Math.round((MARQUEE_WIDTH - MARQUEE_TEXT_WIDTH) / 2);
-
-const LETTER_GLYPHS = {
-  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
-  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-  J: ['....#', '....#', '....#', '....#', '#...#', '#...#', '.###.'],
-  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
-  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
-  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
-};
+const LETTER_SPACE = ' ';
 
 function bulbRow(startX, y, step, count) {
   return Array.from({ length: count }, (_, index) => [startX + index * step, y, 3, 2, BULB]);
 }
 
-function glyphRects(letter, x, color) {
-  const rects = [];
-  LETTER_GLYPHS[letter].forEach((glyphRow, rowIndex) => {
-    [...glyphRow].forEach((mark, columnIndex) => {
-      if (mark === '#') {
-        rects.push([x + columnIndex * LETTER_PIXEL, LETTER_TOP + rowIndex * LETTER_PIXEL, LETTER_PIXEL, LETTER_PIXEL, color]);
-      }
-    });
-  });
-  return rects;
-}
-
 function marqueeTextRects() {
   return [...MARQUEE_TEXT].flatMap((letter, index) => {
-    if (letter === ' ') {
+    if (letter === LETTER_SPACE) {
       return [];
     }
     const color = index % 2 === 0 ? PINK_LIGHT : CYAN;
-    return glyphRects(letter, LETTER_START_X + index * LETTER_SLOT, color);
+    return glyphRects(letter, LETTER_START_X + index * LETTER_SLOT, LETTER_TOP, LETTER_PIXEL, color);
   });
 }
 

@@ -21,6 +21,8 @@ vi.mock('../../src/config/platformer/levels/index.js', () => ({ PLATFORMER_LEVEL
 const FRAME_SECONDS = 0.05;
 const HUGE_FRAME_SECONDS = 10;
 const ENEMY_MAX_LIFE = PLATFORMER_ENEMY_TYPES.caterpillar.maxLife;
+const THIN_AIR = { lifeLossPerSecond: 5, minLife: 10 };
+const THIN_AIR_WAIT_SECONDS = 2;
 const SAY_ELA = { type: 'say', actorId: 'ela', textKey: 'level2ProposalElaNo' };
 
 function startFlow(levelOverrides = {}) {
@@ -62,6 +64,18 @@ describe('platformer level flow', () => {
     handlePlatformerCutsceneKey('Enter', false);
     runFrames(3);
     expect(getCurrentStage()).toBe(FLOW_STAGES.playing);
+  });
+
+  it('takes life with thin air only while playing and not during a cutscene', () => {
+    startFlow({ thinAir: THIN_AIR, cutscenes: { intro: [SAY_ELA] } });
+    runSeconds(THIN_AIR_WAIT_SECONDS);
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelIntro);
+    expect(getPlatformerPlayer().life).toBe(PLAYER_MAX_LIFE);
+    handlePlatformerCutsceneKey('Enter', false);
+    runFrames(3);
+    expect(getCurrentStage()).toBe(FLOW_STAGES.playing);
+    runSeconds(THIN_AIR_WAIT_SECONDS);
+    expect(getPlatformerPlayer().life).toBeLessThan(PLAYER_MAX_LIFE);
   });
 
   it('wins the level when the caterpillar is defeated and then leaves to the victory message', () => {

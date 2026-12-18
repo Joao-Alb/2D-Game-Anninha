@@ -1,4 +1,5 @@
 import { DEFEAT_FALL_SECONDS } from '../animation.js';
+import { BANDIT_IDS } from './level3Cast.js';
 
 const GROUND_Y = 3;
 const STREET_CAMERA_X = 40;
@@ -7,7 +8,6 @@ const FACE_OFF_CAMERA_X = 76;
 const FINALE_CAMERA_X = 86;
 const BANDIT_ENTRANCE_SPEED = 6;
 const BANDIT_ARENA_XS = [74, 77, 80, 83, 86];
-const BANDIT_IDS = ['bandido1', 'bandido2', 'bandido3', 'bandido4', 'bandido5'];
 const FINALE_ELA_X = 89.2;
 const FINALE_EU_X = 87.4;
 

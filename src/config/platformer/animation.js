@@ -30,3 +30,19 @@ export const BANDIT_STEP_BOB_HEIGHT = 0.08;
 export const DEFAULT_STEP_BOB_HEIGHT = 0.1;
 export const DEFAULT_ANIMATION_SECONDS = 1;
 export const DEFEAT_FALL_SECONDS = 0.6;
+export const ANDEAN_WOMAN_STEP_SECONDS = 0.28;
+export const ANDEAN_WOMAN_STEP_BOB_HEIGHT = 0.06;
+export const SERPENT_SEGMENT_COUNT = 5;
+export const SERPENT_SEGMENT_SPACING = 1;
+export const SERPENT_HEAD_OFFSET = 2.5;
+export const POSE_TRANSITION_SECONDS = 0.4;
+export const NORMAL_SCALE = 1;
+export const SITTING_SCALE_Y = 0.62;
+export const SITTING_SCALE_X = 1.12;
+
+export const DEFAULT_POSE = 'standing';
+
+export const PLATFORMER_POSES = {
+  standing: 0,
+  sitting: 1,
+};
