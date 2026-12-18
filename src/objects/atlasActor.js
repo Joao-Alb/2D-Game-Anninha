@@ -8,6 +8,7 @@ const HIT_TINT = new THREE.Color(HIT_TINT_COLOR);
 const ORDER_BY_ROLE = {
   player: RENDER_ORDER.player,
   companion: RENDER_ORDER.companion,
+  npc: RENDER_ORDER.companion,
   enemy: RENDER_ORDER.enemy,
 };
 

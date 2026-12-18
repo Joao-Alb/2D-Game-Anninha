@@ -19,6 +19,12 @@ export const PLATFORMER_ACTORS = {
     spriteTiles: CHARACTER_SPRITE_TILES,
     spriteBottomOffset: 0.08,
   },
+  agune: {
+    atlas: 'characters',
+    frames: { idle: [0], walk: [0, 1], jump: [1] },
+    spriteTiles: CHARACTER_SPRITE_TILES,
+    spriteBottomOffset: 0.08,
+  },
 };
 
 export const WALK_FRAME_SECONDS = 0.14;
@@ -27,8 +33,10 @@ export const FACING_RIGHT = 1;
 export const ACTOR_MESH_KINDS = {
   ela: 'atlas',
   eu: 'atlas',
+  agune: 'atlas',
   taturana: 'caterpillar',
-  robo: 'robot',
+  robo: 'stepped',
+  bandido: 'stepped',
 };
 
 export const PLAYER_ID = 'player';
@@ -36,12 +44,15 @@ export const PLAYER_ID = 'player';
 export const ACTOR_ROLES = {
   player: 'player',
   companion: 'companion',
+  npc: 'npc',
   enemy: 'enemy',
 };
 
 export const ACTOR_NAME_KEYS = {
   ela: 'elaName',
   eu: 'euName',
+  agune: 'aguneName',
   robo: 'robotName',
   taturana: 'caterpillarName',
+  bandido: 'banditName',
 };

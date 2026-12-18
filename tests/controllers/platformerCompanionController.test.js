@@ -109,3 +109,48 @@ describe('platformer companion obstacles', () => {
     expect(companion.x).toBeLessThan(PIT.from + 1);
   });
 });
+
+describe('platformer npcs and companion following', () => {
+  const NPC_X = 30;
+
+  function startLevelWithNpc() {
+    startPlatformerLevel(
+      buildPlatformerLevel({
+        enemies: [],
+        npcs: [{ id: 'agune1', actorId: 'agune', x: NPC_X, y: GROUND_TOP, facing: -1, visible: true }],
+      }),
+    );
+    settleActorsOnGround(FRAME_SECONDS);
+  }
+
+  it('does not make an npc follow the player', () => {
+    startLevelWithNpc();
+    runFrames(60);
+    const npc = getPlatformerActorById('agune1');
+    expect(npc.x).toBe(NPC_X);
+    expect(npc.moving).toBe(false);
+    expect(npc.facing).toBe(-1);
+  });
+
+  it('does not teleport an npc that is far from the player', () => {
+    startLevelWithNpc();
+    getPlatformerPlayer().x = NPC_X - COMPANION_TELEPORT_DISTANCE - 5;
+    runFrames(1);
+    expect(getPlatformerActorById('agune1').x).toBe(NPC_X);
+  });
+
+  it('lets an npc that starts in the air fall to the ground', () => {
+    startPlatformerLevel(
+      buildPlatformerLevel({
+        enemies: [],
+        npcs: [{ id: 'agune1', actorId: 'agune', x: NPC_X, y: GROUND_TOP + 3, visible: true }],
+      }),
+    );
+    for (let frame = 0; frame < 120; frame += 1) {
+      settleActorsOnGround(FRAME_SECONDS);
+    }
+    const npc = getPlatformerActorById('agune1');
+    expect(npc.y).toBe(GROUND_TOP);
+    expect(npc.onGround).toBe(true);
+  });
+});

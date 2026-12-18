@@ -1,13 +1,12 @@
-import { TEXTS } from '../config/texts.js';
 import { FADE_TARGETS } from '../config/cutscene.js';
-import { hasActorId } from './platformerStepChecksController.js';
+import { hasActorId, hasTextKey } from './platformerStepChecksController.js';
 import { getPlatformerActorByReference } from './platformerLevelController.js';
 import {
   getPlatformerCameraX,
   getFollowCameraX,
   setPlatformerCameraOverride,
 } from './platformerCameraController.js';
-import { showDialogue, hideDialogue, consumeAdvanceRequest } from './dialogueController.js';
+import { showDialogue, showNarration, hideDialogue, consumeAdvanceRequest } from './dialogueController.js';
 import { getFadeOpacity, setFadeOpacity } from './fadeController.js';
 import { getProgress, smoothStep, lerp } from './easingController.js';
 
@@ -54,22 +53,32 @@ function updateFade(step, delta) {
   return isTransitionDone(step);
 }
 
+function updateDialogueStep(step, delta) {
+  step.elapsed += delta;
+  const wasAdvanced = consumeAdvanceRequest();
+  if (!wasAdvanced && !hasTimedOut(step)) {
+    return false;
+  }
+  hideDialogue();
+  return true;
+}
+
 export const PLATFORMER_PRESENTATION_STEPS = {
   say: {
-    isValid: (step) => hasActorId(step) && Object.hasOwn(TEXTS, step.textKey),
+    isValid: (step) => hasActorId(step) && hasTextKey(step),
     start(step) {
       step.elapsed = 0;
       showDialogue(getPlatformerActorByReference(step.actorId), step.textKey);
     },
-    update(step, delta) {
-      step.elapsed += delta;
-      const wasAdvanced = consumeAdvanceRequest();
-      if (!wasAdvanced && !hasTimedOut(step)) {
-        return false;
-      }
-      hideDialogue();
-      return true;
+    update: updateDialogueStep,
+  },
+  narrate: {
+    isValid: hasTextKey,
+    start(step) {
+      step.elapsed = 0;
+      showNarration(step.textKey);
     },
+    update: updateDialogueStep,
   },
   cameraPan: {
     isValid: (step) => Number.isFinite(step.x),

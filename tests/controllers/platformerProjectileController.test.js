@@ -141,3 +141,18 @@ describe('player projectiles hitting things', () => {
     expect(getPlatformerEnemies()[0].life).toBe(PLATFORMER_ENEMY_TYPES.caterpillar.maxLife - getPlatformerWeapon().damage);
   });
 });
+
+describe('player projectiles and npcs', () => {
+  const NPC_X = 10;
+
+  it('flies through an npc without being stopped', () => {
+    const npc = { id: 'agune1', actorId: 'agune', x: NPC_X, y: GROUND_TOP, facing: 1, visible: true };
+    startWithEnemyAt(FAR_ENEMY_X, { npcs: [npc] });
+    getPlatformerPlayer().x = NPC_X - 3;
+    getPlatformerPlayer().facing = 1;
+    tryFirePlatformerProjectile();
+    flyFor(0.5);
+    expect(getPlatformerProjectiles()[0].x).toBeGreaterThan(NPC_X + 1);
+    expect(getPlatformerEnemies()[0].life).toBe(PLATFORMER_ENEMY_TYPES.caterpillar.maxLife);
+  });
+});

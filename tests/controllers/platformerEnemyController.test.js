@@ -248,3 +248,25 @@ describe('platformer robot', () => {
     expect(getEnemy().animation.seconds).toBe(CATERPILLAR.defeatSeconds);
   });
 });
+
+describe('platformer enemies and npcs', () => {
+  const NPC_X = 29;
+
+  it('chases the player and ignores an npc standing closer', () => {
+    const enemy = { id: 'taturana1', type: 'caterpillar', x: 30, y: GROUND_TOP, facing: 1, visible: true };
+    const npc = { id: 'agune1', actorId: 'agune', x: NPC_X, y: GROUND_TOP, facing: 1, visible: true };
+    startPlatformerLevel(buildPlatformerLevel({ enemies: [enemy], npcs: [npc] }));
+    engageEnemy();
+    updatePlatformerEnemies(FRAME_SECONDS);
+    expect(getEnemy().facing).toBe(-1);
+    expect(getEnemy().x).toBeLessThan(30);
+    expect(getPlatformerEnemies()).toHaveLength(1);
+  });
+
+  it('does not hurt the player because of an npc standing on the player', () => {
+    const npc = { id: 'agune1', actorId: 'agune', x: 5, y: GROUND_TOP, facing: 1, visible: true };
+    startPlatformerLevel(buildPlatformerLevel({ enemies: [], npcs: [npc] }));
+    updatePlatformerEnemies(FRAME_SECONDS);
+    expect(getPlatformerPlayer().life).toBe(PLAYER_MAX_LIFE);
+  });
+});

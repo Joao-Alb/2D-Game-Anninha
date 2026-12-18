@@ -15,14 +15,15 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 - Dono não é de front-end e testa o jogo a cada etapa; vai descrever ou mandar prints do que estiver estranho.
 
 ## Cronograma
-- Até 15/12: fases 1 e 2 em 2D (feito), roteiro das fases 3 a 6.
-- Até 20/12: fases 3 a 6, polimento, teste num PC comum, deploy.
+- Até 15/12: fases 1, 2 e 3 em 2D (feito), roteiro das fases 4 a 6.
+- Até 20/12: fases 4 a 6, polimento, teste num PC comum, deploy.
 - 24/12: entrega.
 
 ## Personagens
 - **Ela (jogável):** sprite rosa (placeholder do pacote Kenney). Refinar no fim (cabelo, roupa).
 - **Eu (NPC):** sprite azul, segue ela, reage e aparece nas cenas. Refinar no fim.
-- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2).
+- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2, cinco bandidinhos da fase 3).
+- **Agune (figurante):** amigo que busca a gente de carro na fase 3; usa um quadro do pacote Kenney.
 - Controles: A/D ou setas andam; W/Espaço/seta pra cima pulam (pulo duplo no ar); clique ou J atira; Enter/Espaço/clique avançam o diálogo.
 
 ## Fases
@@ -36,7 +37,19 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 - Cenário de lado: casa (esquerda) → piscina (buraco para pular) → bancos + braseiro + mesa (direita). Fotos em `docs/referencias/fase2-*.jpg`.
 - Taturana gigante (real: uma lagarta queimou ela em 2026 no mesmo lugar; a memória dele joga a lagarta na noite do pedido). Arma: espetinho. Piada recorrente: "dia 1" vs "dia 2".
 
-### Fases 3 a 5: 2022 a 2024 (PENDENTE)
+### Fase 3: 2022, A volta do show (FEITA em 2D)
+- Fato real: fomos a um show da Doja Cat e não planejamos a volta. Madrugada, na rua, sem transporte público, Uber passando de R$ 300. O amigo Agune foi buscar a gente. Na versão do jogo, uma gangue de bandidinhos aparece e ELA nos protege.
+- Cenário de lado, noite urbana (100 colunas): a casa de show à esquerda, com letreiro neon "DOJA CAT", a placa de gato neon e um PALCO com a Doja Cat em cima (pele marrom, cabelo longo e volumoso, body rosa brilhante, botas prateadas, microfone, acenando; holofotes rosa, ciano e roxos) → rua com carros estacionados (plataformas) e um vão de 5 tiles que só o pulo duplo cruza por cima → poça de bueiro → carro azul + ponto de ônibus fechado (o teto é plataforma) → segunda poça → arena livre no fim. Prédios com janelas acesas ao fundo (parallax).
+- Poucas piadas, o tom é de narração: a intro usa o passo `narrate` (caixa de diálogo sem nome, voz do narrador).
+  - "2022. O show da Doja Cat acabou."
+  - "Duas da manhã, sem ônibus, sem metrô, e o Uber custando mais de R$ 300."
+  - "A única saída: ligar pro Agune e esperar."
+- Bandidinhos (`bandit`, ids `bandido1` a `bandido5`): bandido de desenho animado do tamanho da jogadora, um pouco mais alto (gorro, máscara de olho, camisa listrada, saco com "$" nas costas), sem arma, fracos: morrem com 2 tiros e caem como a taturana. Chegam juntos, andando em paralelo; o `bandido1` diz "PASSA O CELULAR!" e o `eu` responde "Eu lembro bem como você salvou a gente deles!!".
+- Arma da fase: `pistol` (pistolinha, tiro pequeno amarelo claro).
+- Vitória: ela diz "Não tem jeito, eu sou foda...", a tela vai para o preto, o Agune aparece (figurante `npcs`, escondido até aí) e diz "Chegou a carona!!"; os dois pulam de alegria ("Aeee!" do `eu` e depois dela).
+- Mensagens: vitória "Salvos pela carona!" / "Chegamos em casa às 4h da manhã."; derrota "Levaram o celular..." / "Tenta de novo!".
+
+### Fases 4 e 5: 2023 e 2024 (PENDENTE)
 Para cada ano, o dono informa:
 - O momento marcante (viagem, mudança, perrengue, algo engraçado).
 - Um inimigo ou obstáculo absurdo que represente isso.
@@ -44,7 +57,6 @@ Para cada ano, o dono informa:
 
 | Fase | Ano | Momento marcante | Inimigo/obstáculo | Regra extra |
 |------|-----|------------------|-------------------|-------------|
-| 3 | 2022 | ? | ? | ? |
 | 4 | 2023 | ? | ? | ? |
 | 5 | 2024 | ? | ? | ? |
 
@@ -52,7 +64,7 @@ Para cada ano, o dono informa:
 Sem inimigo: coletar "lembranças" e no final uma mensagem pessoal do dono. Alternativa: chefão final. Decisão pendente.
 
 ## Pendências gerais
-- Roteiro das fases 3 a 6.
+- Roteiro das fases 4 a 6.
 - Modo 2 jogadores no mesmo teclado (estilo Fogo e Água)? Pergunta em aberto.
 - Sprites próprios dela e dele (refinar no fim).
 - Nome da namorada (para textos personalizados).
