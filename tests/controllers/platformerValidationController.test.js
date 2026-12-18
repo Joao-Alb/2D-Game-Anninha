@@ -132,4 +132,41 @@ describe('validatePlatformerLevel', () => {
   it('accepts a level without weapon', () => {
     expect(validateWith({ playerWeapon: undefined })).toEqual([]);
   });
+
+  it('accepts a level with npcs and cutscene steps that use them', () => {
+    const npcs = [{ id: 'agune1', actorId: 'agune', x: 12, y: 3, facing: -1, visible: false }];
+    const cutscenes = {
+      intro: [
+        { type: 'setVisible', actorId: 'agune1', visible: true },
+        { type: 'moveActor', actorId: 'agune1', x: 20 },
+        { type: 'face', actorId: 'ela', target: 'agune1' },
+        { type: 'teleport', actorId: 'agune', x: 15, y: 3 },
+      ],
+    };
+    expect(validateWith({ npcs, cutscenes })).toEqual([]);
+  });
+
+  it('reports an npc with an actor that does not exist', () => {
+    const npcs = [{ id: 'ghost1', actorId: 'ghost', x: 12, y: 3 }];
+    const problems = validateWith({ npcs }).join();
+    expect(problems).toContain('npcs[0]');
+    expect(problems).toContain('ghost');
+  });
+
+  it('reports an npc outside the map', () => {
+    const npcs = [{ id: 'agune1', actorId: 'agune', x: 500, y: 3 }];
+    const problems = validateWith({ npcs }).join();
+    expect(problems).toContain('npcs[0]');
+    expect(problems).toContain('fora do mapa');
+  });
+
+  it('reports an npc without coordinates', () => {
+    const npcs = [{ id: 'agune1', actorId: 'agune' }];
+    expect(validateWith({ npcs }).join()).toContain('npcs[0]');
+  });
+
+  it('reports a cutscene step about an npc that the level does not have', () => {
+    const cutscenes = { intro: [{ type: 'setVisible', actorId: 'agune1', visible: true }] };
+    expect(validateWith({ cutscenes }).join()).toContain('agune1');
+  });
 });

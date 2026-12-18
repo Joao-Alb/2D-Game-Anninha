@@ -42,7 +42,8 @@ camadas config → main.js → screens/objects → controllers → repositories/
 ## Personagens
 
 - **ela** (jogável) e **eu** (o dono, NPC acompanhante que segue ela): sprites do pacote Kenney, quadros em `config/platformer/actors.js`.
-- **robo** (inimigo da fase 1) e **taturana** (inimigo da fase 2): desenhados como dados em `config/platformer/sprites/` (o robô em dois quadros de passo, a taturana em cabeça e corpo).
+- **agune** (amigo, figurante da fase 3): fica parado como `npcs` da fase e só se mexe por cutscene; quadros 0 e 1 do atlas `characters`.
+- **robo** (inimigo da fase 1) e **taturana** (inimigo da fase 2): desenhados como dados em `config/platformer/sprites/` (o robô em dois quadros de passo, montado pela malha genérica `src/objects/steppedEnemyMesh.js`; a taturana em cabeça e corpo).
 - Animações são procedurais, calculadas no controller (`platformerAnimationController`) e aplicadas no `objects/`: balançar, pular, girar, tombar, piscar.
 - Trocar ou criar um personagem = dados em `src/config/platformer/` (atlas, quadros ou desenho em `sprites/`).
 

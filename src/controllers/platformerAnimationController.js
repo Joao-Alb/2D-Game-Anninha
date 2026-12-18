@@ -11,6 +11,7 @@ import {
   COLLAPSE_ANGLE,
   COLLAPSE_BLINK_START,
   DOWNED_OPACITY,
+  DEFAULT_STEP_BOB_HEIGHT,
 } from '../config/platformer/animation.js';
 import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../config/platformer/actors.js';
 import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
@@ -21,6 +22,7 @@ const FULL_TURN = Math.PI * 2;
 const HALF_BLINK_COUNT = 2;
 const DEFEAT_ANIMATIONS = [PLATFORMER_ANIMATIONS.fall, PLATFORMER_ANIMATIONS.collapse];
 const INVISIBLE = 0;
+const NO_STEP_BOB = 0;
 const FULLY_VISIBLE = 1;
 
 export function isPlatformerAnimationAvailable(animationName) {
@@ -63,6 +65,15 @@ function updateStepFrame(actor) {
     return;
   }
   actor.frameIndex = Math.floor(actor.walkCycleTime / enemyType.stepSeconds) % enemyType.spriteIds.length;
+}
+
+export function getPlatformerStepBob(actor) {
+  const enemyType = PLATFORMER_ENEMY_TYPES[actor.type];
+  if (!actor.moving || enemyType?.stepSeconds === undefined) {
+    return NO_STEP_BOB;
+  }
+  const bobHeight = enemyType.stepBobHeight ?? DEFAULT_STEP_BOB_HEIGHT;
+  return Math.abs(Math.sin((actor.walkCycleTime * Math.PI) / enemyType.stepSeconds)) * bobHeight;
 }
 
 function clearVisualEffects(actor) {

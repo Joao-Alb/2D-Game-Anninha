@@ -40,6 +40,10 @@ function buildCompanion(companion) {
   return buildActor({ ...companion, role: ACTOR_ROLES.companion }, COMPANION_BODY_SIZE);
 }
 
+function buildNpc(npc) {
+  return buildActor({ ...npc, role: ACTOR_ROLES.npc }, COMPANION_BODY_SIZE);
+}
+
 function isKnownEnemyType(enemy) {
   if (PLATFORMER_ENEMY_TYPES[enemy.type]) {
     return true;
@@ -64,8 +68,9 @@ function buildEnemy(enemy) {
 
 function buildActors(level) {
   const companions = (level.companions ?? []).map(buildCompanion);
+  const npcs = (level.npcs ?? []).map(buildNpc);
   const enemies = (level.enemies ?? []).filter(isKnownEnemyType).map(buildEnemy);
-  return [buildPlayer(level), ...companions, ...enemies];
+  return [buildPlayer(level), ...companions, ...npcs, ...enemies];
 }
 
 function resolveWeaponId(level) {

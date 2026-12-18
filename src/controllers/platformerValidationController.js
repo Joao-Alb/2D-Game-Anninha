@@ -90,11 +90,16 @@ function validateActors(level) {
     ...validateSpawn(level, companion, `companions[${index}]`),
     ...validateActorSprite(companion.actorId, `companions[${index}]`),
   ]);
+  const npcs = (level.npcs ?? []).flatMap((npc, index) => [
+    ...validateSpawn(level, npc, `npcs[${index}]`),
+    ...validateActorSprite(npc.actorId, `npcs[${index}]`),
+  ]);
   const enemies = (level.enemies ?? []).flatMap((enemy, index) => validateEnemy(level, enemy, index));
   return [
     ...validateSpawn(level, level.player, 'player'),
     ...validateActorSprite(level.player?.actorId, 'player'),
     ...companions,
+    ...npcs,
     ...enemies,
   ];
 }
@@ -147,8 +152,9 @@ function validateWeaponAndObjective(level) {
 function collectActorReferences(level) {
   const enemyIds = (level.enemies ?? []).map((enemy) => enemy.id);
   const companionIds = (level.companions ?? []).map((companion) => companion.id);
-  const actorIds = [level.player, ...(level.companions ?? [])].map((actor) => actor.actorId);
-  return [PLAYER_ID, ...companionIds, ...enemyIds, ...actorIds];
+  const npcIds = (level.npcs ?? []).map((npc) => npc.id);
+  const actorIds = [level.player, ...(level.companions ?? []), ...(level.npcs ?? [])].map((actor) => actor.actorId);
+  return [PLAYER_ID, ...companionIds, ...npcIds, ...enemyIds, ...actorIds];
 }
 
 function validateStep(step, where, level) {

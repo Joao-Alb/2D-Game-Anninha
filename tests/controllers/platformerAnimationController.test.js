@@ -3,10 +3,11 @@ import {
   updatePlatformerAnimations,
   startPlatformerAnimation,
   isPlatformerAnimationAvailable,
+  getPlatformerStepBob,
 } from '../../src/controllers/platformerAnimationController.js';
 import { startPlatformerLevel, getPlatformerActorById, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
 import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../../src/config/platformer/actors.js';
-import { HOP_HEIGHT, SHAKE_DISTANCE, AIR_JUMP_SPIN_SECONDS, COLLAPSE_ANGLE, COLLAPSE_BLINK_START } from '../../src/config/platformer/animation.js';
+import { DEFAULT_STEP_BOB_HEIGHT, HOP_HEIGHT, SHAKE_DISTANCE, AIR_JUMP_SPIN_SECONDS, COLLAPSE_ANGLE, COLLAPSE_BLINK_START } from '../../src/config/platformer/animation.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import { buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
 
@@ -101,6 +102,60 @@ describe('robot step frames', () => {
     caterpillar.moving = true;
     updatePlatformerAnimations(ROBOT_STEP_SECONDS);
     expect(caterpillar.frameIndex).toBe(0);
+  });
+});
+
+describe('stepped enemy bob', () => {
+  const QUARTER_STEP = 0.5;
+  const CUSTOM_BOB_HEIGHT = 0.4;
+
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel({ enemies: [ROBOT] })));
+
+  it('does not bob while the enemy stands still', () => {
+    const robot = getPlatformerActorById('robo1');
+    robot.walkCycleTime = ROBOT_STEP_SECONDS * QUARTER_STEP;
+    expect(getPlatformerStepBob(robot)).toBe(0);
+  });
+
+  it('bobs up to the default height at the middle of a step', () => {
+    const robot = getPlatformerActorById('robo1');
+    robot.moving = true;
+    robot.walkCycleTime = ROBOT_STEP_SECONDS * QUARTER_STEP;
+    expect(getPlatformerStepBob(robot)).toBeCloseTo(DEFAULT_STEP_BOB_HEIGHT, 5);
+  });
+
+  it('touches the ground at the start of a step', () => {
+    const robot = getPlatformerActorById('robo1');
+    robot.moving = true;
+    robot.walkCycleTime = ROBOT_STEP_SECONDS;
+    expect(getPlatformerStepBob(robot)).toBeCloseTo(0, 5);
+  });
+
+  it('uses the bob height of the enemy type when it has one', () => {
+    const robot = getPlatformerActorById('robo1');
+    const originalHeight = PLATFORMER_ENEMY_TYPES.robot.stepBobHeight;
+    PLATFORMER_ENEMY_TYPES.robot.stepBobHeight = CUSTOM_BOB_HEIGHT;
+    try {
+      robot.moving = true;
+      robot.walkCycleTime = ROBOT_STEP_SECONDS * QUARTER_STEP;
+      expect(getPlatformerStepBob(robot)).toBeCloseTo(CUSTOM_BOB_HEIGHT, 5);
+    } finally {
+      PLATFORMER_ENEMY_TYPES.robot.stepBobHeight = originalHeight;
+    }
+  });
+
+  it('does not bob an enemy type without step frames', () => {
+    startPlatformerLevel(buildPlatformerLevel());
+    const caterpillar = getPlatformerActorById('taturana1');
+    caterpillar.moving = true;
+    caterpillar.walkCycleTime = 1;
+    expect(getPlatformerStepBob(caterpillar)).toBe(0);
+  });
+
+  it('does not bob an actor that is not an enemy', () => {
+    const player = getPlatformerPlayer();
+    player.moving = true;
+    expect(getPlatformerStepBob(player)).toBe(0);
   });
 });
 

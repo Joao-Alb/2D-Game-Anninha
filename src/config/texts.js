@@ -15,6 +15,7 @@ export const TEXTS = {
   robotName: 'Robô do Drive-in',
   elaName: 'Ela',
   euName: 'Eu',
+  aguneName: 'Agune',
   caterpillarName: 'Taturana',
   dialogueHint: 'Espaço ou Enter para continuar',
   level1IntroEuFirstMeeting: 'Foi num drive-in que a gente se conheceu. Eu lembro como se fosse hoje.',

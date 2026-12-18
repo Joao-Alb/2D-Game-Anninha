@@ -8,12 +8,13 @@ import { createPropMesh, updatePropMesh } from '../objects/propMesh.js';
 import { createLightGlow, updateLightGlow } from '../objects/lightGlow.js';
 import { createAtlasActor, updateAtlasActor } from '../objects/atlasActor.js';
 import { createCaterpillarMesh, updateCaterpillarMesh } from '../objects/caterpillarMesh.js';
-import { createRobotMesh, updateRobotMesh } from '../objects/robotMesh.js';
+import { createSteppedEnemyMesh, updateSteppedEnemyMesh } from '../objects/steppedEnemyMesh.js';
 import { createProjectilePool, updateProjectilePool } from '../objects/projectilePool.js';
 import { getSpriteDrawing } from '../controllers/platformerArtController.js';
 import { getPlatformerTileMap, getMapColumns } from '../controllers/platformerMapController.js';
 import { getPlatformerActors, getPlatformerActorById } from '../controllers/platformerLevelController.js';
 import { getPlatformerEnemyType } from '../controllers/platformerEnemyController.js';
+import { getPlatformerStepBob } from '../controllers/platformerAnimationController.js';
 import { getPlatformerProjectiles, getPlatformerWeapon } from '../controllers/platformerProjectileController.js';
 import { getPlatformerHitTint, getPlatformerActorOpacity } from '../controllers/platformerFeedbackController.js';
 import { getPlatformerCameraX } from '../controllers/platformerCameraController.js';
@@ -28,17 +29,17 @@ const ACTOR_BUILDERS = {
     const caterpillar = createCaterpillarMesh(actor, context.drawings, context.resourceCache);
     return { mesh: caterpillar.group, object: caterpillar };
   },
-  robot: (actor, context) => {
+  stepped: (actor, context) => {
     const { spriteIds } = getPlatformerEnemyType(actor);
-    const robot = createRobotMesh(actor, spriteIds, context.drawings, context.resourceCache);
-    return { mesh: robot.group, object: robot };
+    const enemy = createSteppedEnemyMesh(actor, spriteIds, context.drawings, context.resourceCache);
+    return { mesh: enemy.group, object: enemy };
   },
 };
 
 const ACTOR_UPDATERS = {
   atlas: (entry, actor) => updateAtlasActor(entry.mesh, actor, getPlatformerHitTint(actor), getPlatformerActorOpacity(actor)),
   caterpillar: (entry, actor) => updateCaterpillarMesh(entry.object, actor, getPlatformerHitTint(actor)),
-  robot: (entry, actor) => updateRobotMesh(entry.object, actor, getPlatformerHitTint(actor)),
+  stepped: (entry, actor) => updateSteppedEnemyMesh(entry.object, actor, getPlatformerHitTint(actor), getPlatformerStepBob(actor)),
 };
 
 function drawingsOfLevel(spriteIds) {
