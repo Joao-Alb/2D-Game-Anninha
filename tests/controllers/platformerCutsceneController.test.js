@@ -24,6 +24,8 @@ import { buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.
 const FRAME_SECONDS = 0.1;
 const EU_LINE = { type: 'say', actorId: 'eu', textKey: 'level2ProposalEuAsk' };
 const ELA_LINE = { type: 'say', actorId: 'ela', textKey: 'level2ProposalElaNo' };
+const NARRATION = { type: 'narrate', textKey: 'level2ProposalEuAsk' };
+const SECOND_NARRATION = { type: 'narrate', textKey: 'level2ProposalElaNo' };
 
 function run(seconds) {
   const frames = Math.round(seconds / FRAME_SECONDS);
@@ -49,6 +51,41 @@ describe('platformer cutscenes', () => {
     handlePlatformerCutsceneKey('Enter', false);
     run(0.1);
     expect(getCurrentDialogue().textKey).toBe('level2ProposalElaNo');
+  });
+
+  it('shows a narration with no speaker name and waits for the player to advance', () => {
+    playPlatformerCutscene([NARRATION, SECOND_NARRATION]);
+    run(1);
+    expect(getCurrentDialogue()).toEqual({ speakerNameKey: null, textKey: 'level2ProposalEuAsk' });
+    handlePlatformerCutsceneKey('Enter', false);
+    run(0.1);
+    expect(getCurrentDialogue()).toEqual({ speakerNameKey: null, textKey: 'level2ProposalElaNo' });
+    handlePlatformerCutsceneKey('Space', false);
+    run(0.1);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    expect(getCurrentDialogue()).toBeNull();
+  });
+
+  it('advances a narration with the left mouse button', () => {
+    playPlatformerCutscene([NARRATION, ELA_LINE]);
+    run(0.1);
+    handlePlatformerCutsceneMouse(0);
+    run(0.1);
+    expect(getCurrentDialogue().speakerNameKey).toBe('elaName');
+  });
+
+  it('moves a narration on by itself when it has a duration', () => {
+    playPlatformerCutscene([{ ...NARRATION, seconds: 1 }, SECOND_NARRATION]);
+    run(0.5);
+    expect(getCurrentDialogue().textKey).toBe('level2ProposalEuAsk');
+    run(1);
+    expect(getCurrentDialogue().textKey).toBe('level2ProposalElaNo');
+  });
+
+  it('skips a narration with a missing text and warns', () => {
+    playPlatformerCutscene([{ type: 'narrate', textKey: 'missingText' }, { type: 'narrate' }]);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    expect(console.warn).toHaveBeenCalledTimes(2);
   });
 
   it('advances with Space and with the left mouse button', () => {

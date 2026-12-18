@@ -65,6 +65,13 @@ describe('validatePlatformerLevel', () => {
     expect(validateWith({ cutscenes }).join()).toContain('mal formado');
   });
 
+  it('accepts a narration with a text key and reports one with a missing text key', () => {
+    const goodCutscenes = { intro: [{ type: 'narrate', textKey: 'level2Title' }] };
+    expect(validateWith({ cutscenes: goodCutscenes }).join()).not.toContain('narrate');
+    const badCutscenes = { intro: [{ type: 'narrate', textKey: 'missingText' }] };
+    expect(validateWith({ cutscenes: badCutscenes }).join()).toContain('narrate');
+  });
+
   it('reports a cutscene step with an unknown type', () => {
     expect(validateWith({ cutscenes: { intro: [{ type: 'dance' }] } }).join()).toContain('dance');
   });

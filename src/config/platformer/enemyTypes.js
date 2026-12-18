@@ -1,4 +1,13 @@
-import { PLATFORMER_ANIMATIONS, DEFEAT_FALL_SECONDS, ROBOT_STEP_SECONDS } from './animation.js';
+import {
+  PLATFORMER_ANIMATIONS,
+  DEFEAT_FALL_SECONDS,
+  ROBOT_STEP_SECONDS,
+  BANDIT_STEP_SECONDS,
+  BANDIT_STEP_BOB_HEIGHT,
+} from './animation.js';
+import { PISTOL_DAMAGE } from './weapons.js';
+
+const BANDIT_SHOTS_TO_DEFEAT = 2;
 
 export const ENEMY_STATES = {
   idle: 'idle',
@@ -7,6 +16,7 @@ export const ENEMY_STATES = {
 };
 
 const ROBOT_COLLAPSE_SECONDS = 1.4;
+const BANDIT_MAX_LIFE = PISTOL_DAMAGE * BANDIT_SHOTS_TO_DEFEAT;
 
 export const PLATFORMER_ENEMY_TYPES = {
   caterpillar: {
@@ -39,5 +49,22 @@ export const PLATFORMER_ENEMY_TYPES = {
     stopDistance: 0.6,
     defeatAnimation: PLATFORMER_ANIMATIONS.collapse,
     defeatSeconds: ROBOT_COLLAPSE_SECONDS,
+  },
+  bandit: {
+    actorId: 'bandido',
+    spriteIds: ['banditStepA', 'banditStepB'],
+    stepSeconds: BANDIT_STEP_SECONDS,
+    stepBobHeight: BANDIT_STEP_BOB_HEIGHT,
+    nameKey: 'banditName',
+    maxLife: BANDIT_MAX_LIFE,
+    speed: 3.2,
+    width: 0.9,
+    height: 1.5,
+    damage: 8,
+    attackCooldown: 1.2,
+    aggroRange: 40,
+    stopDistance: 0.5,
+    defeatAnimation: PLATFORMER_ANIMATIONS.fall,
+    defeatSeconds: DEFEAT_FALL_SECONDS,
   },
 };

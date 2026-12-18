@@ -36,6 +36,7 @@ export const ACTOR_MESH_KINDS = {
   agune: 'atlas',
   taturana: 'caterpillar',
   robo: 'stepped',
+  bandido: 'stepped',
 };
 
 export const PLAYER_ID = 'player';
@@ -53,4 +54,5 @@ export const ACTOR_NAME_KEYS = {
   agune: 'aguneName',
   robo: 'robotName',
   taturana: 'caterpillarName',
+  bandido: 'banditName',
 };

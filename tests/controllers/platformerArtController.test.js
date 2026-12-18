@@ -23,6 +23,14 @@ describe('getSpriteDrawing', () => {
     expect(first.rects).not.toEqual(second.rects);
   });
 
+  it('builds the bandit with its two walking frames in the same size', () => {
+    const first = getSpriteDrawing('banditStepA');
+    const second = getSpriteDrawing('banditStepB');
+    expect(first.width).toBe(second.width);
+    expect(first.height).toBe(second.height);
+    expect(first.rects).not.toEqual(second.rects);
+  });
+
   it('builds the drive-in screen from the frame and the film scene parts', () => {
     const drawing = getSpriteDrawing('driveInScreen');
     expect(drawing.rects.length).toBeGreaterThan(getSpriteDrawing('screenFrame').rects.length);
@@ -47,6 +55,28 @@ describe('getSpriteIdsOfLevel', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(
       expect.arrayContaining(['farHills', 'driveInScreen', 'carRed', 'van', 'popcornKiosk', 'streetLamp', 'robotStepA', 'robotStepB', 'popcorn']),
+    );
+    ids.forEach((id) => expect(Object.hasOwn(PIXEL_SPRITES, id)).toBe(true));
+  });
+
+  it('lists the city, the show, Doja Cat, the parked cars, the bandit frames and the pistol shot of level 3', () => {
+    const ids = getSpriteIdsOfLevel(findLevel('level3'));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        'cityFar',
+        'cityNear',
+        'showVenue',
+        'showStage',
+        'dojaCatOnStage',
+        'neonCatSign',
+        'busStop',
+        'carRed',
+        'streetLamp',
+        'banditStepA',
+        'banditStepB',
+        'pistolShot',
+      ]),
     );
     ids.forEach((id) => expect(Object.hasOwn(PIXEL_SPRITES, id)).toBe(true));
   });

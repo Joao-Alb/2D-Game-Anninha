@@ -29,7 +29,7 @@ camadas config → main.js → screens/objects → controllers → repositories/
 | Atores (ela, eu): quadros do atlas, papéis, nomes | `src/config/platformer/actors.js` |
 | Tipos de inimigo (vida, velocidade, dano, animação de derrota), armas, animações | `src/config/platformer/enemyTypes.js`, `weapons.js`, `animation.js` |
 | Física, câmera, ordem de desenho, atlas | `src/config/platformer/physics.js`, `view.js`, `atlas.js` |
-| Desenhos em dados (casa, banco, taturana, robô, carros, telona, lua, mata, morros) | `src/config/platformer/sprites/` |
+| Desenhos em dados (casa, banco, taturana, robô, bandido, carros, telona, casa de show com palco, Doja Cat, ponto de ônibus, prédios, tiro da pistolinha, lua, mata, morros) | `src/config/platformer/sprites/` |
 | Arte pronta (Kenney, CC0) | `public/assets/pixel/` (`tiles.png`, `characters.png`) |
 | Textos pt-BR | `src/config/texts.js` |
 | Constantes gerais (vida, dano, controles, fluxo, cutscene, debug, feedback de dano) | `src/config/combat.js`, `controls.js`, `flow.js`, `cutscene.js`, `debug.js`, `damageFeedback.js`, `constants.js` |
@@ -44,6 +44,8 @@ camadas config → main.js → screens/objects → controllers → repositories/
 - **ela** (jogável) e **eu** (o dono, NPC acompanhante que segue ela): sprites do pacote Kenney, quadros em `config/platformer/actors.js`.
 - **agune** (amigo, figurante da fase 3): fica parado como `npcs` da fase e só se mexe por cutscene; quadros 0 e 1 do atlas `characters`.
 - **robo** (inimigo da fase 1) e **taturana** (inimigo da fase 2): desenhados como dados em `config/platformer/sprites/` (o robô em dois quadros de passo, montado pela malha genérica `src/objects/steppedEnemyMesh.js`; a taturana em cabeça e corpo).
+- **bandido** (cinco bandidinhos da fase 3, `bandido1` a `bandido5`): desenhados em dois quadros de passo em `sprites/banditSprites.js`, na mesma malha genérica `stepped` do robô; morrem com 2 tiros da pistolinha.
+- **Doja Cat** (cenário da fase 3): prop estático `dojaCatOnStage` (`sprites/dojaSprites.js`) em cima do palco `showStage` (`sprites/stageSprites.js`), dentro da casa de show `showVenue`.
 - Animações são procedurais, calculadas no controller (`platformerAnimationController`) e aplicadas no `objects/`: balançar, pular, girar, tombar, piscar.
 - Trocar ou criar um personagem = dados em `src/config/platformer/` (atlas, quadros ou desenho em `sprites/`).
 

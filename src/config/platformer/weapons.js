@@ -1,3 +1,5 @@
+export const PISTOL_DAMAGE = 1;
+
 export const PLATFORMER_WEAPONS = {
   skewer: {
     speed: 20,
@@ -20,6 +22,17 @@ export const PLATFORMER_WEAPONS = {
     spawnOffset: 0.6,
     spawnHeightRatio: 0.55,
     spriteId: 'popcorn',
+  },
+  pistol: {
+    speed: 26,
+    damage: PISTOL_DAMAGE,
+    cooldown: 0.25,
+    maxDistance: 30,
+    width: 0.4,
+    height: 0.25,
+    spawnOffset: 0.6,
+    spawnHeightRatio: 0.55,
+    spriteId: 'pistolShot',
   },
 };
 

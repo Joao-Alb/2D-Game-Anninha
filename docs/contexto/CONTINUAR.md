@@ -1,6 +1,6 @@
 # Como continuar este projeto em outro computador
 
-Estado em 14/12/2026. Prazo: jogo pronto até 20/12 (aniversário dela é 24/12).
+Estado em 18/12/2026. Prazo: jogo pronto até 20/12 (aniversário dela é 24/12).
 
 ## 1. Preparar a máquina
 
@@ -52,16 +52,19 @@ Para ter o mesmo time e a mesma memória:
 - **Fase 2 (2021), churrasqueira: pronta.**
   - Pedido de namoro; o "Não." dela; ela pede de volta; "vale dia 1".
   - Taturana gigante ("Isso foi em 2026!").
-- **Testes:** cerca de 456, além de eslint e build ok. A `main` está limpa.
+- **Fase 3 (2022), a volta do show: pronta.**
+  - Casa de show com palco e a Doja Cat em cima, rua com carros, poças e ponto de ônibus, arena no fim.
+  - Intro narrada (passo de cutscene `narrate`, caixa de diálogo sem nome), cinco bandidinhos que morrem com 2 tiros da pistolinha, o Agune chega de carona e os dois comemoram.
+- **Testes:** cerca de 555, além de eslint e build ok.
 
-## 5. Próximo passo: fase 3 (2022)
+## 5. Próximo passo: fase 4 (2023)
 
-Falta a história de 2022, que só o dono sabe. Perguntar a ele:
-- o momento marcante de 2022 e o lugar (de preferência com fotos);
+Falta a história de 2023, que só o dono sabe. Perguntar a ele:
+- o momento marcante de 2023 e o lugar (de preferência com fotos);
 - uma ideia de inimigo ou obstáculo absurdo;
 - uma variação de regra opcional (no máximo uma).
 
-Depois, criar `src/config/platformer/levels/level3.js`, `level3Map.js`, `level3Backdrop.js` e `level3Cutscenes.js`, com as falas em `src/config/texts.js`. Registrar a fase em `levels/index.js`, numa branch `feat/level3-...`.
+Depois, criar `src/config/platformer/levels/level4.js`, `level4Map.js`, `level4Backdrop.js` e `level4Cutscenes.js`, com as falas em `src/config/texts.js`. Registrar a fase em `levels/index.js`, numa branch `feat/level4-...`. Use a fase 3 como modelo (narração com `narrate`, vários inimigos fracos, figurante em `npcs`) e leia `docs/COMO-CRIAR-FASE.md`.
 
 ## 6. Pendências
 

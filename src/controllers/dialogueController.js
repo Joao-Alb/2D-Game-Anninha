@@ -1,10 +1,17 @@
 import { ACTOR_NAME_KEYS } from '../config/platformer/actors.js';
 
+const NARRATOR_NAME_KEY = null;
+
 let currentDialogue = null;
 let advanceRequested = false;
 
 export function showDialogue(speaker, textKey) {
   currentDialogue = { speakerNameKey: ACTOR_NAME_KEYS[speaker.actorId], textKey };
+  advanceRequested = false;
+}
+
+export function showNarration(textKey) {
+  currentDialogue = { speakerNameKey: NARRATOR_NAME_KEY, textKey };
   advanceRequested = false;
 }
 
