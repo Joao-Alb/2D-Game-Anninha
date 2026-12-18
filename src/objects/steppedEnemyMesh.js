@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createDrawnPiece, applyDrawnEnemyPose } from './drawnEnemyBody.js';
+import { createDrawnPiece, applyDrawnActorPose } from './drawnActorBody.js';
 
 const NO_OFFSET = 0;
 
@@ -22,5 +22,5 @@ function showFrame(enemy, frameIndex) {
 
 export function updateSteppedEnemyMesh(enemy, actor, hitTint, stepBob) {
   showFrame(enemy, actor.frameIndex);
-  applyDrawnEnemyPose(enemy, actor, hitTint, stepBob);
+  applyDrawnActorPose(enemy, actor, hitTint, stepBob);
 }

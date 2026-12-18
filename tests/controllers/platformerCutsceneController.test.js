@@ -7,7 +7,7 @@ import {
   handlePlatformerCutsceneKey,
   handlePlatformerCutsceneMouse,
 } from '../../src/controllers/platformerCutsceneController.js';
-import { startPlatformerLevel, getPlatformerActorById } from '../../src/controllers/platformerLevelController.js';
+import { startPlatformerLevel, getPlatformerActorById, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
 import { getCurrentDialogue } from '../../src/controllers/dialogueController.js';
 import { getFadeOpacity } from '../../src/controllers/fadeController.js';
 import { isInputEnabled, resetInput } from '../../src/controllers/inputController.js';
@@ -19,9 +19,12 @@ import {
   updatePlatformerCamera,
 } from '../../src/controllers/platformerCameraController.js';
 import { updatePlatformerAnimations } from '../../src/controllers/platformerAnimationController.js';
+import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
 import { buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
 
 const FRAME_SECONDS = 0.1;
+const WEAK_LIFE = 20;
+const POSE_SETTLE_SECONDS = 1;
 const EU_LINE = { type: 'say', actorId: 'eu', textKey: 'level2ProposalEuAsk' };
 const ELA_LINE = { type: 'say', actorId: 'ela', textKey: 'level2ProposalElaNo' };
 const NARRATION = { type: 'narrate', textKey: 'level2ProposalEuAsk' };
@@ -217,5 +220,81 @@ describe('platformer cutscenes', () => {
     playPlatformerCutscene([ELA_LINE]);
     run(0.1);
     expect(getCurrentDialogue().textKey).toBe('level2ProposalElaNo');
+  });
+});
+
+describe('platformer cutscene poses and life', () => {
+  beforeEach(() => {
+    resetInput();
+    startPlatformerLevel(buildPlatformerLevel());
+    resetPlatformerCutscene();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  it('sits an actor down and keeps it sitting until another pose is set', () => {
+    playPlatformerCutscene([{ type: 'setPose', actorId: 'ela', pose: 'sitting' }, { type: 'wait', seconds: 5 }]);
+    run(POSE_SETTLE_SECONDS);
+    updatePlatformerAnimations(POSE_SETTLE_SECONDS);
+    const player = getPlatformerPlayer();
+    expect(player.pose).toBe('sitting');
+    expect(player.poseAmount).toBe(1);
+    expect(player.scaleY).toBeLessThan(1);
+  });
+
+  it('stands the actor up again', () => {
+    playPlatformerCutscene([
+      { type: 'setPose', actorId: 'ela', pose: 'sitting' },
+      { type: 'setPose', actorId: 'ela', pose: 'standing' },
+    ]);
+    run(POSE_SETTLE_SECONDS);
+    updatePlatformerAnimations(POSE_SETTLE_SECONDS);
+    const player = getPlatformerPlayer();
+    expect(player.pose).toBe('standing');
+    expect(player.poseAmount).toBe(0);
+    expect(player.scaleY).toBe(1);
+  });
+
+  it('skips a pose that does not exist', () => {
+    playPlatformerCutscene([{ type: 'setPose', actorId: 'ela', pose: 'flying' }]);
+    run(FRAME_SECONDS);
+    expect(getPlatformerPlayer().pose).toBe('standing');
+    expect(console.warn).toHaveBeenCalled();
+  });
+
+  it('skips a pose of an actor that the level does not have', () => {
+    playPlatformerCutscene([{ type: 'setPose', actorId: 'ghost1', pose: 'sitting' }]);
+    run(FRAME_SECONDS);
+    expect(console.warn).toHaveBeenCalled();
+  });
+
+  it('gives the full life back to the player', () => {
+    getPlatformerPlayer().life = WEAK_LIFE;
+    playPlatformerCutscene([{ type: 'restoreLife', target: 'player' }]);
+    run(FRAME_SECONDS);
+    expect(getPlatformerPlayer().life).toBe(PLAYER_MAX_LIFE);
+  });
+
+  it('gives the full life back to an enemy by its id', () => {
+    const enemy = getPlatformerActorById('taturana1');
+    enemy.life = 1;
+    playPlatformerCutscene([{ type: 'restoreLife', target: 'taturana1' }]);
+    run(FRAME_SECONDS);
+    expect(enemy.life).toBe(enemy.maxLife);
+  });
+
+  it('does nothing to an actor that has no life, like the companion', () => {
+    const companion = getPlatformerActorById('eu1');
+    playPlatformerCutscene([{ type: 'restoreLife', target: 'eu1' }]);
+    run(FRAME_SECONDS);
+    expect(Number.isFinite(companion.life)).toBe(false);
+  });
+
+  it('skips a restoreLife without target or with an unknown target', () => {
+    playPlatformerCutscene([{ type: 'restoreLife' }]);
+    run(FRAME_SECONDS);
+    resetPlatformerCutscene();
+    playPlatformerCutscene([{ type: 'restoreLife', target: 'ghost1' }]);
+    run(FRAME_SECONDS);
+    expect(console.warn).toHaveBeenCalledTimes(2);
   });
 });

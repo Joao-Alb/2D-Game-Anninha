@@ -9,18 +9,19 @@ Analogia com o back-end: a fase é um arquivo de seed. Os controllers `platforme
 | O quê | Arquivo |
 |-------|---------|
 | Dados da fase (mapa, spawn, inimigos, gatilhos, cutscenes, fundo) | `src/config/platformer/levels/level1.js`, `level2.js` e `level3.js`, com os arquivos vizinhos (`Map`, `Backdrop`, `Cutscenes`) |
-| Lista de fases, na ordem em que são jogadas (`[level1, level2, level3]`, depois a tela de fim) | `src/config/platformer/levels/index.js` |
+| Lista de fases, na ordem em que são jogadas (`[level1, level2, level3, level4]`, depois a tela de fim) | `src/config/platformer/levels/index.js` |
 | Física (gravidade, pulo, pulo duplo, coyote time, buffer) | `src/config/platformer/physics.js` |
-| Câmera, zoom, ordem de desenho, cores da noite | `src/config/platformer/view.js` |
-| Quadros dos personagens, papéis e nomes dos atores | `src/config/platformer/actors.js` |
+| Câmera, zoom, ordem de desenho, cores da noite e do dia (`NIGHT_TILE_TINT`, `DAY_TILE_TINT`) | `src/config/platformer/view.js` |
+| Quadros dos personagens, atores desenhados (`DRAWN_ACTORS`), papéis e nomes dos atores | `src/config/platformer/actors.js` |
 | Inimigos, armas, animações | `enemyTypes.js`, `weapons.js`, `animation.js` na mesma pasta |
-| Desenhos em dados (casa, banco, taturana, robô, bandido, carros, telona, barraca de pipoca, casa de show com palco, Doja Cat, ponto de ônibus, prédios, tiro da pistolinha, lua, mata, morros) | `src/config/platformer/sprites/` |
+| Desenhos em dados (casa, banco, taturana, robô, bandido, carros, telona, barraca de pipoca, casa de show com palco, Doja Cat, ponto de ônibus, prédios, tiro da pistolinha, Amaru, senhora andina, alpacas, apachetas, placa do topo, pedrinha da funda, céu de dia, nuvens, picos nevados, montanha colorida, lua, mata, morros) | `src/config/platformer/sprites/` |
 | Arte pronta (Kenney, CC0) | `public/assets/pixel/` |
 | Textos pt-BR | `src/config/texts.js` |
 | Física dos corpos | `src/controllers/platformerBodyController.js` |
 | Leitura do mapa ASCII | `src/mappers/tileMapMapper.js` + `src/controllers/platformerMapController.js` |
 | Cutscenes | `src/controllers/platformerCutscene*Controller.js` |
 | Fluxo da fase | `src/controllers/platformerFlowController.js` |
+| Ar rarefeito (`thinAir`) | `src/controllers/platformerThinAirController.js` |
 | Validação dos dados da fase | `src/controllers/platformerValidationController.js` |
 
 ## Estrutura de uma fase
@@ -34,10 +35,12 @@ Cada fase é um objeto exportado em `levelN.js`:
 | `skyColor` | cor do céu |
 | `map` | `{ rows, legend }`: o mapa ASCII e a legenda dos caracteres |
 | `layers`, `props`, `lights` | fundo em camadas com parallax, objetos desenhados e luzes |
+| `tileTint` | cor aplicada ao mapa de tiles (opcional). Sem ele, vale a cor da noite (`NIGHT_TILE_TINT`); `DAY_TILE_TINT` (branco) mostra os tiles sem escurecer, para fases de dia |
+| `thinAir` | `{ lifeLossPerSecond, minLife }` (opcional): ar rarefeito. A vida da jogadora cai `lifeLossPerSecond` por segundo, nunca abaixo de `minLife`, e só enquanto joga (não nas cutscenes). Sem o campo, nada acontece |
 | `playerWeapon` | nome de uma arma de `weapons.js` (opcional) |
 | `player` | `{ actorId, x, y, facing }` |
 | `companions` | lista de `{ id, actorId, x, y, facing }` que seguem a jogadora |
-| `npcs` | lista de `{ id, actorId, x, y, facing, visible }` (opcional): figurantes que ficam parados onde foram colocados e só se mexem por cutscene. Não seguem a jogadora, não levam dano, não são alvo de inimigos nem de tiros e não contam no objetivo. `visible: false` esconde até um `setVisible` |
+| `npcs` | lista de `{ id, actorId, x, y, facing, visible }` (opcional): figurantes (o `actorId` pode ser de `PLATFORMER_ACTORS`, atlas Kenney, ou de `DRAWN_ACTORS`, desenhado como dados em quadros de passo, como a `senhora`) que ficam parados onde foram colocados e só se mexem por cutscene. Não seguem a jogadora, não levam dano, não são alvo de inimigos nem de tiros e não contam no objetivo. `visible: false` esconde até um `setVisible` |
 | `enemies` | lista de `{ id, type, x, y, facing, visible }`, com `type` de `enemyTypes.js` |
 | `objective` | `{ type: 'defeatAllEnemies' }` |
 | `triggers` | gatilhos que disparam cutscenes |
@@ -46,13 +49,15 @@ Cada fase é um objeto exportado em `levelN.js`:
 
 ## Criar uma fase
 
-1. Copie `level1Map.js`, `level1Backdrop.js`, `level1Cutscenes.js` e `level1.js` (ou os `level2*`, ou os `level3*`) com outro nome.
+1. Copie `level1Map.js`, `level1Backdrop.js`, `level1Cutscenes.js` e `level1.js` (ou os `level2*`, `level3*` ou `level4*`) com outro nome.
 2. No mapa, cada texto é uma linha, de cima para baixo. Cada caractere precisa existir na legenda (`.` é vazio). Na legenda: `tileIndex` (número do quadro em `tiles.png`, 20 colunas, contando da esquerda para a direita e de cima para baixo), `solid: true` (bloqueia), `hazard: true` (água: tira vida e devolve ao último chão seguro) e `shotsPass: true` (o tiro atravessa o bloco).
    - Bloco invisível: `tileIndex: null` com `solid: true`. Serve para objetos desenhados como `props` (carros, barraca) que precisam ser plataforma. Na fase 1 a letra `c` é assim e tem `shotsPass: true`, para o carro não virar escudo contra a pipoca.
 3. As coordenadas de spawn, props e luzes são em tiles (1 tile = 18 px). `y` é a altura dos pés, contada do fundo do mapa.
 4. Gatilhos: `playerInArea` (só `minX` e `maxX`) e `enemyLifeBelow`. O campo `cutscene` do gatilho é o nome de uma cutscene da fase e `once: true` dispara uma vez só.
-5. Passos de cutscene (o `actorId` pode ser o `id` de um `npcs`, `companions` ou `enemies`, ou o nome do ator): `say`, `narrate`, `wait`, `parallel`, `fade`, `face`, `moveActor` (só `x`), `teleport` (`x` e `y`), `animate` (`hop`, `shake`, `fall`, `collapse`), `setVisible`, `cameraPan` (`x`) e `cameraFollow`.
+5. Passos de cutscene (o `actorId` pode ser o `id` de um `npcs`, `companions` ou `enemies`, ou o nome do ator): `say`, `narrate`, `wait`, `parallel`, `fade`, `face`, `moveActor` (só `x`), `teleport` (`x` e `y`), `animate` (`hop`, `shake`, `fall`, `collapse`), `setVisible`, `setPose`, `restoreLife`, `cameraPan` (`x`) e `cameraFollow`.
    - `say`: `{ type: 'say', actorId, textKey, seconds? }` mostra a fala com o nome do personagem.
+   - `setPose`: `{ type: 'setPose', actorId, pose }` muda a postura de um ator e ela fica até outro `setPose`. As posturas estão em `PLATFORMER_POSES` (`animation.js`): `standing` (em pé) e `sitting` (sentada: o sprite fica mais baixo e largo, devagar, em `POSE_TRANSITION_SECONDS`). Diferente do `animate`, que termina e volta ao normal, a postura dura durante as falas.
+   - `restoreLife`: `{ type: 'restoreLife', target }` devolve a vida máxima de quem tem vida. `target` é `'player'` ou o `id` de um inimigo; num ator sem barra de vida (acompanhante, figurante) a validação da fase acusa o erro "o ator X não tem vida". A validação confere se o alvo existe na fase e se ele tem vida.
    - `narrate`: `{ type: 'narrate', textKey, seconds? }` mostra o texto na mesma caixa de diálogo, sem nome (voz do narrador). Avança igual ao `say`: tecla ou clique, ou sozinho depois de `seconds`. Não precisa de `actorId`. A validação confere se o `textKey` existe em `texts.js`.
 6. Registre a fase em `levels/index.js` e rode `npm test`. Erros de roteiro aparecem em português.
 
@@ -66,7 +71,8 @@ Cada fase é um objeto exportado em `levelN.js`:
 - `playerWeapon` existente, com o `spriteId` da arma existente;
 - chaves de texto em `texts.js`;
 - sprites e ordens de desenho do fundo;
-- passos de cutscene (tipo conhecido, bem formado, atores que existem na fase);
+- passos de cutscene (tipo conhecido, bem formado, atores e alvos que existem na fase, posturas que existem);
+- `thinAir` bem formado (perda por segundo maior que zero, piso entre zero e a vida máxima) e `tileTint` numérico;
 - gatilhos (condição conhecida, cutscene existente).
 
 ## Cutscene de vitória
@@ -94,7 +100,7 @@ A derrota de um inimigo já dispara a animação própria dele (`defeatAnimation
 - Arma da fase: `popcorn` (em `weapons.js`).
 - Roteiro em dois momentos: a `intro` (início da fase, câmera passeia até a telona) e o gatilho `robotEntrance`, que dispara quando ela passa do x = 60 (o robô aparece à direita da telona, treme, entra falando e a luta começa).
 - Robô (`robot` em `enemyTypes.js`): 32 de vida, anda a 2,6 tiles/s, dano de contato 12 com recarga de 1,5 s, caixa de colisão de 2,4 x 4,2 tiles (dá para passar por cima com o pulo duplo, ou do teto de um carro). Cada tipo de inimigo define a própria animação de derrota (`defeatAnimation` e `defeatSeconds`): a taturana usa `fall`, o robô usa `collapse` (tomba para trás e some piscando).
-- O robô é desenhado em dois quadros de passo (`robotStepA` e `robotStepB`, em `sprites/robotSprites.js`) e montado em `src/objects/steppedEnemyMesh.js`, a malha genérica de inimigo desenhado em quadros de passo (kind `stepped` em `ACTOR_MESH_KINDS`). Para criar outro inimigo assim, basta um tipo em `enemyTypes.js` com `spriteIds` (um por quadro) e `stepSeconds`, e o ator com kind `stepped`. A altura do balanço do passo é o campo opcional `stepBobHeight` do tipo (padrão `DEFAULT_STEP_BOB_HEIGHT`, em `animation.js`). Quem escolhe o quadro e calcula o balanço é o `platformerAnimationController`, a partir do `stepSeconds` do tipo: o quadro fica em `actor.frameIndex` e o balanço sai de `getPlatformerStepBob`; o object só mostra o quadro e aplica o balanço pedidos. A taturana e o robô compartilham `src/objects/drawnEnemyBody.js` (posição, giro, espelhamento e cor de dano) e o contador `actor.walkCycleTime`, que só avança enquanto o inimigo anda.
+- O robô é desenhado em dois quadros de passo (`robotStepA` e `robotStepB`, em `sprites/robotSprites.js`) e montado em `src/objects/steppedEnemyMesh.js`, a malha genérica de inimigo desenhado em quadros de passo (kind `stepped` em `ACTOR_MESH_KINDS`). Para criar outro inimigo assim, basta um tipo em `enemyTypes.js` com `spriteIds` (um por quadro) e `stepSeconds`, e o ator com kind `stepped`. A altura do balanço do passo é o campo opcional `stepBobHeight` do tipo (padrão `DEFAULT_STEP_BOB_HEIGHT`, em `animation.js`). Quem escolhe o quadro e calcula o balanço é o `platformerAnimationController`, a partir do `stepSeconds` do tipo: o quadro fica em `actor.frameIndex` e o balanço sai de `getPlatformerStepBob`; o object só mostra o quadro e aplica o balanço pedidos. A taturana e o robô compartilham `src/objects/drawnActorBody.js` (posição, giro, espelhamento e cor de dano) e o contador `actor.walkCycleTime`, que só avança enquanto o inimigo anda.
 
 ## Fase 2 (churrasqueira) e a taturana
 
@@ -120,3 +126,20 @@ A derrota de um inimigo já dispara a animação própria dele (`defeatAnimation
 - Bandido (`bandit` em `enemyTypes.js`): do tamanho da jogadora, um pouco mais alto (caixa de colisão de 0,9 x 1,5 tiles contra 0,8 x 1,15 dela). Vida `PISTOL_DAMAGE * 2`, então morre com 2 tiros. Anda a 3,2 tiles/s, dano de contato 8 com recarga de 1,2 s, derrota `fall` de `DEFEAT_FALL_SECONDS`, como a taturana. Desenhado em dois quadros de passo de 24 x 29 px (`banditStepA` e `banditStepB`, em `sprites/banditSprites.js`) e montado pela mesma malha genérica `stepped` do robô; o ator `bandido` entra em `ACTOR_MESH_KINDS` (`stepped`) e em `ACTOR_NAME_KEYS` (`banditName`, "Bandido"). O balanço do passo é o `stepBobHeight` do tipo.
 - O objetivo `defeatAllEnemies` só termina quando os cinco morrem, mesmo os que ainda estão escondidos.
 - Para testar a fase sem jogar as anteriores, abra `?debug`: em cada fase, depois da intro, a tecla `V` conclui a fase; passe pelas mensagens de vitória para chegar à fase 3.
+
+## Fase 4 (a Montanha Colorida) e o Amaru
+
+- Mapa de 100 colunas, de dia. A jogadora nasce à esquerda, em x = 7, e a trilha sobe em degraus: chão em 2 (colunas 0-15), 3 (16-25), 4 (26-35), 5 (36-55), 6 (56-65), 7 (66-71) e o platô em 8 (72-99, com neve no topo). Cada degrau tem no máximo 2 tiles, para o acompanhante subir também. A câmera não acompanha na vertical, por isso o platô fica em y = 8 (não sobe mais que isso sem cortar o topo da tela).
+- Duas pedras de 2 tiles (colunas 39-44 e 50-55, topo em y = 7) têm um vão de 5 tiles entre elas, que só o pulo duplo cruza por cima. É opcional: dá para passar pelo chão do vão. Testado em `tests/config/platformerLevel4Playable.test.js`.
+- Fundo: `LEVEL4_LAYERS` (céu `daySkyBands`, `dayClouds`, `snowPeaks`, `rainbowMountain`, `punaHills`), que reaproveita as ordens de desenho `sky`, `stars`, `moon`, `farForest` e `nearForest` de `view.js` (é dia, então não há estrelas nem lua). `tileTint: DAY_TILE_TINT` e `lights: []`. Props: alpacas (`alpacaCream`, `alpacaBrown`), apachetas e a placa `summitSign` ("VINICUNCA 5200 m", escrita com a fonte de pixel de `sprites/pixelFont.js`, a mesma do letreiro da fase 3). As cores de faixa do arco-íris e da montanha ficam em `sprites/andeanPalette.js`.
+- Ar rarefeito: `thinAir: { lifeLossPerSecond: 0.5, minLife: 35 }`. O `platformerThinAirController` roda a cada quadro fora de cutscene, usa `delta` e nunca leva a vida abaixo do piso (o ar sozinho não mata). Acima do piso de 35, a tela de pouca vida (vinheta) não aparece por causa do ar.
+- Arma da fase: `sling` (huaraca, em `weapons.js`), dano `SLING_DAMAGE`, tiro `slingPebble` (pedrinha cinza de 5 x 4 px, `sprites/slingSprites.js`).
+- Elenco: jogadora `ela`, acompanhante `eu1`, figurante `senhora1` (`npcs`, escondida no x = 73,4 até a cutscene) e o chefe `amaru1` (escondido no x = 94).
+- Amaru (`amaru` em `enemyTypes.js`): vida `SLING_DAMAGE * AMARU_SHOTS_TO_DEFEAT` (60 tiros, cerca de meio minuto de luta), anda a 2,4 tiles/s, dano 8 com recarga de 1,4 s, caixa de colisão de 6,6 x 1,9 tiles (um pouco menor que o desenho, por justiça). Derrota `fall` de `DEFEAT_FALL_SECONDS`. Desenhado como `amaruHead` (cabeça, 48 x 34 px) e `amaruBody` (segmento, 32 x 32 px) e montado por `src/objects/serpentMesh.js`, kind `serpent` em `ACTOR_MESH_KINDS`: cinco segmentos de corpo com onda (`actor.walkCycleTime`) e uma cabeça em cada ponta, a de trás espelhada. As constantes da forma (`SERPENT_SEGMENT_COUNT` etc.) ficam em `animation.js`.
+- Senhora andina: ator desenhado como dados, sem atlas. `DRAWN_ACTORS.senhora` (em `actors.js`) lista os quadros de passo (`andeanWomanStepA` e `andeanWomanStepB`) e o balanço; o ator entra em `ACTOR_MESH_KINDS` como `stepped` e em `ACTOR_NAME_KEYS` (`andeanWomanName`, "Senhora"). O `platformerAnimationController` escolhe o quadro pelo `getPlatformerStepLook`, que olha primeiro `PLATFORMER_ENEMY_TYPES` e depois `DRAWN_ACTORS`. Para criar outra figurante desenhada: um sprite por quadro em `sprites/`, uma entrada em `DRAWN_ACTORS` e o kind `stepped`.
+- Roteiro em quatro momentos:
+  - `intro`: fade do preto, três narrações, a câmera passeia até o platô e volta a seguir.
+  - gatilho `amaruEntrance` (ela chega ao x = 74): a câmera vai à direita, narração, o Amaru aparece (`setVisible`), treme, entra e diz "Aqui em cima, o ar é meu.".
+  - gatilho `munaRescue` (`enemyLifeBelow` do `amaru1`, metade da vida, uma vez só): a cena é feita com a tela preta e `teleport`, para ser igual onde quer que a luta esteja. Ela senta (`setPose` `sitting`), o `eu` se desespera, a senhora aparece e entra (`setVisible`, `moveActor`), oferece a muña, narração, `restoreLife` (`target: 'player'`), ela levanta (`setPose` `standing`) e a senhora sai e some.
+  - `victory`: espera `DEFEAT_FALL_SECONDS`, a câmera e os dois caminham até a placa, ela e o `eu` falam e a tela vai para o preto.
+- O objetivo `defeatAllEnemies` termina quando o Amaru morre. Testado com o controlador real de objetivo.

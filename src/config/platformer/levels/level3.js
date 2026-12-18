@@ -1,6 +1,7 @@
 import { LEVEL3_MAP_ROWS, LEVEL3_LEGEND } from './level3Map.js';
 import { LEVEL3_LAYERS, LEVEL3_PROPS, LEVEL3_LIGHTS } from './level3Backdrop.js';
 import { level3Intro, level3BanditEntrance, level3Victory } from './level3Cutscenes.js';
+import { BANDIT_IDS } from './level3Cast.js';
 
 const GROUND_Y = 3;
 const ARENA_AREA = { minX: 65, maxX: 100 };
@@ -8,10 +9,10 @@ const BANDIT_SPAWN_XS = [90, 92, 94, 96, 98];
 const AGUNE_SPAWN_X = 92;
 const FACING_LEFT = -1;
 
-const BANDITS = BANDIT_SPAWN_XS.map((x, index) => ({
-  id: `bandido${index + 1}`,
+const BANDITS = BANDIT_IDS.map((id, index) => ({
+  id,
   type: 'bandit',
-  x,
+  x: BANDIT_SPAWN_XS[index],
   y: GROUND_Y,
   facing: FACING_LEFT,
   visible: false,

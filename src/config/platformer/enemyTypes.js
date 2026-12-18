@@ -5,9 +5,10 @@ import {
   BANDIT_STEP_SECONDS,
   BANDIT_STEP_BOB_HEIGHT,
 } from './animation.js';
-import { PISTOL_DAMAGE } from './weapons.js';
+import { PISTOL_DAMAGE, SLING_DAMAGE } from './weapons.js';
 
 const BANDIT_SHOTS_TO_DEFEAT = 2;
+const AMARU_SHOTS_TO_DEFEAT = 60;
 
 export const ENEMY_STATES = {
   idle: 'idle',
@@ -17,6 +18,7 @@ export const ENEMY_STATES = {
 
 const ROBOT_COLLAPSE_SECONDS = 1.4;
 const BANDIT_MAX_LIFE = PISTOL_DAMAGE * BANDIT_SHOTS_TO_DEFEAT;
+const AMARU_MAX_LIFE = SLING_DAMAGE * AMARU_SHOTS_TO_DEFEAT;
 
 export const PLATFORMER_ENEMY_TYPES = {
   caterpillar: {
@@ -63,6 +65,21 @@ export const PLATFORMER_ENEMY_TYPES = {
     damage: 8,
     attackCooldown: 1.2,
     aggroRange: 40,
+    stopDistance: 0.5,
+    defeatAnimation: PLATFORMER_ANIMATIONS.fall,
+    defeatSeconds: DEFEAT_FALL_SECONDS,
+  },
+  amaru: {
+    actorId: 'amaru',
+    spriteIds: ['amaruHead', 'amaruBody'],
+    nameKey: 'amaruName',
+    maxLife: AMARU_MAX_LIFE,
+    speed: 2.4,
+    width: 6.6,
+    height: 1.9,
+    damage: 8,
+    attackCooldown: 1.4,
+    aggroRange: 60,
     stopDistance: 0.5,
     defeatAnimation: PLATFORMER_ANIMATIONS.fall,
     defeatSeconds: DEFEAT_FALL_SECONDS,

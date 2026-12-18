@@ -26,5 +26,6 @@ export function createAtlasSprite({ id, texture, widthTiles, heightTiles, order 
   mesh.renderOrder = order;
   mesh.userData.frameIndex = NO_FRAME;
   mesh.userData.widthTiles = widthTiles;
+  mesh.userData.heightTiles = heightTiles;
   return mesh;
 }

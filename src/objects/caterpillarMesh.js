@@ -4,11 +4,9 @@ import {
   CATERPILLAR_SEGMENT_SPACING,
   CATERPILLAR_HEAD_OFFSET,
   CATERPILLAR_FIRST_BODY_OFFSET,
-  CRAWL_WAVE_SPEED,
-  CRAWL_WAVE_PHASE,
-  CRAWL_WAVE_HEIGHT,
 } from '../config/platformer/animation.js';
-import { createDrawnPiece, applyDrawnEnemyPose } from './drawnEnemyBody.js';
+import { createDrawnPiece, applyDrawnActorPose } from './drawnActorBody.js';
+import { getCrawlWaveHeight } from './crawlWave.js';
 
 const HEAD_WAVE_INDEX = -1;
 
@@ -30,15 +28,11 @@ export function createCaterpillarMesh(actor, drawings, resourceCache) {
   return { group, bodies, head, meshes };
 }
 
-function getWaveHeight(walkCycleTime, segmentIndex) {
-  return Math.max(0, Math.sin(walkCycleTime * CRAWL_WAVE_SPEED - segmentIndex * CRAWL_WAVE_PHASE)) * CRAWL_WAVE_HEIGHT;
-}
-
 export function updateCaterpillarMesh(caterpillar, actor, hitTint) {
   const { bodies, head } = caterpillar;
-  applyDrawnEnemyPose(caterpillar, actor, hitTint);
+  applyDrawnActorPose(caterpillar, actor, hitTint);
   bodies.forEach(({ index, mesh }) => {
-    mesh.position.y = getWaveHeight(actor.walkCycleTime, index);
+    mesh.position.y = getCrawlWaveHeight(actor.walkCycleTime, index);
   });
-  head.position.y = getWaveHeight(actor.walkCycleTime, HEAD_WAVE_INDEX);
+  head.position.y = getCrawlWaveHeight(actor.walkCycleTime, HEAD_WAVE_INDEX);
 }

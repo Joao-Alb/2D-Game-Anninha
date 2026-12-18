@@ -7,6 +7,14 @@ const LEDGE_HEIGHT = 2;
 const ANTENNA_HEIGHT = 8;
 const ANTENNA_LIGHT = '#ff4a4a';
 const LIT_WINDOW_COLORS = ['#ffd36a', '#ffe9a8', '#8fd3ff'];
+const WINDOW_COLUMN_WEIGHT = 7;
+const WINDOW_ROW_WEIGHT = 13;
+const WINDOW_SEED_WEIGHT = 5;
+const WINDOW_LIGHT_CYCLE = 5;
+const WINDOW_LIT_PER_CYCLE = 2;
+const ANTENNA_SEED_INTERVAL = 3;
+const ANTENNA_WIDTH = 2;
+const ANTENNA_LIGHT_SIZE = 2;
 
 const FAR_SKYLINE_WIDTH = 288;
 const FAR_SKYLINE_HEIGHT = 144;
@@ -35,7 +43,8 @@ const NEAR_BUILDINGS = [
 ];
 
 function isLitWindow(column, row, seed) {
-  return (column * 7 + row * 13 + seed * 5) % 5 < 2;
+  const pattern = column * WINDOW_COLUMN_WEIGHT + row * WINDOW_ROW_WEIGHT + seed * WINDOW_SEED_WEIGHT;
+  return pattern % WINDOW_LIGHT_CYCLE < WINDOW_LIT_PER_CYCLE;
 }
 
 function windowColor(column, row, seed, palette) {
@@ -62,14 +71,14 @@ function windowRects(building, top, palette) {
 function antennaRects(building, top, palette) {
   const x = building.x + Math.floor(building.width / 2) - 1;
   return [
-    [x, top - ANTENNA_HEIGHT, 2, ANTENNA_HEIGHT, palette.ledge],
-    [x, top - ANTENNA_HEIGHT, 2, 2, ANTENNA_LIGHT],
+    [x, top - ANTENNA_HEIGHT, ANTENNA_WIDTH, ANTENNA_HEIGHT, palette.ledge],
+    [x, top - ANTENNA_HEIGHT, ANTENNA_WIDTH, ANTENNA_LIGHT_SIZE, ANTENNA_LIGHT],
   ];
 }
 
 function buildingRects(building, spriteHeight, palette) {
   const top = spriteHeight - building.height;
-  const antenna = building.seed % 3 === 0 ? antennaRects(building, top, palette) : [];
+  const antenna = building.seed % ANTENNA_SEED_INTERVAL === 0 ? antennaRects(building, top, palette) : [];
   return [
     [building.x, top, building.width, building.height, palette.wall],
     [building.x, top, building.width, LEDGE_HEIGHT, palette.ledge],
@@ -97,38 +106,72 @@ const LED_RED = '#ff4a3a';
 
 const BUS_STOP_WIDTH = 108;
 const BUS_STOP_HEIGHT = 54;
+const ROOF_HEIGHT = 6;
+const ROOF_LIGHT_HEIGHT = 2;
+const SHUTTER_X = 8;
+const SHUTTER_WIDTH = 90;
 const SHUTTER_TOP = 6;
 const SHUTTER_HEIGHT = 48;
 const SHUTTER_LINE_STEP = 4;
+const SHUTTER_LINE_COUNT = 11;
+const POST_TOP = 6;
+const POST_HEIGHT = 48;
+const LEFT_POST = { x: 3, width: 5 };
+const RIGHT_POST = { x: 100, width: 4 };
+const LED_PANEL = { x: 60, y: 9, width: 28, height: 8 };
+const LED_DIGIT = { y: 11, width: 3, height: 4 };
+const LED_DIGIT_XS = [63, 68, 75, 80];
+const LED_DASH = { x: 74, width: 1, height: 1 };
+const LED_DASH_YS = [12, 14];
+const CLOSED_SIGN = { x: 30, y: 20, width: 22, height: 14 };
+const CLOSED_BAR = { x: 34, y: 26, width: 14, height: 3 };
+const BENCH_SEAT = { x: 16, y: 40, width: 42, height: 3 };
+const BENCH_SEAT_SHADE_HEIGHT = 1;
+const BENCH_LEG = { y: 44, width: 3, height: 10 };
+const BENCH_LEG_XS = [19, 52];
+const BUS_SIGN = { x: 92, y: 14, width: 16, height: 14 };
+const BUS_SIGN_WINDOW = { x: 95, y: 17, width: 10, height: 6 };
+const BUS_SIGN_WHEEL = { y: 24, width: 3, height: 3 };
+const BUS_SIGN_WHEEL_XS = [96, 101];
 
 function shutterLine(_, index) {
-  return [8, SHUTTER_TOP + SHUTTER_LINE_STEP + index * SHUTTER_LINE_STEP, 90, 1, SHUTTER_LINE];
+  return [SHUTTER_X, SHUTTER_TOP + SHUTTER_LINE_STEP + index * SHUTTER_LINE_STEP, SHUTTER_WIDTH, 1, SHUTTER_LINE];
+}
+
+function ledDigitRect(x) {
+  return [x, LED_DIGIT.y, LED_DIGIT.width, LED_DIGIT.height, LED_RED];
+}
+
+function ledDashRect(y) {
+  return [LED_DASH.x, y, LED_DASH.width, LED_DASH.height, LED_RED];
+}
+
+function benchLegRect(x) {
+  return [x, BENCH_LEG.y, BENCH_LEG.width, BENCH_LEG.height, BENCH_WOOD_DARK];
+}
+
+function busSignWheelRect(x) {
+  return [x, BUS_SIGN_WHEEL.y, BUS_SIGN_WHEEL.width, BUS_SIGN_WHEEL.height, SIGN_WHITE];
 }
 
 const BUS_STOP_RECTS = [
-  [0, 0, BUS_STOP_WIDTH, 6, SHELTER_ROOF],
-  [0, 0, BUS_STOP_WIDTH, 2, SHELTER_ROOF_LIGHT],
-  [8, SHUTTER_TOP, 90, SHUTTER_HEIGHT, SHUTTER],
-  ...Array.from({ length: 11 }, shutterLine),
-  [3, 6, 5, 48, SHELTER_POST],
-  [100, 6, 4, 48, SHELTER_POST],
-  [60, 9, 28, 8, LED_DARK],
-  [63, 11, 3, 4, LED_RED],
-  [68, 11, 3, 4, LED_RED],
-  [75, 11, 3, 4, LED_RED],
-  [80, 11, 3, 4, LED_RED],
-  [74, 12, 1, 1, LED_RED],
-  [74, 14, 1, 1, LED_RED],
-  [30, 20, 22, 14, CLOSED_RED],
-  [34, 26, 14, 3, SIGN_WHITE],
-  [16, 40, 42, 3, BENCH_WOOD],
-  [16, 43, 42, 1, BENCH_WOOD_DARK],
-  [19, 44, 3, 10, BENCH_WOOD_DARK],
-  [52, 44, 3, 10, BENCH_WOOD_DARK],
-  [92, 14, 16, 14, SIGN_BLUE],
-  [95, 17, 10, 6, SIGN_WHITE],
-  [96, 24, 3, 3, SIGN_WHITE],
-  [101, 24, 3, 3, SIGN_WHITE],
+  [0, 0, BUS_STOP_WIDTH, ROOF_HEIGHT, SHELTER_ROOF],
+  [0, 0, BUS_STOP_WIDTH, ROOF_LIGHT_HEIGHT, SHELTER_ROOF_LIGHT],
+  [SHUTTER_X, SHUTTER_TOP, SHUTTER_WIDTH, SHUTTER_HEIGHT, SHUTTER],
+  ...Array.from({ length: SHUTTER_LINE_COUNT }, shutterLine),
+  [LEFT_POST.x, POST_TOP, LEFT_POST.width, POST_HEIGHT, SHELTER_POST],
+  [RIGHT_POST.x, POST_TOP, RIGHT_POST.width, POST_HEIGHT, SHELTER_POST],
+  [LED_PANEL.x, LED_PANEL.y, LED_PANEL.width, LED_PANEL.height, LED_DARK],
+  ...LED_DIGIT_XS.map(ledDigitRect),
+  ...LED_DASH_YS.map(ledDashRect),
+  [CLOSED_SIGN.x, CLOSED_SIGN.y, CLOSED_SIGN.width, CLOSED_SIGN.height, CLOSED_RED],
+  [CLOSED_BAR.x, CLOSED_BAR.y, CLOSED_BAR.width, CLOSED_BAR.height, SIGN_WHITE],
+  [BENCH_SEAT.x, BENCH_SEAT.y, BENCH_SEAT.width, BENCH_SEAT.height, BENCH_WOOD],
+  [BENCH_SEAT.x, BENCH_SEAT.y + BENCH_SEAT.height, BENCH_SEAT.width, BENCH_SEAT_SHADE_HEIGHT, BENCH_WOOD_DARK],
+  ...BENCH_LEG_XS.map(benchLegRect),
+  [BUS_SIGN.x, BUS_SIGN.y, BUS_SIGN.width, BUS_SIGN.height, SIGN_BLUE],
+  [BUS_SIGN_WINDOW.x, BUS_SIGN_WINDOW.y, BUS_SIGN_WINDOW.width, BUS_SIGN_WINDOW.height, SIGN_WHITE],
+  ...BUS_SIGN_WHEEL_XS.map(busSignWheelRect),
 ];
 
 export const CITY_SPRITES = {

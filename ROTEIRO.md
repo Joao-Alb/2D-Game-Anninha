@@ -15,15 +15,17 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 - Dono não é de front-end e testa o jogo a cada etapa; vai descrever ou mandar prints do que estiver estranho.
 
 ## Cronograma
-- Até 15/12: fases 1, 2 e 3 em 2D (feito), roteiro das fases 4 a 6.
-- Até 20/12: fases 4 a 6, polimento, teste num PC comum, deploy.
+- Até 15/12: fases 1 e 2 em 2D (feito).
+- Fase 3 e fase 4 (feitas) ficaram prontas em 18/12.
+- Até 20/12: fases 5 e 6, polimento, teste num PC comum, deploy.
 - 24/12: entrega.
 
 ## Personagens
 - **Ela (jogável):** sprite rosa (placeholder do pacote Kenney). Refinar no fim (cabelo, roupa).
 - **Eu (NPC):** sprite azul, segue ela, reage e aparece nas cenas. Refinar no fim.
-- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2, cinco bandidinhos da fase 3).
+- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2, cinco bandidinhos da fase 3, serpente Amaru da fase 4).
 - **Agune (figurante):** amigo que busca a gente de carro na fase 3; usa um quadro do pacote Kenney.
+- **Senhora andina (figurante):** moradora local da fase 4 que oferece a muña; desenhada como dados, em dois quadros de passo.
 - Controles: A/D ou setas andam; W/Espaço/seta pra cima pulam (pulo duplo no ar); clique ou J atira; Enter/Espaço/clique avançam o diálogo.
 
 ## Fases
@@ -49,22 +51,35 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 - Vitória: ela diz "Não tem jeito, eu sou foda...", a tela vai para o preto, o Agune aparece (figurante `npcs`, escondido até aí) e diz "Chegou a carona!!"; os dois pulam de alegria ("Aeee!" do `eu` e depois dela).
 - Mensagens: vitória "Salvos pela carona!" / "Chegamos em casa às 4h da manhã."; derrota "Levaram o celular..." / "Tenta de novo!".
 
-### Fases 4 e 5: 2023 e 2024 (PENDENTE)
-Para cada ano, o dono informa:
+### Fase 4: 2023, A Montanha Colorida (FEITA em 2D)
+- Fato real: viagem ao Peru, subida da Vinicunca (Montanha Colorida), a 5.200 m de altitude. Perto do topo ela não conseguia respirar e sentou. Uma senhora do lugar ofereceu muña (erva andina); ela cheirou, a respiração voltou e ela chegou ao topo.
+- Tom: poucas piadas, narração sóbria e carinhosa. Dia, céu azul forte (a única fase de dia; as outras são de noite).
+- Cenário de lado (100 colunas): a trilha sobe em degraus, do chão baixo até um platô no topo. Ao fundo: nuvens, picos nevados (o Ausangate), a montanha de faixas coloridas (a Vinicunca) e morros verde-oliva da puna. Em cima do chão: alpacas com manta colorida, apachetas (pilhas de pedras com bandeirola) e a placa "VINICUNCA 5200 m" no topo. Entre as colunas 39 e 55 há duas pedras com um vão de 5 tiles que só o pulo duplo cruza (opcional: dá para contornar pelo chão do vão). O platô final (colunas 72 a 99) é a arena.
+- Arma da fase: `sling` (huaraca, a funda andina), com pedrinha cinza como tiro.
+- Regra extra: ar rarefeito (`thinAir`). Enquanto joga, a vida dela cai devagar (0,5 por segundo) até um piso de 35, e nunca mais. Não acontece durante cutscene. Assim a luta com o Amaru é sempre contra o relógio da altitude, mas o ar sozinho nunca mata.
+- Chefe: **Amaru**, serpente do arco-íris de duas cabeças (id `amaru1`, tipo `amaru`), escondido no fim do platô. Corpo em faixas de arco-íris, uma cabeça de cada lado, onda do corpo igual à da taturana. Vida de 60 tiros de funda (luta de cerca de meio minuto), anda a 2,4 tiles/s, dano 8 com recarga de 1,4 s, derrota `fall`.
+- Roteiro em quatro momentos:
+  - `intro`: fade do preto, três narrações ("2023. Peru.", "Montanha Colorida: 5.200 metros de altitude.", "Quanto mais alto, menos ar."), a câmera passeia até o platô e volta a seguir.
+  - gatilho `amaruEntrance` (ela chega ao platô, x = 74): narração ("Lá em cima vivia o Amaru, a serpente do arco-íris."), o Amaru aparece, diz "Aqui em cima, o ar é meu." e a luta começa.
+  - gatilho `munaRescue` (o Amaru passa da metade da vida): a tela vai para o preto, ela fica sem ar e senta ("Não... consigo... respirar..."), o `eu` se desespera ("Amor?!"), a senhora chega ("Toma, cheira isso. É muña."), narração ("Ela cheirou com tudo. Sem pensar duas vezes."), a vida dela volta ao máximo (passo `restoreLife`), ela levanta ("Voltei!") e a senhora vai embora.
+  - `victory`: espera a queda do Amaru, a câmera e os dois caminham até a placa; ela diz "Cheguei no topo!" e o `eu`, "Você conseguiu!"; a tela vai para o preto.
+- Mensagens: vitória "Topo da Montanha Colorida!" / "5.200 metros, e ela subiu até o fim."; derrota "Faltou ar..." / "Cheira a muña e tenta de novo!".
+
+### Fase 5: 2024 (PENDENTE)
+O dono informa:
 - O momento marcante (viagem, mudança, perrengue, algo engraçado).
 - Um inimigo ou obstáculo absurdo que represente isso.
 - Uma variação de regra opcional (no máximo uma por fase).
 
 | Fase | Ano | Momento marcante | Inimigo/obstáculo | Regra extra |
 |------|-----|------------------|-------------------|-------------|
-| 4 | 2023 | ? | ? | ? |
 | 5 | 2024 | ? | ? | ? |
 
 ### Fase 6: hoje (PROPOSTA, a confirmar)
 Sem inimigo: coletar "lembranças" e no final uma mensagem pessoal do dono. Alternativa: chefão final. Decisão pendente.
 
 ## Pendências gerais
-- Roteiro das fases 4 a 6.
+- Roteiro das fases 5 e 6.
 - Modo 2 jogadores no mesmo teclado (estilo Fogo e Água)? Pergunta em aberto.
 - Sprites próprios dela e dele (refinar no fim).
 - Nome da namorada (para textos personalizados).

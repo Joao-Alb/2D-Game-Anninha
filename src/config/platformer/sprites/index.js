@@ -12,6 +12,13 @@ import { SHOW_SPRITES } from './showSprites.js';
 import { STAGE_SPRITES } from './stageSprites.js';
 import { DOJA_SPRITES } from './dojaSprites.js';
 import { PISTOL_SPRITES } from './pistolSprites.js';
+import { ANDEAN_WOMAN_SPRITES } from './andeanWomanSprites.js';
+import { SLING_SPRITES } from './slingSprites.js';
+import { ALPACA_SPRITES } from './alpacaSprites.js';
+import { ANDEAN_PROP_SPRITES } from './andeanPropSprites.js';
+import { AMARU_SPRITES } from './amaruSprites.js';
+import { SKY_SPRITES } from './skySprites.js';
+import { MOUNTAIN_SPRITES } from './mountainSprites.js';
 
 export const PIXEL_SPRITES = {
   ...CATERPILLAR_SPRITES,
@@ -28,4 +35,11 @@ export const PIXEL_SPRITES = {
   ...STAGE_SPRITES,
   ...DOJA_SPRITES,
   ...PISTOL_SPRITES,
+  ...ANDEAN_WOMAN_SPRITES,
+  ...SLING_SPRITES,
+  ...ALPACA_SPRITES,
+  ...ANDEAN_PROP_SPRITES,
+  ...AMARU_SPRITES,
+  ...SKY_SPRITES,
+  ...MOUNTAIN_SPRITES,
 };

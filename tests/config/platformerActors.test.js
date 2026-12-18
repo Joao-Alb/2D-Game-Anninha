@@ -4,6 +4,7 @@ import {
   ACTOR_MESH_KINDS,
   ACTOR_NAME_KEYS,
   ACTOR_ROLES,
+  DRAWN_ACTORS,
 } from '../../src/config/platformer/actors.js';
 import { PIXEL_ATLASES } from '../../src/config/platformer/atlas.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
@@ -13,6 +14,7 @@ import { TEXTS } from '../../src/config/texts.js';
 const ATLAS_MESH_KIND = 'atlas';
 const STEPPED_MESH_KIND = 'stepped';
 const MIN_STEP_FRAMES = 2;
+const SERPENT_MESH_KIND = 'serpent';
 
 describe('platformer actors', () => {
   Object.entries(PLATFORMER_ACTORS).forEach(([actorId, definition]) => {
@@ -34,6 +36,26 @@ describe('platformer actors', () => {
 
   it('has a role for npcs', () => {
     expect(ACTOR_ROLES.npc).toBe('npc');
+  });
+});
+
+describe('platformer drawn actors', () => {
+  Object.entries(DRAWN_ACTORS).forEach(([actorId, definition]) => {
+    it(`draws "${actorId}" in steps from sprites that exist, with a name and a step time`, () => {
+      expect(ACTOR_MESH_KINDS[actorId]).toBe(STEPPED_MESH_KIND);
+      expect(TEXTS[ACTOR_NAME_KEYS[actorId]]).toBeTruthy();
+      expect(definition.spriteIds.length).toBeGreaterThanOrEqual(MIN_STEP_FRAMES);
+      definition.spriteIds.forEach((spriteId) => expect(Object.hasOwn(PIXEL_SPRITES, spriteId)).toBe(true));
+      expect(definition.stepSeconds).toBeGreaterThan(0);
+    });
+  });
+
+  it('does not repeat an actor between the atlas actors and the drawn actors', () => {
+    Object.keys(DRAWN_ACTORS).forEach((actorId) => expect(Object.hasOwn(PLATFORMER_ACTORS, actorId)).toBe(false));
+  });
+
+  it('names the old woman "Senhora"', () => {
+    expect(TEXTS[ACTOR_NAME_KEYS.senhora]).toBe('Senhora');
   });
 });
 
@@ -60,5 +82,12 @@ describe('platformer enemy types', () => {
     expect(PLATFORMER_ENEMY_TYPES.bandit.actorId).toBe('bandido');
     expect(TEXTS[ACTOR_NAME_KEYS.bandido]).toBe('Bandido');
     expect(ACTOR_MESH_KINDS.bandido).toBe(STEPPED_MESH_KIND);
+  });
+
+  it('names the Amaru "Amaru" and draws it as a serpent with a head and a body', () => {
+    expect(PLATFORMER_ENEMY_TYPES.amaru.actorId).toBe('amaru');
+    expect(TEXTS[ACTOR_NAME_KEYS.amaru]).toBe('Amaru');
+    expect(ACTOR_MESH_KINDS.amaru).toBe(SERPENT_MESH_KIND);
+    PLATFORMER_ENEMY_TYPES.amaru.spriteIds.forEach((spriteId) => expect(Object.hasOwn(PIXEL_SPRITES, spriteId)).toBe(true));
   });
 });

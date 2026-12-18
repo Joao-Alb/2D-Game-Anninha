@@ -1,17 +1,10 @@
 import * as THREE from 'three';
-import { HIT_TINT_COLOR, RENDER_ORDER } from '../config/platformer/view.js';
+import { HIT_TINT_COLOR, RENDER_ORDER_BY_ROLE } from '../config/platformer/view.js';
 import { PLATFORMER_ACTORS } from '../config/platformer/actors.js';
 import { createAtlasSprite, setAtlasSpriteFrame } from './atlasSprite.js';
 
 const WHITE = new THREE.Color(0xffffff);
 const HIT_TINT = new THREE.Color(HIT_TINT_COLOR);
-const ORDER_BY_ROLE = {
-  player: RENDER_ORDER.player,
-  companion: RENDER_ORDER.companion,
-  npc: RENDER_ORDER.companion,
-  enemy: RENDER_ORDER.enemy,
-};
-
 export function createAtlasActor(actor, atlases, textures, resourceCache) {
   const definition = PLATFORMER_ACTORS[actor.actorId];
   const mesh = createAtlasSprite(
@@ -21,7 +14,7 @@ export function createAtlasActor(actor, atlases, textures, resourceCache) {
       texture: textures[definition.atlas],
       widthTiles: definition.spriteTiles.width,
       heightTiles: definition.spriteTiles.height,
-      order: ORDER_BY_ROLE[actor.role],
+      order: RENDER_ORDER_BY_ROLE[actor.role],
     },
     resourceCache,
   );
@@ -32,8 +25,9 @@ export function createAtlasActor(actor, atlases, textures, resourceCache) {
 
 export function updateAtlasActor(mesh, actor, hitTint, opacity) {
   const definition = PLATFORMER_ACTORS[actor.actorId];
-  const { atlas, texture, widthTiles } = mesh.userData;
+  const { atlas, texture, widthTiles, heightTiles } = mesh.userData;
   setAtlasSpriteFrame(mesh, atlas, texture, actor.frameIndex);
+  mesh.scale.y = heightTiles * actor.scaleY;
   const halfHeight = mesh.scale.y / 2;
   const pivotShiftX = Math.sin(actor.rotation) * halfHeight;
   const pivotShiftY = (1 - Math.cos(actor.rotation)) * halfHeight;
@@ -43,7 +37,7 @@ export function updateAtlasActor(mesh, actor, hitTint, opacity) {
     0,
   );
   mesh.rotation.z = actor.rotation;
-  mesh.scale.x = actor.facing * widthTiles;
+  mesh.scale.x = actor.facing * widthTiles * actor.scaleX;
   mesh.visible = actor.visible && actor.opacity > 0;
   mesh.material.opacity = opacity;
   mesh.material.color.lerpColors(WHITE, HIT_TINT, hitTint);

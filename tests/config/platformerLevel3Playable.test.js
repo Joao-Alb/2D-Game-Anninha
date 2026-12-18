@@ -1,22 +1,23 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { platformerLevel3 } from '../../src/config/platformer/levels/level3.js';
 import { startPlatformerLevel, getPlatformerPlayer, getPlatformerActorById } from '../../src/controllers/platformerLevelController.js';
-import { stepBody } from '../../src/controllers/platformerBodyController.js';
-import { isSolidAt, isBodyInHazard } from '../../src/controllers/platformerMapController.js';
-import {
-  tryFirePlatformerProjectile,
-  updatePlatformerProjectiles,
-  resetPlatformerProjectiles,
-  getPlatformerProjectiles,
-  getPlatformerWeapon,
-} from '../../src/controllers/platformerProjectileController.js';
+import { isBodyInHazard } from '../../src/controllers/platformerMapController.js';
+import { tryFirePlatformerProjectile, resetPlatformerProjectiles } from '../../src/controllers/platformerProjectileController.js';
 import { getPlatformerEnemies } from '../../src/controllers/platformerEnemyController.js';
 import { isAlive } from '../../src/controllers/damageController.js';
+import { isPlatformerLevelWon } from '../../src/controllers/platformerObjectiveController.js';
+import {
+  STAND,
+  WALK_RIGHT,
+  WALK_RIGHT_AND_JUMP,
+  frames,
+  placePlayerAt,
+  walkRightLikeABot,
+  jumpRightFromEdge,
+  fireOneShot,
+  flyProjectilesUntilGone,
+} from '../helpers/platformerPlayHelpers.js';
 
-const FRAME_SECONDS = 1 / 60;
-const STAND = { moveX: 0, jumpPressed: false };
-const WALK_RIGHT = { moveX: 1, jumpPressed: false };
-const WALK_RIGHT_AND_JUMP = { moveX: 1, jumpPressed: true };
 const GROUND_TOP = 3;
 const CAR_ROOF_TOP = 5;
 const BUS_STOP_ROOF_TOP = 6;
@@ -27,69 +28,26 @@ const BLUE_CAR_LAST_COLUMN = 49;
 const FIRST_PUDDLE = { firstColumn: 40, lastColumn: 42 };
 const SECOND_PUDDLE = { firstColumn: 60, lastColumn: 62 };
 const ARENA_FIRST_COLUMN = 65;
-const BOT_KNEE_HEIGHT = 0.5;
-const BOT_LOOKAHEAD = 0.7;
-const BOT_WATER_LOOKAHEAD = 0.5;
-const BOT_MAX_SECONDS = 90;
-const FRAMES_PER_SECOND = 60;
-const JUMP_APEX_FRAMES = 19;
-const MAX_AIR_FRAMES = 180;
+const FIRST_CAR_APPROACH_COLUMNS = 4;
+const FIRST_CAR_JUMP_DISTANCE = 1.5;
+const ROOF_EDGE_OFFSET = 0.6;
+const BLUE_ROOF_EDGE_OFFSET = 0.4;
 const PUDDLE_WALK_FRAMES = 120;
 const PUDDLE_JUMP_FRAMES = 80;
-const PROBE_SIZE = { width: 0.1, height: 0.2 };
+const PUDDLE_APPROACH_COLUMNS = 2;
+const PUDDLE_EDGE_OFFSET = 0.4;
 const BANDIT_DISTANCE_FROM_PLAYER = 4;
-const SHOT_FRAME_SECONDS = 0.02;
-const MAX_SHOT_FRAMES = 200;
-
-function frames(body, intent, count) {
-  for (let frame = 0; frame < count; frame += 1) {
-    stepBody(body, intent, FRAME_SECONDS, isSolidAt);
-  }
-}
+const BANDIT_COUNT = 5;
+const SETTLE_FRAMES = 10;
+const BLOCKED_WALK_FRAMES = 240;
+const SINGLE_JUMP_CLIMB_FRAMES = 40;
 
 function placePlayer(x, y = GROUND_TOP) {
-  const player = getPlatformerPlayer();
-  player.x = x;
-  player.y = y;
-  frames(player, STAND, 2);
-  return player;
-}
-
-function isWallAhead(player) {
-  return isSolidAt(Math.floor(player.x + BOT_LOOKAHEAD), Math.floor(player.y + BOT_KNEE_HEIGHT));
-}
-
-function isWaterAhead(player) {
-  const probe = { x: player.x + BOT_WATER_LOOKAHEAD, y: player.y - BOT_KNEE_HEIGHT, ...PROBE_SIZE };
-  return isBodyInHazard(probe);
-}
-
-function walkRightLikeABot(player, targetX) {
-  const maxFrames = BOT_MAX_SECONDS * FRAMES_PER_SECOND;
-  let hazardTouches = 0;
-  for (let frame = 0; frame < maxFrames && player.x < targetX; frame += 1) {
-    const jumpPressed = player.onGround && (isWallAhead(player) || isWaterAhead(player));
-    stepBody(player, { moveX: 1, jumpPressed }, FRAME_SECONDS, isSolidAt);
-    hazardTouches += isBodyInHazard(player) ? 1 : 0;
-  }
-  return hazardTouches;
-}
-
-function jumpRightFromRoofEdge(withAirJump) {
-  const player = placePlayer(YELLOW_CAR_LAST_COLUMN + 0.6, CAR_ROOF_TOP);
-  frames(player, WALK_RIGHT_AND_JUMP, 1);
-  frames(player, WALK_RIGHT, JUMP_APEX_FRAMES);
-  if (withAirJump) {
-    frames(player, WALK_RIGHT_AND_JUMP, 1);
-  }
-  for (let frame = 0; frame < MAX_AIR_FRAMES && !player.onGround; frame += 1) {
-    frames(player, WALK_RIGHT, 1);
-  }
-  return player;
+  return placePlayerAt(x, y);
 }
 
 function walkIntoPuddle(puddle) {
-  const player = placePlayer(puddle.firstColumn - 2);
+  const player = placePlayer(puddle.firstColumn - PUDDLE_APPROACH_COLUMNS);
   let touchedWater = false;
   for (let frame = 0; frame < PUDDLE_WALK_FRAMES; frame += 1) {
     frames(player, WALK_RIGHT, 1);
@@ -99,7 +57,7 @@ function walkIntoPuddle(puddle) {
 }
 
 function jumpOverPuddle(puddle) {
-  const player = placePlayer(puddle.firstColumn - 0.4);
+  const player = placePlayer(puddle.firstColumn - PUDDLE_EDGE_OFFSET);
   frames(player, WALK_RIGHT_AND_JUMP, 1);
   let touchedWater = false;
   for (let frame = 0; frame < PUDDLE_JUMP_FRAMES; frame += 1) {
@@ -115,7 +73,7 @@ describe('level 3 can be played', () => {
   it('lets the player and the friend start on the ground', () => {
     const player = placePlayer(platformerLevel3.player.x);
     const friend = getPlatformerActorById('eu1');
-    frames(friend, STAND, 10);
+    frames(friend, STAND, SETTLE_FRAMES);
     expect(player.onGround).toBe(true);
     expect(player.y).toBe(GROUND_TOP);
     expect(isBodyInHazard(player)).toBe(false);
@@ -126,22 +84,22 @@ describe('level 3 can be played', () => {
 
   it('starts agune on the ground, hidden, near the end', () => {
     const agune = getPlatformerActorById('agune1');
-    frames(agune, STAND, 10);
+    frames(agune, STAND, SETTLE_FRAMES);
     expect(agune.visible).toBe(false);
     expect(agune.y).toBe(GROUND_TOP);
     expect(agune.x).toBeGreaterThan(ARENA_FIRST_COLUMN);
   });
 
   it('is blocked by the first parked car when just walking', () => {
-    const player = placePlayer(FIRST_CAR_COLUMN - 4);
-    frames(player, WALK_RIGHT, 240);
+    const player = placePlayer(FIRST_CAR_COLUMN - FIRST_CAR_APPROACH_COLUMNS);
+    frames(player, WALK_RIGHT, BLOCKED_WALK_FRAMES);
     expect(player.x).toBeLessThan(FIRST_CAR_COLUMN);
   });
 
   it('lets the player climb on the first parked car with one jump', () => {
-    const player = placePlayer(FIRST_CAR_COLUMN - 1.5);
+    const player = placePlayer(FIRST_CAR_COLUMN - FIRST_CAR_JUMP_DISTANCE);
     frames(player, WALK_RIGHT_AND_JUMP, 1);
-    frames(player, WALK_RIGHT, 40);
+    frames(player, WALK_RIGHT, SINGLE_JUMP_CLIMB_FRAMES);
     expect(player.y).toBe(CAR_ROOF_TOP);
     expect(player.x).toBeGreaterThan(FIRST_CAR_COLUMN);
   });
@@ -169,17 +127,18 @@ describe('level 3 can be played', () => {
   });
 
   it('crosses the gap between the yellow and the white car only with the double jump', () => {
-    const withSingleJump = jumpRightFromRoofEdge(false);
+    const roofEdgeX = YELLOW_CAR_LAST_COLUMN + ROOF_EDGE_OFFSET;
+    const withSingleJump = jumpRightFromEdge(roofEdgeX, CAR_ROOF_TOP, false);
     expect(withSingleJump.y).toBe(GROUND_TOP);
-    const withDoubleJump = jumpRightFromRoofEdge(true);
+    const withDoubleJump = jumpRightFromEdge(roofEdgeX, CAR_ROOF_TOP, true);
     expect(withDoubleJump.y).toBe(CAR_ROOF_TOP);
     expect(withDoubleJump.x).toBeGreaterThan(WHITE_CAR_FIRST_COLUMN);
   });
 
   it('lets the player step from the blue car roof onto the higher bus stop roof with one jump', () => {
-    const player = placePlayer(BLUE_CAR_LAST_COLUMN + 0.4, CAR_ROOF_TOP);
+    const player = placePlayer(BLUE_CAR_LAST_COLUMN + BLUE_ROOF_EDGE_OFFSET, CAR_ROOF_TOP);
     frames(player, WALK_RIGHT_AND_JUMP, 1);
-    frames(player, WALK_RIGHT, 40);
+    frames(player, WALK_RIGHT, SINGLE_JUMP_CLIMB_FRAMES);
     expect(player.y).toBe(BUS_STOP_ROOF_TOP);
   });
 
@@ -192,12 +151,12 @@ describe('level 3 can be played', () => {
 
   it('starts the five bandits hidden on the right end and the arena trigger before them', () => {
     const arenaTrigger = platformerLevel3.triggers.find((trigger) => trigger.id === 'banditEntrance');
-    expect(platformerLevel3.enemies).toHaveLength(5);
+    expect(platformerLevel3.enemies).toHaveLength(BANDIT_COUNT);
     platformerLevel3.enemies.forEach((bandit) => {
       expect(bandit.visible).toBe(false);
       expect(bandit.x).toBeGreaterThan(arenaTrigger.when.area.minX);
     });
-    expect(getPlatformerEnemies()).toHaveLength(5);
+    expect(getPlatformerEnemies()).toHaveLength(BANDIT_COUNT);
   });
 
   it('only counts the level as won when all five bandits are defeated', () => {
@@ -205,21 +164,18 @@ describe('level 3 can be played', () => {
     bandits.slice(0, -1).forEach((bandit) => {
       bandit.life = 0;
     });
-    expect(bandits.some(isAlive)).toBe(true);
+    expect(isPlatformerLevelWon()).toBe(false);
+    bandits.at(-1).life = 0;
+    expect(isPlatformerLevelWon()).toBe(true);
   });
 });
 
-function fireOneShotAtBandit(bandit) {
+function placeBanditInFrontOfPlayer(bandit) {
   const player = getPlatformerPlayer();
   player.facing = 1;
   bandit.visible = true;
   bandit.x = player.x + BANDIT_DISTANCE_FROM_PLAYER;
   bandit.y = GROUND_TOP;
-  updatePlatformerProjectiles(getPlatformerWeapon().cooldown);
-  tryFirePlatformerProjectile();
-  for (let frame = 0; frame < MAX_SHOT_FRAMES && getPlatformerProjectiles().length > 0; frame += 1) {
-    updatePlatformerProjectiles(SHOT_FRAME_SECONDS);
-  }
 }
 
 describe('level 3 combat', () => {
@@ -231,9 +187,10 @@ describe('level 3 combat', () => {
 
   it('defeats a bandit with exactly two pistol shots', () => {
     const [bandit] = getPlatformerEnemies();
-    fireOneShotAtBandit(bandit);
+    placeBanditInFrontOfPlayer(bandit);
+    fireOneShot();
     expect(isAlive(bandit)).toBe(true);
-    fireOneShotAtBandit(bandit);
+    fireOneShot();
     expect(isAlive(bandit)).toBe(false);
   });
 
@@ -242,9 +199,7 @@ describe('level 3 combat', () => {
     const player = getPlatformerPlayer();
     bandit.x = player.x + BANDIT_DISTANCE_FROM_PLAYER;
     tryFirePlatformerProjectile();
-    for (let frame = 0; frame < MAX_SHOT_FRAMES && getPlatformerProjectiles().length > 0; frame += 1) {
-      updatePlatformerProjectiles(SHOT_FRAME_SECONDS);
-    }
+    flyProjectilesUntilGone();
     expect(bandit.life).toBe(bandit.maxLife);
   });
 });

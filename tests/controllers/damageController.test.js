@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   isAlive,
+  hasLifeBar,
+  restoreLife,
   getLifeRatio,
   applyDamage,
   tickActorDamageTimers,
@@ -84,5 +86,19 @@ describe('damageController', () => {
     expect(getLifeRatio(player)).toBe(1);
     applyDamage(player, PLAYER_MAX_LIFE / 4, 0);
     expect(getLifeRatio(player)).toBe(0.75);
+  });
+});
+
+describe('life of actors', () => {
+  it('knows which actors have life', () => {
+    expect(hasLifeBar(buildPlayer())).toBe(true);
+    expect(hasLifeBar({ x: 3 })).toBe(false);
+  });
+
+  it('fills the life back up to the maximum', () => {
+    const actor = buildPlayer();
+    applyDamage(actor, DAMAGE, 0);
+    restoreLife(actor);
+    expect(actor.life).toBe(PLAYER_MAX_LIFE);
   });
 });

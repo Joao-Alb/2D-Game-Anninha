@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { getSpriteDrawing, getSpriteIdsOfLevel } from '../../src/controllers/platformerArtController.js';
+import { getSpriteDrawing, getSpriteIdsOfLevel, getPlatformerTileTint } from '../../src/controllers/platformerArtController.js';
 import { PLATFORMER_LEVELS } from '../../src/config/platformer/levels/index.js';
 import { PIXEL_SPRITES } from '../../src/config/platformer/sprites/index.js';
+import { NIGHT_TILE_TINT, DAY_TILE_TINT } from '../../src/config/platformer/view.js';
 import { buildPlatformerLevel } from '../helpers/platformerFixtures.js';
 
 function findLevel(levelId) {
@@ -81,8 +82,42 @@ describe('getSpriteIdsOfLevel', () => {
     ids.forEach((id) => expect(Object.hasOwn(PIXEL_SPRITES, id)).toBe(true));
   });
 
+  it('lists the day sky, the mountains, the alpacas, the old woman frames, the Amaru and the sling pebble of level 4', () => {
+    const ids = getSpriteIdsOfLevel(findLevel('level4'));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        'daySkyBands',
+        'dayClouds',
+        'snowPeaks',
+        'rainbowMountain',
+        'punaHills',
+        'alpacaCream',
+        'alpacaBrown',
+        'apacheta',
+        'summitSign',
+        'andeanWomanStepA',
+        'andeanWomanStepB',
+        'amaruHead',
+        'amaruBody',
+        'slingPebble',
+      ]),
+    );
+    ids.forEach((id) => expect(Object.hasOwn(PIXEL_SPRITES, id)).toBe(true));
+  });
+
   it('works for a level with no backdrop and no weapon', () => {
     const ids = getSpriteIdsOfLevel(buildPlatformerLevel({ playerWeapon: undefined, enemies: [] }));
     expect(ids).toEqual([]);
+  });
+});
+
+describe('getPlatformerTileTint', () => {
+  it('uses the night color when the level does not say otherwise', () => {
+    expect(getPlatformerTileTint(buildPlatformerLevel())).toBe(NIGHT_TILE_TINT);
+  });
+
+  it('uses the color of the level when it has one', () => {
+    expect(getPlatformerTileTint(buildPlatformerLevel({ tileTint: DAY_TILE_TINT }))).toBe(DAY_TILE_TINT);
   });
 });

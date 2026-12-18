@@ -12,11 +12,16 @@ import {
   COLLAPSE_BLINK_START,
   DOWNED_OPACITY,
   DEFAULT_STEP_BOB_HEIGHT,
+  PLATFORMER_POSES,
+  POSE_TRANSITION_SECONDS,
+  NORMAL_SCALE,
+  SITTING_SCALE_X,
+  SITTING_SCALE_Y,
 } from '../config/platformer/animation.js';
-import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../config/platformer/actors.js';
+import { PLATFORMER_ACTORS, DRAWN_ACTORS, WALK_FRAME_SECONDS } from '../config/platformer/actors.js';
 import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
 import { getPlatformerActors } from './platformerLevelController.js';
-import { getProgress } from './easingController.js';
+import { getProgress, lerp, moveToward } from './easingController.js';
 
 const FULL_TURN = Math.PI * 2;
 const HALF_BLINK_COUNT = 2;
@@ -27,6 +32,10 @@ const FULLY_VISIBLE = 1;
 
 export function isPlatformerAnimationAvailable(animationName) {
   return Object.hasOwn(PLATFORMER_ANIMATIONS, animationName);
+}
+
+export function isPlatformerPoseAvailable(poseName) {
+  return Object.hasOwn(PLATFORMER_POSES, poseName);
 }
 
 export function startPlatformerAnimation(actor, name, seconds) {
@@ -59,21 +68,32 @@ function updateWalkCycleTime(actor, delta) {
   }
 }
 
+export function getPlatformerStepLook(actor) {
+  return PLATFORMER_ENEMY_TYPES[actor.type] ?? DRAWN_ACTORS[actor.actorId];
+}
+
 function updateStepFrame(actor) {
-  const enemyType = PLATFORMER_ENEMY_TYPES[actor.type];
-  if (enemyType?.stepSeconds === undefined) {
+  const look = getPlatformerStepLook(actor);
+  if (look?.stepSeconds === undefined) {
     return;
   }
-  actor.frameIndex = Math.floor(actor.walkCycleTime / enemyType.stepSeconds) % enemyType.spriteIds.length;
+  actor.frameIndex = Math.floor(actor.walkCycleTime / look.stepSeconds) % look.spriteIds.length;
 }
 
 export function getPlatformerStepBob(actor) {
-  const enemyType = PLATFORMER_ENEMY_TYPES[actor.type];
-  if (!actor.moving || enemyType?.stepSeconds === undefined) {
+  const look = getPlatformerStepLook(actor);
+  if (!actor.moving || look?.stepSeconds === undefined) {
     return NO_STEP_BOB;
   }
-  const bobHeight = enemyType.stepBobHeight ?? DEFAULT_STEP_BOB_HEIGHT;
-  return Math.abs(Math.sin((actor.walkCycleTime * Math.PI) / enemyType.stepSeconds)) * bobHeight;
+  const bobHeight = look.stepBobHeight ?? DEFAULT_STEP_BOB_HEIGHT;
+  return Math.abs(Math.sin((actor.walkCycleTime * Math.PI) / look.stepSeconds)) * bobHeight;
+}
+
+function updatePose(actor, delta) {
+  const targetAmount = PLATFORMER_POSES[actor.pose];
+  actor.poseAmount = moveToward(actor.poseAmount, targetAmount, delta / POSE_TRANSITION_SECONDS);
+  actor.scaleX = lerp(NORMAL_SCALE, SITTING_SCALE_X, actor.poseAmount);
+  actor.scaleY = lerp(NORMAL_SCALE, SITTING_SCALE_Y, actor.poseAmount);
 }
 
 function clearVisualEffects(actor) {
@@ -153,6 +173,7 @@ export function updatePlatformerAnimations(delta) {
     updateFrame(actor, delta);
     updateWalkCycleTime(actor, delta);
     updateStepFrame(actor);
+    updatePose(actor, delta);
     startPendingAirJumpSpin(actor);
     updateAnimation(actor, delta);
   });

@@ -1,6 +1,6 @@
 import { LEVEL_MESSAGE_KEYS } from '../config/flow.js';
 import { PIXEL_ATLASES } from '../config/platformer/atlas.js';
-import { PLATFORMER_ACTORS, PLAYER_ID } from '../config/platformer/actors.js';
+import { PLATFORMER_ACTORS, DRAWN_ACTORS, PLAYER_ID } from '../config/platformer/actors.js';
 import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
 import { PLATFORMER_WEAPONS } from '../config/platformer/weapons.js';
 import { PIXEL_SPRITES } from '../config/platformer/sprites/index.js';
@@ -9,6 +9,7 @@ import { toTileMap } from '../mappers/tileMapMapper.js';
 import { validateTextKey } from './textValidationController.js';
 import { isKnownPlatformerObjectiveType } from './platformerObjectiveController.js';
 import { isPlatformerAnimationAvailable } from './platformerAnimationController.js';
+import { isPlatformerThinAirWellFormed } from './platformerThinAirController.js';
 import { isKnownPlatformerTriggerType, isPlatformerTriggerConditionWellFormed } from './platformerTriggerController.js';
 import {
   isKnownPlatformerStepType,
@@ -48,7 +49,7 @@ function validateSpawn(level, spawn, where) {
 }
 
 function validateActorSprite(actorId, where) {
-  if (Object.hasOwn(PLATFORMER_ACTORS, actorId)) {
+  if (Object.hasOwn(PLATFORMER_ACTORS, actorId) || Object.hasOwn(DRAWN_ACTORS, actorId)) {
     return [];
   }
   return [`${where}: o ator "${actorId}" não existe em config/platformer/actors.js`];
@@ -141,6 +142,20 @@ function validateWeapon(weaponName) {
   return validateSpriteId(PLATFORMER_WEAPONS[weaponName].spriteId, `playerWeapon "${weaponName}"`);
 }
 
+function validateThinAir(level) {
+  if (level.thinAir === undefined || isPlatformerThinAirWellFormed(level.thinAir)) {
+    return [];
+  }
+  return ['thinAir: precisa de lifeLossPerSecond maior que zero e minLife entre zero e a vida máxima'];
+}
+
+function validateTileTint(level) {
+  if (level.tileTint === undefined || Number.isFinite(level.tileTint)) {
+    return [];
+  }
+  return ['tileTint: precisa ser um número (cor)'];
+}
+
 function validateWeaponAndObjective(level) {
   const problems = validateWeapon(level.playerWeapon);
   if (!isKnownPlatformerObjectiveType(level.objective?.type)) {
@@ -157,6 +172,22 @@ function collectActorReferences(level) {
   return [PLAYER_ID, ...companionIds, ...npcIds, ...enemyIds, ...actorIds];
 }
 
+function collectLifeReferences(level) {
+  const enemyIds = (level.enemies ?? []).map((enemy) => enemy.id);
+  return [PLAYER_ID, level.player.actorId, ...enemyIds];
+}
+
+function validateRestoreLifeTarget(step, where, level) {
+  if (step.type !== 'restoreLife' || typeof step.target !== 'string') {
+    return [];
+  }
+  const exists = collectActorReferences(level).includes(step.target);
+  if (!exists || collectLifeReferences(level).includes(step.target)) {
+    return [];
+  }
+  return [`${where}: o ator "${step.target}" não tem vida`];
+}
+
 function validateStep(step, where, level) {
   if (!isKnownPlatformerStepType(step.type)) {
     return [`${where}: o passo "${step.type}" não existe`];
@@ -169,6 +200,7 @@ function validateStep(step, where, level) {
   getPlatformerStepActorReferences(step)
     .filter((reference) => !references.includes(reference))
     .forEach((reference) => problems.push(`${where}: o ator "${reference}" não existe nesta fase`));
+  problems.push(...validateRestoreLifeTarget(step, where, level));
   const children = (step.steps ?? []).flatMap((child, index) => validateStep(child, `${where}.steps[${index}]`, level));
   return [...problems, ...children];
 }
@@ -201,6 +233,8 @@ export function validatePlatformerLevel(level) {
     ...validateTexts(level),
     ...validateBackdrop(level),
     ...validateWeaponAndObjective(level),
+    ...validateThinAir(level),
+    ...validateTileTint(level),
     ...validateCutscenes(level),
     ...(level.triggers ?? []).flatMap((trigger, index) => validateTrigger(level, trigger, index)),
   ];

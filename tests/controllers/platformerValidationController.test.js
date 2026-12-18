@@ -176,4 +176,58 @@ describe('validatePlatformerLevel', () => {
     const cutscenes = { intro: [{ type: 'setVisible', actorId: 'agune1', visible: true }] };
     expect(validateWith({ cutscenes }).join()).toContain('agune1');
   });
+
+  it('accepts a drawn npc, thin air, a tile tint and the steps setPose and restoreLife', () => {
+    const npcs = [{ id: 'senhora1', actorId: 'senhora', x: 12, y: 3, facing: -1, visible: false }];
+    const cutscenes = {
+      intro: [
+        { type: 'setPose', actorId: 'ela', pose: 'sitting' },
+        { type: 'restoreLife', target: 'player' },
+        { type: 'setVisible', actorId: 'senhora1', visible: true },
+      ],
+    };
+    const thinAir = { lifeLossPerSecond: 0.5, minLife: 35 };
+    expect(validateWith({ npcs, cutscenes, thinAir, tileTint: 0xffffff })).toEqual([]);
+  });
+
+  it('reports a thin air with a loss that is zero or a minimum life that is too high', () => {
+    expect(validateWith({ thinAir: { lifeLossPerSecond: 0, minLife: 10 } }).join()).toContain('thinAir');
+    expect(validateWith({ thinAir: { lifeLossPerSecond: 1, minLife: 1000 } }).join()).toContain('thinAir');
+    expect(validateWith({ thinAir: { lifeLossPerSecond: 1 } }).join()).toContain('thinAir');
+  });
+
+  it('reports a tile tint that is not a number', () => {
+    expect(validateWith({ tileTint: 'white' }).join()).toContain('tileTint');
+  });
+
+  it('reports a setPose with a pose that does not exist and a restoreLife with a target that does not exist', () => {
+    const cutscenes = {
+      intro: [
+        { type: 'setPose', actorId: 'ela', pose: 'flying' },
+        { type: 'restoreLife', target: 'ghost1' },
+        { type: 'restoreLife' },
+      ],
+    };
+    const problems = validateWith({ cutscenes });
+    expect(problems.filter((problem) => problem.includes('mal formado'))).toHaveLength(2);
+    expect(problems.join()).toContain('ghost1');
+  });
+
+  it('reports a restoreLife aimed at an actor that has no life bar', () => {
+    const cutscenes = { intro: [{ type: 'restoreLife', target: 'eu1' }] };
+    const problems = validateWith({ cutscenes });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('o ator "eu1" não tem vida');
+  });
+
+  it('accepts a restoreLife aimed at the player, at the player actor and at an enemy', () => {
+    const cutscenes = {
+      intro: [
+        { type: 'restoreLife', target: 'player' },
+        { type: 'restoreLife', target: 'ela' },
+        { type: 'restoreLife', target: 'taturana1' },
+      ],
+    };
+    expect(validateWith({ cutscenes })).toEqual([]);
+  });
 });

@@ -28,7 +28,15 @@ export const RENDER_ORDER = {
   glow: 13,
 };
 
+export const RENDER_ORDER_BY_ROLE = {
+  player: RENDER_ORDER.player,
+  companion: RENDER_ORDER.companion,
+  npc: RENDER_ORDER.companion,
+  enemy: RENDER_ORDER.enemy,
+};
+
 export const NIGHT_TILE_TINT = 0x9fb0ee;
+export const DAY_TILE_TINT = 0xffffff;
 export const HIT_TINT_COLOR = 0xff3a2a;
 export const GLOW_TEXTURE_PIXELS = 64;
 export const GLOW_FLICKER_SECONDS = 0.35;

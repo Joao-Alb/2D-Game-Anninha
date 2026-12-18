@@ -12,3 +12,10 @@ export function smoothStep(ratio) {
 export function lerp(from, to, ratio) {
   return from * (1 - ratio) + to * ratio;
 }
+
+export function moveToward(current, target, maxStep) {
+  if (Math.abs(target - current) <= maxStep) {
+    return target;
+  }
+  return current + Math.sign(target - current) * maxStep;
+}
