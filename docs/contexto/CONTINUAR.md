@@ -46,9 +46,9 @@ Para ter o mesmo time e a mesma memória:
 - **Pivot (14/12):** o jogo agora é um plataforma 2D de lado em pixel art. Não existe mais código 3D.
 - **Referências:** Hollow Knight simplificado (noite, parallax, silhuetas) e Fogo e Água (dupla de cores fortes).
 - **Arte:** atlas Kenney "Pixel Platformer" (CC0), em `public/assets/pixel/`. O resto é desenhado como dados em `src/config/platformer/sprites/`.
-- **Controles:** pulo duplo (`AIR_JUMPS = 1`), coyote time e jump buffer.
+- **Controles:** pulo de 5 tiles e pulo duplo de 4 (`AIR_JUMPS = 1`), coyote time e jump buffer. Atira com X, J ou clique. A câmera sobe na vertical quando ela pula alto.
 - **Personagens:** ela é a jogável. Ele é um NPC que segue ela.
-- **Fase 1 (2020), drive-in: pronta.** Robô gigante do drive-in, carros como plataformas e um vão que exige o pulo duplo.
+- **Fase 1 (2020), drive-in: pronta.** Robô gigante do drive-in, carros como plataformas e um vão de 5 tiles entre os carros.
 - **Fase 2 (2021), churrasqueira: pronta.**
   - Pedido de namoro; o "Não." dela; ela pede de volta; "vale dia 1".
   - Taturana gigante ("Isso foi em 2026!").
@@ -56,8 +56,8 @@ Para ter o mesmo time e a mesma memória:
   - Casa de show com palco e a Doja Cat em cima, rua com carros, poças e ponto de ônibus, arena no fim.
   - Intro narrada (passo de cutscene `narrate`, caixa de diálogo sem nome), cinco bandidinhos que morrem com 2 tiros da pistolinha, o Agune chega de carona e os dois comemoram.
 - **Fase 4 (2023), a Montanha Colorida: pronta.**
-  - Única fase de dia (`tileTint: DAY_TILE_TINT`), subida da Vinicunca em degraus, vão de 5 tiles só com pulo duplo, platô final como arena.
-  - Arma `sling` (funda). Chefe Amaru, serpente de duas cabeças (malha `serpent`), com 60 tiros de vida.
+  - Única fase de dia (`tileTint: DAY_TILE_TINT`), subida da Vinicunca em degraus, vão de 5 tiles (pulo simples ou duplo), platô final como arena.
+  - Arma `sling` (funda). Chefe Amaru, serpente de duas cabeças (malha `serpent`), com 20 tiros de vida, rasteja pelo chão como cobra (`locomotion: 'slither'`).
   - Regra de dados `thinAir` (a vida cai devagar até um piso, fora das cutscenes) e passos de cutscene novos `restoreLife` e `setPose` (sentar).
   - Figurante desenhada em dados, a senhora andina (`DRAWN_ACTORS` em `actors.js`).
   - Limpeza da fase 3: `BANDIT_IDS` em um só lugar (`level3Cast.js`) e números mágicos viraram constantes.

@@ -1,14 +1,17 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { platformerLevel1 } from '../../src/config/platformer/levels/level1.js';
 import { LEVEL1_MAP_ROWS } from '../../src/config/platformer/levels/level1Map.js';
-import { startPlatformerLevel, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
-import { stepBody } from '../../src/controllers/platformerBodyController.js';
-import { isSolidAt, isBodyInHazard } from '../../src/controllers/platformerMapController.js';
+import { startPlatformerLevel } from '../../src/controllers/platformerLevelController.js';
+import { isBodyInHazard } from '../../src/controllers/platformerMapController.js';
+import {
+  WALK_RIGHT,
+  frames,
+  placePlayerAt,
+  walkRightLikeABot,
+  jumpRightFromEdge,
+  jumpRightUntilLanded,
+} from '../helpers/platformerPlayHelpers.js';
 
-const FRAME_SECONDS = 1 / 60;
-const STAND = { moveX: 0, jumpPressed: false };
-const WALK_RIGHT = { moveX: 1, jumpPressed: false };
-const WALK_RIGHT_AND_JUMP = { moveX: 1, jumpPressed: true };
 const GROUND_TOP = 3;
 const CAR_ROOF_TOP = 5;
 const VAN_ROOF_TOP = 6;
@@ -16,53 +19,10 @@ const FIRST_CAR_COLUMN = 14;
 const YELLOW_CAR_LAST_COLUMN = 35;
 const KIOSK_FIRST_COLUMN = 41;
 const SCREEN_LEFT_EDGE = 73;
-const BOT_KNEE_HEIGHT = 0.5;
-const BOT_LOOKAHEAD = 0.7;
-const BOT_MAX_SECONDS = 60;
-const FRAMES_PER_SECOND = 60;
-const JUMP_APEX_FRAMES = 19;
-const MAX_AIR_FRAMES = 180;
-
-function frames(player, intent, count) {
-  for (let frame = 0; frame < count; frame += 1) {
-    stepBody(player, intent, FRAME_SECONDS, isSolidAt);
-  }
-}
+const ROOF_EDGE_OFFSET = 0.6;
 
 function placePlayer(x, y = GROUND_TOP) {
-  const player = getPlatformerPlayer();
-  player.x = x;
-  player.y = y;
-  frames(player, STAND, 2);
-  return player;
-}
-
-function isWallAhead(player) {
-  return isSolidAt(Math.floor(player.x + BOT_LOOKAHEAD), Math.floor(player.y + BOT_KNEE_HEIGHT));
-}
-
-function walkRightLikeABot(player, targetX) {
-  const maxFrames = BOT_MAX_SECONDS * FRAMES_PER_SECOND;
-  let hazardTouches = 0;
-  for (let frame = 0; frame < maxFrames && player.x < targetX; frame += 1) {
-    const jumpPressed = player.onGround && isWallAhead(player);
-    stepBody(player, { moveX: 1, jumpPressed }, FRAME_SECONDS, isSolidAt);
-    hazardTouches += isBodyInHazard(player) ? 1 : 0;
-  }
-  return hazardTouches;
-}
-
-function jumpRightFromRoofEdge(withAirJump) {
-  const player = placePlayer(YELLOW_CAR_LAST_COLUMN + 0.6, CAR_ROOF_TOP);
-  frames(player, WALK_RIGHT_AND_JUMP, 1);
-  frames(player, WALK_RIGHT, JUMP_APEX_FRAMES);
-  if (withAirJump) {
-    frames(player, WALK_RIGHT_AND_JUMP, 1);
-  }
-  for (let frame = 0; frame < MAX_AIR_FRAMES && !player.onGround; frame += 1) {
-    frames(player, WALK_RIGHT, 1);
-  }
-  return player;
+  return placePlayerAt(x, y);
 }
 
 describe('level 1 can be played', () => {
@@ -83,8 +43,7 @@ describe('level 1 can be played', () => {
 
   it('lets the player climb on the first car with one jump', () => {
     const player = placePlayer(FIRST_CAR_COLUMN - 1.5);
-    frames(player, WALK_RIGHT_AND_JUMP, 1);
-    frames(player, WALK_RIGHT, 40);
+    jumpRightUntilLanded(player);
     expect(player.y).toBe(CAR_ROOF_TOP);
     expect(player.x).toBeGreaterThan(FIRST_CAR_COLUMN);
   });
@@ -92,15 +51,16 @@ describe('level 1 can be played', () => {
   it('lets the player step from a car roof onto the higher van roof with one jump', () => {
     const vanFirstColumn = 18;
     const player = placePlayer(vanFirstColumn - 0.6, CAR_ROOF_TOP);
-    frames(player, WALK_RIGHT_AND_JUMP, 1);
-    frames(player, WALK_RIGHT, 40);
+    jumpRightUntilLanded(player);
     expect(player.y).toBe(VAN_ROOF_TOP);
   });
 
-  it('crosses the gap between the yellow car and the kiosk only with the double jump', () => {
-    const withSingleJump = jumpRightFromRoofEdge(false);
-    expect(withSingleJump.y).toBe(GROUND_TOP);
-    const withDoubleJump = jumpRightFromRoofEdge(true);
+  it('crosses the gap between the yellow car and the kiosk with the single jump and with the double jump', () => {
+    const roofEdgeX = YELLOW_CAR_LAST_COLUMN + ROOF_EDGE_OFFSET;
+    const withSingleJump = jumpRightFromEdge(roofEdgeX, CAR_ROOF_TOP, false);
+    expect(withSingleJump.y).toBe(CAR_ROOF_TOP);
+    expect(withSingleJump.x).toBeGreaterThan(KIOSK_FIRST_COLUMN);
+    const withDoubleJump = jumpRightFromEdge(roofEdgeX, CAR_ROOF_TOP, true);
     expect(withDoubleJump.y).toBe(CAR_ROOF_TOP);
     expect(withDoubleJump.x).toBeGreaterThan(KIOSK_FIRST_COLUMN);
   });

@@ -1,48 +1,50 @@
 import * as THREE from 'three';
-import { SERPENT_SEGMENT_COUNT, SERPENT_SEGMENT_SPACING, SERPENT_HEAD_OFFSET } from '../config/platformer/animation.js';
+import { SERPENT_PIECE_OFFSETS, SERPENT_WAVE_HEIGHT } from '../config/platformer/animation.js';
 import { createDrawnPiece, applyDrawnActorPose } from './drawnActorBody.js';
 import { getCrawlWaveHeight } from './crawlWave.js';
 
-const FRONT_HEAD_WAVE_INDEX = -1;
-const TAIL_HEAD_WAVE_INDEX = SERPENT_SEGMENT_COUNT;
+const TAIL_HEAD_INDEX = 0;
+const FRONT_HEAD_INDEX = SERPENT_PIECE_OFFSETS.length - 1;
 const MIRRORED = -1;
-const MIDDLE_SEGMENT_INDEX = (SERPENT_SEGMENT_COUNT - 1) / 2;
 
-function getSegmentOffsetX(index) {
-  return (index - MIDDLE_SEGMENT_INDEX) * SERPENT_SEGMENT_SPACING;
+function isHead(index) {
+  return index === TAIL_HEAD_INDEX || index === FRONT_HEAD_INDEX;
 }
 
-function createBodySegments(actor, bodySpriteId, drawings, resourceCache) {
-  return Array.from({ length: SERPENT_SEGMENT_COUNT }, (_, index) => ({
-    index,
-    mesh: createDrawnPiece(actor, bodySpriteId, drawings, getSegmentOffsetX(index), resourceCache),
-  }));
-}
-
-function createTailHead(actor, headSpriteId, drawings, resourceCache) {
-  const mesh = createDrawnPiece(actor, headSpriteId, drawings, -SERPENT_HEAD_OFFSET, resourceCache);
-  mesh.scale.x *= MIRRORED;
+function createPiece(actor, index, spriteIds, drawings, resourceCache) {
+  const [headSpriteId, bodySpriteId] = spriteIds;
+  const spriteId = isHead(index) ? headSpriteId : bodySpriteId;
+  const mesh = createDrawnPiece(actor, spriteId, drawings, SERPENT_PIECE_OFFSETS[index], resourceCache);
+  if (index === TAIL_HEAD_INDEX) {
+    mesh.scale.x *= MIRRORED;
+  }
   return mesh;
 }
 
+const PIECE_INDEXES = SERPENT_PIECE_OFFSETS.map((_, index) => index);
+const BODY_INDEXES = PIECE_INDEXES.filter((index) => !isHead(index));
+const HEAD_INDEXES = PIECE_INDEXES.filter(isHead);
+const DRAW_ORDER = [...BODY_INDEXES, ...HEAD_INDEXES];
+
 export function createSerpentMesh(actor, spriteIds, drawings, resourceCache) {
-  const [headSpriteId, bodySpriteId] = spriteIds;
   const group = new THREE.Group();
-  const bodies = createBodySegments(actor, bodySpriteId, drawings, resourceCache);
-  bodies.forEach(({ mesh }) => group.add(mesh));
-  const frontHead = createDrawnPiece(actor, headSpriteId, drawings, SERPENT_HEAD_OFFSET, resourceCache);
-  const tailHead = createTailHead(actor, headSpriteId, drawings, resourceCache);
-  group.add(frontHead, tailHead);
-  const meshes = [...bodies.map(({ mesh }) => mesh), frontHead, tailHead];
-  return { group, bodies, frontHead, tailHead, meshes };
+  const meshes = [];
+  DRAW_ORDER.forEach((index) => {
+    meshes[index] = createPiece(actor, index, spriteIds, drawings, resourceCache);
+    group.add(meshes[index]);
+  });
+  return { group, meshes };
+}
+
+function keepSerpentFromMirroring(serpent, actor) {
+  serpent.group.scale.x = actor.scaleX;
 }
 
 export function updateSerpentMesh(serpent, actor, hitTint) {
-  const { bodies, frontHead, tailHead } = serpent;
   applyDrawnActorPose(serpent, actor, hitTint);
-  bodies.forEach(({ index, mesh }) => {
-    mesh.position.y = getCrawlWaveHeight(actor.walkCycleTime, index);
+  keepSerpentFromMirroring(serpent, actor);
+  serpent.meshes.forEach((mesh, index) => {
+    const groundLift = actor.segments[index].y - actor.y;
+    mesh.position.y = groundLift + getCrawlWaveHeight(actor.walkCycleTime, index, SERPENT_WAVE_HEIGHT);
   });
-  frontHead.position.y = getCrawlWaveHeight(actor.walkCycleTime, FRONT_HEAD_WAVE_INDEX);
-  tailHead.position.y = getCrawlWaveHeight(actor.walkCycleTime, TAIL_HEAD_WAVE_INDEX);
 }

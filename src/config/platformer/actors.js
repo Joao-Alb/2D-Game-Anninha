@@ -39,6 +39,8 @@ export const DRAWN_ACTORS = {
 export const WALK_FRAME_SECONDS = 0.14;
 export const FACING_RIGHT = 1;
 
+export const SERPENT_MESH_KIND = 'serpent';
+
 export const ACTOR_MESH_KINDS = {
   ela: 'atlas',
   eu: 'atlas',
@@ -46,7 +48,7 @@ export const ACTOR_MESH_KINDS = {
   taturana: 'caterpillar',
   robo: 'stepped',
   bandido: 'stepped',
-  amaru: 'serpent',
+  amaru: SERPENT_MESH_KIND,
   senhora: 'stepped',
 };
 

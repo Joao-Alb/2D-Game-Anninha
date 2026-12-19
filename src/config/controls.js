@@ -5,7 +5,7 @@ export const CONTROLS = {
   right: ['KeyD', 'ArrowRight'],
   action: ['Space', 'MouseLeft'],
   jump: ['KeyW', 'ArrowUp', 'Space'],
-  shoot: ['KeyJ', 'MouseLeft'],
+  shoot: ['KeyX', 'KeyJ', 'MouseLeft'],
 };
 
 export const MOUSE_BUTTON_CODES = {

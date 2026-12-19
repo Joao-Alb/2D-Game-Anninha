@@ -1,0 +1,4 @@
+export const SLITHER_GROUND_FOLLOW_RATE = 10;
+export const SLITHER_LOOK_UP_ROWS = 2;
+export const SLITHER_FLOOR_TOLERANCE = 0.001;
+export const SLITHER_SETTLE_DISTANCE = 0.001;

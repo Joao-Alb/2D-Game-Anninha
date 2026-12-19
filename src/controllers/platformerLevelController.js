@@ -5,6 +5,7 @@ import { PLAYER_BODY_SIZE, COMPANION_BODY_SIZE } from '../config/platformer/phys
 import { PLATFORMER_ENEMY_TYPES, ENEMY_STATES } from '../config/platformer/enemyTypes.js';
 import { PLATFORMER_WEAPONS } from '../config/platformer/weapons.js';
 import { buildBodyFields } from './platformerBodyController.js';
+import { isSlitherEnemyType, buildSlitherSegments, placeSlitherOnGround } from './platformerSlitherController.js';
 import { loadPlatformerMap } from './platformerMapController.js';
 
 let actors = [];
@@ -19,6 +20,7 @@ function buildActor({ id, actorId, role, x, y, facing = FACING_RIGHT, visible = 
     visible,
     moving: false,
     ...buildBodyFields({ x, y, facing, ...size }),
+    segments: [],
     animation: null,
     frameIndex: 0,
     walkTime: 0,
@@ -71,10 +73,20 @@ function buildEnemy(enemy) {
   };
 }
 
+function buildEnemyWithSegments(enemy) {
+  const built = buildEnemy(enemy);
+  if (!isSlitherEnemyType(built.type)) {
+    return built;
+  }
+  built.segments = buildSlitherSegments(built.y);
+  placeSlitherOnGround(built);
+  return built;
+}
+
 function buildActors(level) {
   const companions = (level.companions ?? []).map(buildCompanion);
   const npcs = (level.npcs ?? []).map(buildNpc);
-  const enemies = (level.enemies ?? []).filter(isKnownEnemyType).map(buildEnemy);
+  const enemies = (level.enemies ?? []).filter(isKnownEnemyType).map(buildEnemyWithSegments);
   return [buildPlayer(level), ...companions, ...npcs, ...enemies];
 }
 

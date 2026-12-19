@@ -5,17 +5,20 @@ import {
   CAMERA_LOOK_AHEAD,
   CAMERA_FIGHT_LOOK_AHEAD,
   CAMERA_BOTTOM_OFFSET,
+  CAMERA_TOP_MARGIN,
+  CAMERA_SETTLE_SPEED,
   CAMERA_SNAP_PIXELS,
 } from '../config/platformer/view.js';
 import { getCameraShakeOffset } from './damageFeedbackController.js';
 import { getPlatformerPlayer } from './platformerLevelController.js';
 import { getMapColumns } from './platformerMapController.js';
 import { getEngagedPlatformerEnemy } from './platformerEnemyController.js';
-import { lerp } from './easingController.js';
+import { lerp, getFrameRatio } from './easingController.js';
 
 let viewHalfWidth = 1;
 let viewHalfHeight = 1;
 let cameraX = 0;
+let cameraBottomY = CAMERA_BOTTOM_OFFSET;
 let overrideX = null;
 
 export function getPixelZoom(viewportHeight) {
@@ -54,9 +57,20 @@ export function getFollowCameraX() {
   return clampToMap(player.x + getLookAheadOffset(player));
 }
 
+function getViewHeight() {
+  return viewHalfHeight + viewHalfHeight;
+}
+
+export function getFollowCameraBottomY() {
+  const player = getPlatformerPlayer();
+  const neededBottomY = player.y + player.height + CAMERA_TOP_MARGIN - getViewHeight();
+  return Math.max(CAMERA_BOTTOM_OFFSET, neededBottomY);
+}
+
 export function resetPlatformerCamera() {
   overrideX = null;
   cameraX = getFollowCameraX();
+  cameraBottomY = getFollowCameraBottomY();
 }
 
 export function getPlatformerCameraX() {
@@ -67,12 +81,23 @@ export function setPlatformerCameraOverride(x) {
   overrideX = x === null ? null : clampToMap(x);
 }
 
+function updateCameraBottomY(delta) {
+  const followBottomY = getFollowCameraBottomY();
+  if (followBottomY >= cameraBottomY) {
+    cameraBottomY = followBottomY;
+    return;
+  }
+  const settleRatio = getFrameRatio(CAMERA_SETTLE_SPEED, delta);
+  cameraBottomY = lerp(cameraBottomY, followBottomY, settleRatio);
+}
+
 export function updatePlatformerCamera(delta) {
+  updateCameraBottomY(delta);
   if (overrideX !== null) {
     cameraX = overrideX;
     return;
   }
-  const followRatio = Math.min(1, CAMERA_FOLLOW_SPEED * delta);
+  const followRatio = getFrameRatio(CAMERA_FOLLOW_SPEED, delta);
   cameraX = lerp(cameraX, getFollowCameraX(), followRatio);
 }
 
@@ -80,10 +105,14 @@ function snapToPixel(value) {
   return Math.round(value * CAMERA_SNAP_PIXELS) / CAMERA_SNAP_PIXELS;
 }
 
+export function getPlatformerCameraBottomY() {
+  return cameraBottomY;
+}
+
 export function getPlatformerCameraPose() {
   const shake = getCameraShakeOffset();
   return {
     x: snapToPixel(cameraX + shake.x),
-    y: snapToPixel(viewHalfHeight + CAMERA_BOTTOM_OFFSET + shake.y),
+    y: snapToPixel(viewHalfHeight + cameraBottomY + shake.y),
   };
 }

@@ -1,3 +1,4 @@
+import { GRAVITY, JUMP_SPEED } from '../../src/config/platformer/physics.js';
 import { stepBody } from '../../src/controllers/platformerBodyController.js';
 import { isSolidAt, isBodyInHazard } from '../../src/controllers/platformerMapController.js';
 import { getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
@@ -19,7 +20,7 @@ const BOT_LOOKAHEAD = 0.7;
 const BOT_WATER_LOOKAHEAD = 0.5;
 const BOT_MAX_SECONDS = 90;
 const FRAMES_PER_SECOND = 60;
-const JUMP_APEX_FRAMES = 19;
+const JUMP_APEX_FRAMES = Math.round((JUMP_SPEED / GRAVITY) * FRAMES_PER_SECOND);
 const MAX_AIR_FRAMES = 180;
 const PROBE_SIZE = { width: 0.1, height: 0.2 };
 const SHOT_FRAME_SECONDS = 0.02;
@@ -48,13 +49,16 @@ function isWaterAhead(player) {
   return isBodyInHazard(probe);
 }
 
-export function walkRightLikeABot(player, targetX) {
+function doNothing() {}
+
+export function walkRightLikeABot(player, targetX, afterEachFrame = doNothing) {
   const maxFrames = BOT_MAX_SECONDS * FRAMES_PER_SECOND;
   let hazardTouches = 0;
   for (let frame = 0; frame < maxFrames && player.x < targetX; frame += 1) {
     const jumpPressed = player.onGround && (isWallAhead(player) || isWaterAhead(player));
     stepBody(player, { moveX: 1, jumpPressed }, FRAME_SECONDS, isSolidAt);
     hazardTouches += isBodyInHazard(player) ? 1 : 0;
+    afterEachFrame();
   }
   return hazardTouches;
 }
@@ -66,6 +70,14 @@ export function jumpRightFromEdge(startX, startY, withAirJump) {
   if (withAirJump) {
     frames(player, WALK_RIGHT_AND_JUMP, 1);
   }
+  for (let frame = 0; frame < MAX_AIR_FRAMES && !player.onGround; frame += 1) {
+    frames(player, WALK_RIGHT, 1);
+  }
+  return player;
+}
+
+export function jumpRightUntilLanded(player) {
+  frames(player, WALK_RIGHT_AND_JUMP, 1);
   for (let frame = 0; frame < MAX_AIR_FRAMES && !player.onGround; frame += 1) {
     frames(player, WALK_RIGHT, 1);
   }

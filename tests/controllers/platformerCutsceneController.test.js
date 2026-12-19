@@ -20,7 +20,7 @@ import {
 } from '../../src/controllers/platformerCameraController.js';
 import { updatePlatformerAnimations } from '../../src/controllers/platformerAnimationController.js';
 import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
-import { buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
+import { buildPlatformerLevel, buildStairsLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
 
 const FRAME_SECONDS = 0.1;
 const WEAK_LIFE = 20;
@@ -296,5 +296,70 @@ describe('platformer cutscene poses and life', () => {
     playPlatformerCutscene([{ type: 'restoreLife', target: 'ghost1' }]);
     run(FRAME_SECONDS);
     expect(console.warn).toHaveBeenCalledTimes(2);
+  });
+});
+
+const STEP_COLUMN = 20;
+const LOW_GROUND = 3;
+const HIGH_GROUND = 4;
+const COLUMN_COUNT = 40;
+const AMARU_START_X = 5;
+const WALK_DESTINATION_X = 15;
+const WALK_SPEED = 4;
+const FRONT_PIECE_REACH = 2;
+const SLITHER_SETTLE_SECONDS = 3;
+
+function stepUpAtColumn(column) {
+  return column < STEP_COLUMN ? LOW_GROUND : HIGH_GROUND;
+}
+
+function startWithAmaruOnStep() {
+  const columnHeights = Array.from({ length: COLUMN_COUNT }, (_, column) => stepUpAtColumn(column));
+  const enemy = { x: AMARU_START_X, y: LOW_GROUND };
+  startPlatformerLevel(buildStairsLevel({ columnHeights, enemy, player: { x: 1, y: LOW_GROUND } }));
+  resetPlatformerCutscene();
+  return getPlatformerActorById('amaru1');
+}
+
+function getGroundUnderSegment(amaru, segment) {
+  return stepUpAtColumn(Math.floor(amaru.x + segment.offsetX));
+}
+
+describe('platformer cutscenes with a slithering actor', () => {
+  beforeEach(() => {
+    resetInput();
+  });
+
+  it('puts every piece on the ground under it when the actor is teleported to another height', () => {
+    const amaru = startWithAmaruOnStep();
+    playPlatformerCutscene([{ type: 'teleport', actorId: 'amaru1', x: STEP_COLUMN, y: HIGH_GROUND }]);
+    run(FRAME_SECONDS);
+    expect(amaru.x).toBe(STEP_COLUMN);
+    amaru.segments.forEach((segment) => {
+      expect(segment.y).toBe(getGroundUnderSegment(amaru, segment));
+    });
+    const middleSegment = amaru.segments[Math.floor(amaru.segments.length / 2)];
+    expect(amaru.y).toBe(middleSegment.y);
+  });
+
+  it('keeps the pieces on the ground while the actor walks across the step', () => {
+    const amaru = startWithAmaruOnStep();
+    playPlatformerCutscene([{ type: 'moveActor', actorId: 'amaru1', x: STEP_COLUMN + WALK_DESTINATION_X, speed: WALK_SPEED }]);
+    run(SLITHER_SETTLE_SECONDS * COLUMN_COUNT);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    amaru.segments.forEach((segment) => {
+      expect(segment.y).toBe(HIGH_GROUND);
+    });
+    expect(amaru.y).toBe(HIGH_GROUND);
+  });
+
+  it('lets the pieces rise gradually instead of jumping while the actor walks', () => {
+    const amaru = startWithAmaruOnStep();
+    amaru.x = STEP_COLUMN - FRONT_PIECE_REACH;
+    playPlatformerCutscene([{ type: 'moveActor', actorId: 'amaru1', x: STEP_COLUMN + 1, speed: WALK_SPEED }]);
+    run(FRAME_SECONDS);
+    const frontSegment = amaru.segments[amaru.segments.length - 1];
+    expect(frontSegment.y).toBeGreaterThan(LOW_GROUND);
+    expect(frontSegment.y).toBeLessThan(HIGH_GROUND);
   });
 });

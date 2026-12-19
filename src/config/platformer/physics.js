@@ -1,10 +1,10 @@
 export const GRAVITY = 55;
 export const MAX_FALL_SPEED = 22;
 export const WALK_SPEED = 6.5;
-export const JUMP_HEIGHT = 3;
+export const JUMP_HEIGHT = 5;
 export const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
 export const AIR_JUMPS = 1;
-export const AIR_JUMP_HEIGHT_TILES = 2.5;
+export const AIR_JUMP_HEIGHT_TILES = 4;
 export const AIR_JUMP_SPEED = Math.sqrt(2 * GRAVITY * AIR_JUMP_HEIGHT_TILES);
 export const COYOTE_SECONDS = 0.1;
 export const JUMP_BUFFER_SECONDS = 0.12;

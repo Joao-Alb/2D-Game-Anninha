@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { PLATFORMER_LEVELS } from '../../src/config/platformer/levels/index.js';
 import { TEXTS } from '../../src/config/texts.js';
-import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
+import { PLATFORMER_ENEMY_TYPES, ENEMY_LOCOMOTION } from '../../src/config/platformer/enemyTypes.js';
 import { PLATFORMER_ANIMATIONS, DEFEAT_FALL_SECONDS } from '../../src/config/platformer/animation.js';
 import { PLATFORMER_WEAPONS } from '../../src/config/platformer/weapons.js';
 import { ACTOR_MESH_KINDS, ACTOR_NAME_KEYS } from '../../src/config/platformer/actors.js';
@@ -22,8 +22,10 @@ const SUMMIT_FIRST_COLUMN = 72;
 const MIN_ALPACAS = 2;
 const MIN_CAIRNS = 3;
 const ASSUMED_HIT_RATE = 0.5;
-const MIN_FIGHT_SECONDS = 25;
-const MAX_FIGHT_SECONDS = 45;
+const MIN_FIGHT_SECONDS = 8;
+const MAX_FIGHT_SECONDS = 20;
+const AMARU_SHOTS_TO_DEFEAT = 20;
+const AMARU_CONTACT_DAMAGE = 5;
 
 const level4 = PLATFORMER_LEVELS.find((level) => level.id === 'level4');
 
@@ -131,12 +133,15 @@ describe('platformer level 4 rules', () => {
     expect(TEXTS[ACTOR_NAME_KEYS.senhora]).toBe('Senhora');
   });
 
-  it('makes the Amaru a serpent that falls when defeated, with a fight of about half a minute', () => {
+  it('makes the Amaru a slithering serpent that falls when defeated, with a short and gentle fight', () => {
     const amaru = PLATFORMER_ENEMY_TYPES.amaru;
     expect(ACTOR_MESH_KINDS[amaru.actorId]).toBe('serpent');
     expect(TEXTS[amaru.nameKey]).toBe('Amaru');
     expect(amaru.defeatAnimation).toBe(PLATFORMER_ANIMATIONS.fall);
     expect(amaru.defeatSeconds).toBe(DEFEAT_FALL_SECONDS);
+    expect(amaru.locomotion).toBe(ENEMY_LOCOMOTION.slither);
+    expect(amaru.maxLife).toBe(PLATFORMER_WEAPONS.sling.damage * AMARU_SHOTS_TO_DEFEAT);
+    expect(amaru.damage).toBe(AMARU_CONTACT_DAMAGE);
     const weapon = PLATFORMER_WEAPONS.sling;
     const fightSeconds = ((amaru.maxLife / weapon.damage) * weapon.cooldown) / ASSUMED_HIT_RATE;
     expect(fightSeconds).toBeGreaterThan(MIN_FIGHT_SECONDS);

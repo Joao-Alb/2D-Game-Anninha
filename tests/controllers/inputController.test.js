@@ -171,4 +171,31 @@ describe('inputController', () => {
     releasePointerButton(2);
     expect(isActionPressed('action')).toBe(true);
   });
+
+  it('shoots with X, with J and with the left mouse button', () => {
+    ['KeyX', 'KeyJ'].forEach((code) => {
+      resetInput();
+      pressKey(code);
+      expect(isActionPressed('shoot')).toBe(true);
+      expect(consumeActionPress('shoot')).toBe(true);
+    });
+    resetInput();
+    pressPointerButton(0);
+    expect(consumeActionPress('shoot')).toBe(true);
+  });
+
+  it('keeps shooting while X is held and stops when it is released', () => {
+    pressKey('KeyX');
+    consumeActionPress('shoot');
+    expect(isActionPressed('shoot')).toBe(true);
+    releaseKey('KeyX');
+    expect(isActionPressed('shoot')).toBe(false);
+  });
+
+  it('does not move, jump or act when X is pressed', () => {
+    pressKey('KeyX');
+    expect(getMoveIntent()).toEqual({ forward: 0, right: 0 });
+    expect(isActionPressed('jump')).toBe(false);
+    expect(isActionPressed('action')).toBe(false);
+  });
 });

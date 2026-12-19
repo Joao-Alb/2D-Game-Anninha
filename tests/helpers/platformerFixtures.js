@@ -60,3 +60,22 @@ export function buildBody(overrides = {}) {
     ...overrides,
   };
 }
+
+const AIR_ROWS_ABOVE_TALLEST_COLUMN = 6;
+
+export function buildMapRowsFromHeights(columnHeights) {
+  const rowCount = Math.max(...columnHeights) + AIR_ROWS_ABOVE_TALLEST_COLUMN;
+  return Array.from({ length: rowCount }, (_, rowFromTop) => {
+    const rowFromBottom = rowCount - 1 - rowFromTop;
+    return columnHeights.map((height) => (rowFromBottom < height ? 'G' : '.')).join('');
+  });
+}
+
+export function buildStairsLevel({ columnHeights, enemy, player }) {
+  return buildPlatformerLevel({
+    map: { rows: buildMapRowsFromHeights(columnHeights), legend: TEST_LEGEND },
+    enemies: [{ id: 'amaru1', type: 'amaru', facing: -1, visible: true, ...enemy }],
+    player: { actorId: 'ela', facing: 1, ...player },
+    companions: [],
+  });
+}

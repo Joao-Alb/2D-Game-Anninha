@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { validatePlatformerLevel } from '../../src/controllers/platformerValidationController.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import { PLATFORMER_WEAPONS } from '../../src/config/platformer/weapons.js';
-import { buildPlatformerLevel, buildMapRows, TEST_LEGEND } from '../helpers/platformerFixtures.js';
+import { buildPlatformerLevel, buildMapRows, TEST_LEGEND, GROUND_TOP } from '../helpers/platformerFixtures.js';
 
 function validateWith(overrides) {
   return validatePlatformerLevel(buildPlatformerLevel(overrides));
@@ -17,6 +17,8 @@ function validateWhileChanging(target, field, value, overrides) {
     target[field] = originalValue;
   }
 }
+
+const AMARU_LEVEL = { enemies: [{ id: 'amaru1', type: 'amaru', x: 30, y: GROUND_TOP, facing: 1, visible: true }] };
 
 describe('validatePlatformerLevel', () => {
   it('accepts a correct level', () => {
@@ -117,6 +119,28 @@ describe('validatePlatformerLevel', () => {
     const problems = validateWhileChanging(PLATFORMER_ENEMY_TYPES.caterpillar, 'defeatAnimation', 'explode', {});
     expect(problems).toContain('explode');
     expect(problems).toContain('defeatAnimation');
+  });
+
+  it('reports a locomotion of an enemy type that does not exist', () => {
+    const problems = validateWhileChanging(PLATFORMER_ENEMY_TYPES.caterpillar, 'locomotion', 'fly', {});
+    expect(problems).toContain('fly');
+    expect(problems).toContain('locomotion');
+  });
+
+  it('accepts the slither locomotion', () => {
+    expect(validateWhileChanging(PLATFORMER_ENEMY_TYPES.caterpillar, 'locomotion', 'slither', {})).toBe('');
+  });
+
+  it('accepts a serpent that slithers', () => {
+    expect(validateWith(AMARU_LEVEL)).toEqual([]);
+  });
+
+  it('reports a serpent enemy type that does not slither', () => {
+    const missing = validateWhileChanging(PLATFORMER_ENEMY_TYPES.amaru, 'locomotion', undefined, AMARU_LEVEL);
+    expect(missing).toContain('amaru');
+    expect(missing).toContain('slither');
+    const wrongMode = validateWhileChanging(PLATFORMER_ENEMY_TYPES.amaru, 'locomotion', 'fly', AMARU_LEVEL);
+    expect(wrongMode).toContain('slither');
   });
 
   it('reports an enemy type sprite that does not exist', () => {

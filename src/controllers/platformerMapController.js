@@ -55,6 +55,20 @@ export function isShotBlockedAt(column, row) {
   return shotBlockerKeys.has(toKey(column, row));
 }
 
+function clampToColumns(column) {
+  return Math.min(Math.max(column, 0), tileMap.columns - 1);
+}
+
+export function findSurfaceTop(x, fromRow) {
+  const column = clampToColumns(Math.floor(x));
+  for (let row = fromRow; row >= 0; row -= 1) {
+    if (solidKeys.has(toKey(column, row))) {
+      return row + 1;
+    }
+  }
+  return null;
+}
+
 function isHazardAt(column, row) {
   return isInsideColumns(column) && hazardKeys.has(toKey(column, row));
 }

@@ -18,6 +18,7 @@ Analogia com o back-end: a fase é um arquivo de seed. Os controllers `platforme
 | Arte pronta (Kenney, CC0) | `public/assets/pixel/` |
 | Textos pt-BR | `src/config/texts.js` |
 | Física dos corpos | `src/controllers/platformerBodyController.js` |
+| Inimigo que rasteja no chão como cobra (`locomotion: 'slither'`) | `src/controllers/platformerSlitherController.js` e `src/config/platformer/slither.js` |
 | Leitura do mapa ASCII | `src/mappers/tileMapMapper.js` + `src/controllers/platformerMapController.js` |
 | Cutscenes | `src/controllers/platformerCutscene*Controller.js` |
 | Fluxo da fase | `src/controllers/platformerFlowController.js` |
@@ -86,17 +87,42 @@ A derrota de um inimigo já dispara a animação própria dele (`defeatAnimation
 
 ## Pulo duplo
 
-- A jogadora tem `AIR_JUMPS` pulos extras no ar (hoje 1), com altura `AIR_JUMP_HEIGHT_TILES` (2,5 tiles, menor que o pulo do chão, 3). Tudo em `src/config/platformer/physics.js`.
+- A jogadora tem `AIR_JUMPS` pulos extras no ar (hoje 1), com altura `AIR_JUMP_HEIGHT_TILES` (4 tiles, menor que o pulo do chão, `JUMP_HEIGHT`, 5). Tudo em `src/config/platformer/physics.js`.
+- Com o pulo de 5 tiles, os vãos de 5 tiles das fases 1 a 4 também se cruzam com o pulo simples saindo da beirada; o pulo duplo continua valendo e deixa tudo ainda mais folgado.
 - O pulo extra só dispara com um aperto novo da tecla. Segurar a tecla não conta, e o buffer de pulo só vale para pular logo ao pousar.
 - O pulo do chão e o pulo dentro do coyote time não gastam o pulo extra. Ao pousar, ele volta.
 - O pulo extra zera a velocidade vertical antes do impulso, então funciona mesmo caindo rápido.
 - Feedback visual: um giro rápido do sprite (`AIR_JUMP_SPIN_SECONDS` em `animation.js`), decidido em `platformerAnimationController.js`.
 - O acompanhante só pula do chão e não usa o pulo duplo.
 
+## Câmera na vertical
+
+- Na horizontal a câmera segue a jogadora com suavidade (`CAMERA_FOLLOW_SPEED`). Na vertical ela fica parada embaixo (`CAMERA_BOTTOM_OFFSET`) e só sobe quando a cabeça da jogadora chegaria perto do topo da tela, a menos de `CAMERA_TOP_MARGIN` tiles (2). Tudo em `src/config/platformer/view.js`.
+- Para cima ela acompanha na hora (nunca deixa a jogadora sumir do topo, nem no pulo duplo do ponto mais alto); para baixo ela volta devagar (`CAMERA_SETTLE_SPEED`). Nunca desce além do chão do mapa. Continua valendo durante as cutscenes. A regra está em `platformerCameraController.js` e é testada para as alturas de janela mais comuns.
+- Por isso as fases não precisam mais limitar a altura do cenário para a tela não cortar.
+## Inimigo que rasteja no chão (cobra)
+
+Um tipo de inimigo anda pelo chão, como uma cobra, quando tem `locomotion: 'slither'` em `enemyTypes.js` (os valores válidos estão em `ENEMY_LOCOMOTION`; sem o campo, o inimigo anda reto como sempre). O Amaru é o único por enquanto, e todo tipo cujo ator tenha a malha de cobra (`'serpent'` em `ACTOR_MESH_KINDS`) precisa ter `locomotion: 'slither'`: a validação da fase reclama se faltar.
+
+| Campo do tipo | O que é |
+|---------------|---------|
+| `locomotion` | `'slither'` liga o modo cobra |
+| `segmentWidth` | largura, em tiles, da caixa de cada pedaço do corpo (a altura é a `height` do tipo) |
+
+Como funciona (`platformerSlitherController.js`, constantes em `config/platformer/slither.js`):
+
+- O inimigo continua andando só no eixo x em direção à jogadora (`platformerEnemyController.js`). Cada pedaço do corpo (`actor.segments`, uma lista de `{ offsetX, y }`) fica num x fixo em relação a ele e procura o chão sob o SEU próprio x no mapa de tiles.
+- A altura de cada pedaço segue o chão com suavidade (`SLITHER_GROUND_FOLLOW_RATE`, calculada com `delta`, então muitos quadros pequenos dão o mesmo resultado de um quadro grande). Sem gravidade e sem pulo: cada pedaço sobe ou desce o degrau na sua vez, quando chega nele.
+- Procura o chão a partir de `SLITHER_LOOK_UP_ROWS` (2) tiles acima do pedaço. Um degrau de até 2 tiles é um degrau normal; uma parede mais alta é escalada aos poucos, nunca atravessada de uma vez. Onde não há chão (buraco), o pedaço mantém a altura. Nas bordas do mapa vale a coluna mais próxima.
+- Não ponha teto nem plataforma baixa (até 3 linhas acima do chão) no caminho de um inimigo que rasteja: como ele procura o chão a partir de `SLITHER_LOOK_UP_ROWS` tiles acima, o pedaço pode subir em cima dessa plataforma em vez de ficar no chão. Deixe a faixa por onde ele passa livre, ou use plataformas bem mais altas.
+- O `y` do ator é o do pedaço do meio. Ao ser movido por `teleport` numa cutscene, os pedaços são colocados no chão na hora (`placeSlitherOnGround`), para não "deslizarem" pela tela. Num passo `moveActor` os pedaços acompanham o chão a cada quadro, como no jogo.
+- Acerto: cada pedaço tem a própria caixa (`getPlatformerEnemyHitBoxes`). O tiro que acerta qualquer pedaço conta, e o dano de contato vem de qualquer pedaço. Inimigos que não rastejam têm uma caixa só, como antes.
+- A malha `serpentMesh.js` só aplica as posições calculadas no controller (a cobra é simétrica, então não espelha pelo lado em que olha).
+
 ## Fase 1 (drive-in) e o robô
 
 - Mapa de 100 colunas (cerca de 4 telas). A jogadora nasce à esquerda; carros, a van e a barraca de pipoca são plataformas. Carros e barraca têm 2 tiles de altura; a van tem 3, mas fica entre dois carros, então dá para subir degrau a degrau (o acompanhante também sobe). A telona fica no fim, à direita.
-- O vão de 5 tiles entre o carro amarelo e a barraca só se cruza com o pulo duplo (testado em `tests/config/platformerLevel1Playable.test.js`).
+- O vão de 5 tiles entre o carro amarelo e a barraca se cruza com o pulo (simples ou duplo, testado em `tests/config/platformerLevel1Playable.test.js`).
 - Arma da fase: `popcorn` (em `weapons.js`).
 - Roteiro em dois momentos: a `intro` (início da fase, câmera passeia até a telona) e o gatilho `robotEntrance`, que dispara quando ela passa do x = 60 (o robô aparece à direita da telona, treme, entra falando e a luta começa).
 - Robô (`robot` em `enemyTypes.js`): 32 de vida, anda a 2,6 tiles/s, dano de contato 12 com recarga de 1,5 s, caixa de colisão de 2,4 x 4,2 tiles (dá para passar por cima com o pulo duplo, ou do teto de um carro). Cada tipo de inimigo define a própria animação de derrota (`defeatAnimation` e `defeatSeconds`): a taturana usa `fall`, o robô usa `collapse` (tomba para trás e some piscando).
@@ -113,7 +139,7 @@ A derrota de um inimigo já dispara a animação própria dele (`defeatAnimation
 
 - Mapa de 100 colunas, noite urbana. A jogadora nasce à esquerda, em frente à casa de show: `showVenue` (fachada com o letreiro neon "DOJA CAT"), `showStage` (palco com telão de LED, treliça, holofotes, caixas de som e feixes de luz) e `dojaCatOnStage` (a Doja Cat em cima do palco, a 20 px do chão, acenando com o microfone). A placa de gato neon `neonCatSign` fica acima do telhado e as luzes rosa, ciano e roxas piscam em `lights`. A ordem dos `props` importa: casa, palco, Doja Cat. Prédios em duas camadas de parallax (`cityFar`, `cityNear`, que usam as ordens de desenho `farForest` e `nearForest` de `view.js`).
 - Carros estacionados são plataformas, como na fase 1: sprites `carRed`, `carYellow`, `carWhite` e `carBlue` com bloco invisível sólido (`c`, com `shotsPass: true`) de 2 tiles de altura. Os carros ficam nas colunas 17-20, 23-26, 32-35 e 46-49.
-- O vão de 5 tiles entre o carro amarelo (até a coluna 26) e o carro branco (a partir da 32) só se cruza por cima com o pulo duplo. Quem desce do carro amarelo segue pelo chão e sobe no carro branco com um pulo simples (testado em `tests/config/platformerLevel3Playable.test.js`).
+- O vão de 5 tiles entre o carro amarelo (até a coluna 26) e o carro branco (a partir da 32) se cruza por cima com o pulo (simples ou duplo). Quem desce do carro amarelo segue pelo chão e sobe no carro branco com um pulo simples (testado em `tests/config/platformerLevel3Playable.test.js`).
 - Poças de bueiro: água `hazard: true` (`W` e `w`) com 3 tiles de largura, nas colunas 40-42 e 60-62, com pontas de calçada (`R` e `L`). Atravessam-se com um pulo simples saindo da beirada.
 - Ponto de ônibus fechado (`busStop`, colunas 50-55): só o teto é plataforma (bloco `c` na linha de altura 5, topo em y = 6). Sobe-se pelo carro azul vizinho, com um pulo a partir do teto do carro (y = 5). Por baixo do teto só se entra a pé, pela direita.
 - Arena: colunas 65-98, chão livre (sem carros, teto ou água; testado).
@@ -129,13 +155,13 @@ A derrota de um inimigo já dispara a animação própria dele (`defeatAnimation
 
 ## Fase 4 (a Montanha Colorida) e o Amaru
 
-- Mapa de 100 colunas, de dia. A jogadora nasce à esquerda, em x = 7, e a trilha sobe em degraus: chão em 2 (colunas 0-15), 3 (16-25), 4 (26-35), 5 (36-55), 6 (56-65), 7 (66-71) e o platô em 8 (72-99, com neve no topo). Cada degrau tem no máximo 2 tiles, para o acompanhante subir também. A câmera não acompanha na vertical, por isso o platô fica em y = 8 (não sobe mais que isso sem cortar o topo da tela).
-- Duas pedras de 2 tiles (colunas 39-44 e 50-55, topo em y = 7) têm um vão de 5 tiles entre elas, que só o pulo duplo cruza por cima. É opcional: dá para passar pelo chão do vão. Testado em `tests/config/platformerLevel4Playable.test.js`.
+- Mapa de 100 colunas, de dia. A jogadora nasce à esquerda, em x = 7, e a trilha sobe em degraus: chão em 2 (colunas 0-15), 3 (16-25), 4 (26-35), 5 (36-55), 6 (56-65), 7 (66-71) e o platô em 8 (72-99, com neve no topo). Cada degrau tem no máximo 2 tiles, para o acompanhante subir também. A câmera sobe sozinha quando ela pula alto no platô (ver "Câmera na vertical").
+- Duas pedras de 2 tiles (colunas 39-44 e 50-55, topo em y = 7) têm um vão de 5 tiles entre elas, que se cruza por cima com o pulo. É opcional: dá para passar pelo chão do vão. Testado em `tests/config/platformerLevel4Playable.test.js`.
 - Fundo: `LEVEL4_LAYERS` (céu `daySkyBands`, `dayClouds`, `snowPeaks`, `rainbowMountain`, `punaHills`), que reaproveita as ordens de desenho `sky`, `stars`, `moon`, `farForest` e `nearForest` de `view.js` (é dia, então não há estrelas nem lua). `tileTint: DAY_TILE_TINT` e `lights: []`. Props: alpacas (`alpacaCream`, `alpacaBrown`), apachetas e a placa `summitSign` ("VINICUNCA 5200 m", escrita com a fonte de pixel de `sprites/pixelFont.js`, a mesma do letreiro da fase 3). As cores de faixa do arco-íris e da montanha ficam em `sprites/andeanPalette.js`.
 - Ar rarefeito: `thinAir: { lifeLossPerSecond: 0.5, minLife: 35 }`. O `platformerThinAirController` roda a cada quadro fora de cutscene, usa `delta` e nunca leva a vida abaixo do piso (o ar sozinho não mata). Acima do piso de 35, a tela de pouca vida (vinheta) não aparece por causa do ar.
 - Arma da fase: `sling` (huaraca, em `weapons.js`), dano `SLING_DAMAGE`, tiro `slingPebble` (pedrinha cinza de 5 x 4 px, `sprites/slingSprites.js`).
 - Elenco: jogadora `ela`, acompanhante `eu1`, figurante `senhora1` (`npcs`, escondida no x = 73,4 até a cutscene) e o chefe `amaru1` (escondido no x = 94).
-- Amaru (`amaru` em `enemyTypes.js`): vida `SLING_DAMAGE * AMARU_SHOTS_TO_DEFEAT` (60 tiros, cerca de meio minuto de luta), anda a 2,4 tiles/s, dano 8 com recarga de 1,4 s, caixa de colisão de 6,6 x 1,9 tiles (um pouco menor que o desenho, por justiça). Derrota `fall` de `DEFEAT_FALL_SECONDS`. Desenhado como `amaruHead` (cabeça, 48 x 34 px) e `amaruBody` (segmento, 32 x 32 px) e montado por `src/objects/serpentMesh.js`, kind `serpent` em `ACTOR_MESH_KINDS`: cinco segmentos de corpo com onda (`actor.walkCycleTime`) e uma cabeça em cada ponta, a de trás espelhada. As constantes da forma (`SERPENT_SEGMENT_COUNT` etc.) ficam em `animation.js`.
+- Amaru (`amaru` em `enemyTypes.js`): vida `SLING_DAMAGE * AMARU_SHOTS_TO_DEFEAT` (20 tiros, uns 12 segundos de luta), anda a 2,4 tiles/s, dano 5 com recarga de 1,4 s, derrota `fall` de `DEFEAT_FALL_SECONDS`. Desenhado como `amaruHead` (cabeça, 48 x 34 px) e `amaruBody` (segmento, 32 x 32 px) e montado por `src/objects/serpentMesh.js`, kind `serpent` em `ACTOR_MESH_KINDS`: cinco segmentos de corpo e uma cabeça em cada ponta, a de trás espelhada. As posições dos pedaços (`SERPENT_PIECE_OFFSETS`) e a ondulação pequena do corpo (`SERPENT_WAVE_HEIGHT`) ficam em `animation.js`. Ele rasteja no chão (ver "Inimigo que rasteja no chão").
 - Senhora andina: ator desenhado como dados, sem atlas. `DRAWN_ACTORS.senhora` (em `actors.js`) lista os quadros de passo (`andeanWomanStepA` e `andeanWomanStepB`) e o balanço; o ator entra em `ACTOR_MESH_KINDS` como `stepped` e em `ACTOR_NAME_KEYS` (`andeanWomanName`, "Senhora"). O `platformerAnimationController` escolhe o quadro pelo `getPlatformerStepLook`, que olha primeiro `PLATFORMER_ENEMY_TYPES` e depois `DRAWN_ACTORS`. Para criar outra figurante desenhada: um sprite por quadro em `sprites/`, uma entrada em `DRAWN_ACTORS` e o kind `stepped`.
 - Roteiro em quatro momentos:
   - `intro`: fade do preto, três narrações, a câmera passeia até o platô e volta a seguir.
