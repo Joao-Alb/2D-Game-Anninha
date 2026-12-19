@@ -39,7 +39,7 @@ const CHURCH_WINDOW_HEIGHT = 3.4;
 const CROSS_X = 96.5;
 const ARENA_GROUND_Y = 6;
 
-export const LEVEL5_LAYERS = [
+export const LEVEL6_LAYERS = [
   { id: 'sky', sprite: 'duskSkyBands', worldSpeed: 0, repeat: true, bottom: 0, order: 'sky' },
   { id: 'clouds', sprite: 'duskClouds', worldSpeed: 0.04, repeat: true, bottom: CLOUD_LAYER_BOTTOM, order: 'stars' },
   { id: 'serra', sprite: 'serraFar', worldSpeed: 0.12, repeat: true, bottom: SERRA_BOTTOM, order: 'moon' },
@@ -84,7 +84,7 @@ const LAMP_PROPS = LAMPS.map(({ x, y }) => ({ id: `lamp${x}`, sprites: ['streetL
 
 const PROPS_BEHIND_GROUND = [...SCENERY, ...LAMP_PROPS].map((prop) => ({ ...prop, order: SPRITE_ORDER_BEHIND_GROUND }));
 
-export const LEVEL5_PROPS = [...PROPS_BEHIND_GROUND, ...COBBLED_ZONES.flatMap(buildCobbleProps)];
+export const LEVEL6_PROPS = [...PROPS_BEHIND_GROUND, ...COBBLED_ZONES.flatMap(buildCobbleProps)];
 
 const LAMP_LIGHTS = LAMPS.map(({ x, y }) => ({
   id: `lampGlow${x}`,
@@ -96,7 +96,7 @@ const LAMP_LIGHTS = LAMPS.map(({ x, y }) => ({
   flicker: false,
 }));
 
-export const LEVEL5_LIGHTS = [
+export const LEVEL6_LIGHTS = [
   {
     id: 'churchGlow',
     x: CHURCH_X,

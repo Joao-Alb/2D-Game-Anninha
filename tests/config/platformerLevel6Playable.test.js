@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { platformerLevel5 } from '../../src/config/platformer/levels/level5.js';
+import { platformerLevel6 } from '../../src/config/platformer/levels/level6.js';
 import {
   ARENA_FLOOR_Y,
   SAUCER_HOVER_X,
   SAUCER_HOVER_Y,
   SAUCER_HIDING_Y,
   FRIEND_IDS,
-} from '../../src/config/platformer/levels/level5Cast.js';
+} from '../../src/config/platformer/levels/level6Cast.js';
 import {
   startPlatformerLevel,
   getPlatformerPlayer,
@@ -70,7 +70,7 @@ function getShotsToDefeat(enemyType) {
 
 function getSurfaceTop(x) {
   const column = Math.floor(x);
-  for (let row = platformerLevel5.map.rows.length; row >= 0; row -= 1) {
+  for (let row = platformerLevel6.map.rows.length; row >= 0; row -= 1) {
     if (isSolidAt(column, row)) {
       return row + 1;
     }
@@ -87,10 +87,10 @@ function getBoss() {
 }
 
 describe('level 5 can be played', () => {
-  beforeEach(() => startPlatformerLevel(platformerLevel5));
+  beforeEach(() => startPlatformerLevel(platformerLevel6));
 
   it('lets the player and the friend start on the ground, outside the pool', () => {
-    const player = placePlayer(platformerLevel5.player.x);
+    const player = placePlayer(platformerLevel6.player.x);
     const companion = getPlatformerActorById('eu1');
     frames(companion, STAND, SETTLE_FRAMES);
     expect(player.onGround).toBe(true);
@@ -114,7 +114,7 @@ describe('level 5 can be played', () => {
   });
 
   it('lets a player who jumps at every wall walk from the start to the arena', () => {
-    const player = placePlayer(platformerLevel5.player.x);
+    const player = placePlayer(platformerLevel6.player.x);
     const hazardTouches = walkRightLikeABot(player, WELL_INSIDE_ARENA_X);
     expect(hazardTouches).toBe(0);
     expect(player.x).toBeGreaterThanOrEqual(WELL_INSIDE_ARENA_X);
@@ -122,7 +122,7 @@ describe('level 5 can be played', () => {
   });
 
   it('lets the friend follow the player all the way to the arena without being left behind', () => {
-    const player = placePlayer(platformerLevel5.player.x);
+    const player = placePlayer(platformerLevel6.player.x);
     const companion = getPlatformerActorById('eu1');
     let farthestDistance = 0;
     walkRightLikeABot(player, WELL_INSIDE_ARENA_X, () => {
@@ -161,7 +161,7 @@ describe('level 5 can be played', () => {
 
 describe('level 5 combat', () => {
   beforeEach(() => {
-    startPlatformerLevel(platformerLevel5);
+    startPlatformerLevel(platformerLevel6);
     resetPlatformerProjectiles();
     placePlayer(WELL_INSIDE_ARENA_X, ARENA_FLOOR_Y);
   });
@@ -202,7 +202,7 @@ describe('level 5 combat', () => {
 
 describe('level 5 enemies on the stone slope', () => {
   beforeEach(() => {
-    startPlatformerLevel(platformerLevel5);
+    startPlatformerLevel(platformerLevel6);
     resetPlatformerProjectiles();
   });
 
@@ -233,7 +233,7 @@ describe('level 5 enemies on the stone slope', () => {
 
 describe('level 5 triggers', () => {
   beforeEach(() => {
-    startPlatformerLevel(platformerLevel5);
+    startPlatformerLevel(platformerLevel6);
     resetPlatformerTriggers();
   });
 
@@ -250,7 +250,7 @@ describe('level 5 triggers', () => {
 describe('level 5 cutscenes', () => {
   beforeEach(() => {
     resetInput();
-    startPlatformerLevel(platformerLevel5);
+    startPlatformerLevel(platformerLevel6);
     setPlatformerViewport(1280, 720);
     resetPlatformerCamera();
     resetPlatformerCutscene();
@@ -258,7 +258,7 @@ describe('level 5 cutscenes', () => {
   });
 
   it('plays every step of every cutscene of the level without skipping any', () => {
-    Object.values(platformerLevel5.cutscenes).forEach((steps) => {
+    Object.values(platformerLevel6.cutscenes).forEach((steps) => {
       playWholeCutscene(steps);
       resetPlatformerCutscene();
     });
@@ -270,7 +270,7 @@ describe('level 5 cutscenes', () => {
     const boss = getBoss();
     let lowestSaucerY = SAUCER_HIDING_Y;
     let saucerWasHiddenWhileLow = false;
-    playWholeCutscene(platformerLevel5.cutscenes.saucerEntrance, () => {
+    playWholeCutscene(platformerLevel6.cutscenes.saucerEntrance, () => {
       lowestSaucerY = Math.min(lowestSaucerY, saucer.y);
       saucerWasHiddenWhileLow = saucerWasHiddenWhileLow || (!saucer.visible && saucer.y < SAUCER_HIDING_Y);
     });
@@ -287,10 +287,10 @@ describe('level 5 cutscenes', () => {
   it('sends the saucer away and brings the four friends to the arena in the victory', () => {
     const saucer = getPlatformerActorById('disco1');
     const player = getPlatformerPlayer();
-    playWholeCutscene(platformerLevel5.cutscenes.saucerEntrance);
+    playWholeCutscene(platformerLevel6.cutscenes.saucerEntrance);
     resetPlatformerCutscene();
     const highestSaucerY = { value: saucer.y };
-    playWholeCutscene(platformerLevel5.cutscenes.victory, () => {
+    playWholeCutscene(platformerLevel6.cutscenes.victory, () => {
       highestSaucerY.value = Math.max(highestSaucerY.value, saucer.y);
     });
     expect(highestSaucerY.value).toBeGreaterThan(SAUCER_HOVER_Y);

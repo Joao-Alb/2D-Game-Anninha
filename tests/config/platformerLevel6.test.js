@@ -12,8 +12,8 @@ import {
   ACTOR_NAME_KEYS,
 } from '../../src/config/platformer/actors.js';
 import { DUSK_TILE_TINT } from '../../src/config/platformer/view.js';
-import { LEVEL5_MAP_ROWS } from '../../src/config/platformer/levels/level5Map.js';
-import { FRIEND_IDS, FRIEND_ACTOR_IDS } from '../../src/config/platformer/levels/level5Cast.js';
+import { LEVEL6_MAP_ROWS } from '../../src/config/platformer/levels/level6Map.js';
+import { FRIEND_IDS, FRIEND_ACTOR_IDS } from '../../src/config/platformer/levels/level6Cast.js';
 
 const SCREEN_WIDTH_TILES = 24;
 const MIN_SCREENS_WIDE = 4;
@@ -36,7 +36,7 @@ const MAX_FIGHT_SECONDS = 20;
 const ASSUMED_HIT_RATE = 0.5;
 const ELA_AND_FRIENDS_FRAME_OWNERS = ['ela', 'eu', 'agune'];
 
-const level5 = PLATFORMER_LEVELS.find((level) => level.id === 'level5');
+const level6 = PLATFORMER_LEVELS.find((level) => level.id === 'level6');
 
 function collectSteps(steps) {
   return steps.flatMap((step) => [step, ...collectSteps(step.steps ?? [])]);
@@ -47,56 +47,56 @@ function framesOf(actorId) {
 }
 
 function getGroundTop(column) {
-  const topRowIndex = LEVEL5_MAP_ROWS.findIndex((row) => row[column] !== '.');
+  const topRowIndex = LEVEL6_MAP_ROWS.findIndex((row) => row[column] !== '.');
   return topRowIndex === -1 ? 0 : MAP_ROW_COUNT - topRowIndex;
 }
 
 function hasHoleInGround(column) {
-  const topRowIndex = LEVEL5_MAP_ROWS.findIndex((row) => row[column] !== '.');
-  return LEVEL5_MAP_ROWS.slice(topRowIndex).some((row) => row[column] === '.');
+  const topRowIndex = LEVEL6_MAP_ROWS.findIndex((row) => row[column] !== '.');
+  return LEVEL6_MAP_ROWS.slice(topRowIndex).some((row) => row[column] === '.');
 }
 
 describe('platformer level 5 script', () => {
-  it('uses the level5 texts from texts.js for every spoken line', () => {
-    const spoken = JSON.stringify(level5.cutscenes).match(/level5[A-Za-z]+/g);
+  it('uses the level6 texts from texts.js for every spoken line', () => {
+    const spoken = JSON.stringify(level6.cutscenes).match(/level6[A-Za-z]+/g);
     expect(spoken.length).toBeGreaterThanOrEqual(SCRIPT_LINES);
     spoken.forEach((textKey) => expect(Object.hasOwn(TEXTS, textKey)).toBe(true));
   });
 
   it('says every level 5 line of the script at least once', () => {
-    const spoken = new Set(JSON.stringify(level5.cutscenes).match(/level5[A-Za-z]+/g));
-    const scriptLines = Object.keys(TEXTS).filter((textKey) => /^level5(Intro|Saucer|Victory(Ela|Eu))/.test(textKey));
+    const spoken = new Set(JSON.stringify(level6.cutscenes).match(/level6[A-Za-z]+/g));
+    const scriptLines = Object.keys(TEXTS).filter((textKey) => /^level6(Intro|Saucer|Victory(Ela|Eu))/.test(textKey));
     expect(scriptLines).toHaveLength(SCRIPT_LINES);
     scriptLines.forEach((textKey) => expect(spoken.has(textKey)).toBe(true));
   });
 
   it('writes the texts of the story in Portuguese', () => {
-    expect(TEXTS.level5Title).toBe('2025');
-    expect(TEXTS.level5Subtitle).toBe('São Thomé das Letras');
-    expect(TEXTS.level5IntroNarrationYear).toBe('2025. São Thomé das Letras.');
-    expect(TEXTS.level5IntroNarrationFriends).toBe('Cachoeira, ladeira de pedra e os amigos de sempre.');
-    expect(TEXTS.level5IntroEuLegend).toBe('Dizem que aqui já apareceu disco voador.');
-    expect(TEXTS.level5IntroElaLegend).toBe('É só lenda, amor.');
-    expect(TEXTS.level5SaucerNarration).toBe('A lenda era verdade.');
-    expect(TEXTS.level5VictoryElaGone).toBe('Ele foi embora!');
-    expect(TEXTS.level5VictoryEuSunset).toBe('Agora sim: o pôr do sol de São Thomé.');
-    expect(TEXTS.level5VictoryTitle).toBe('Pôr do sol em São Thomé!');
-    expect(TEXTS.level5VictoryBody).toBe('Cachoeira, amigos e um disco voador a menos.');
-    expect(TEXTS.level5DefeatTitle).toBe('Abduzida...');
-    expect(TEXTS.level5DefeatBody).toBe('Tenta de novo, a nave já tá voltando!');
+    expect(TEXTS.level6Title).toBe('2025');
+    expect(TEXTS.level6Subtitle).toBe('São Thomé das Letras');
+    expect(TEXTS.level6IntroNarrationYear).toBe('2025. São Thomé das Letras.');
+    expect(TEXTS.level6IntroNarrationFriends).toBe('Cachoeira, ladeira de pedra e os amigos de sempre.');
+    expect(TEXTS.level6IntroEuLegend).toBe('Dizem que aqui já apareceu disco voador.');
+    expect(TEXTS.level6IntroElaLegend).toBe('É só lenda, amor.');
+    expect(TEXTS.level6SaucerNarration).toBe('A lenda era verdade.');
+    expect(TEXTS.level6VictoryElaGone).toBe('Ele foi embora!');
+    expect(TEXTS.level6VictoryEuSunset).toBe('Agora sim: o pôr do sol de São Thomé.');
+    expect(TEXTS.level6VictoryTitle).toBe('Pôr do sol em São Thomé!');
+    expect(TEXTS.level6VictoryBody).toBe('Cachoeira, amigos e um disco voador a menos.');
+    expect(TEXTS.level6DefeatTitle).toBe('Abduzida...');
+    expect(TEXTS.level6DefeatBody).toBe('Tenta de novo, a nave já tá voltando!');
   });
 
   it('points the messages of the level to its own texts', () => {
-    expect(level5.messages).toEqual({
-      victoryTitleKey: 'level5VictoryTitle',
-      victoryBodyKey: 'level5VictoryBody',
-      defeatTitleKey: 'level5DefeatTitle',
-      defeatBodyKey: 'level5DefeatBody',
+    expect(level6.messages).toEqual({
+      victoryTitleKey: 'level6VictoryTitle',
+      victoryBodyKey: 'level6VictoryBody',
+      defeatTitleKey: 'level6DefeatTitle',
+      defeatBodyKey: 'level6DefeatBody',
     });
   });
 
   it('opens with two narrations and then one line of eu and one of ela', () => {
-    const intro = level5.cutscenes.intro;
+    const intro = level6.cutscenes.intro;
     const speech = intro.filter((step) => step.type === 'narrate' || step.type === 'say');
     expect(intro.filter((step) => step.type === 'narrate')).toHaveLength(INTRO_NARRATIONS);
     expect(intro.filter((step) => step.type === 'say')).toHaveLength(INTRO_LINES);
@@ -105,12 +105,12 @@ describe('platformer level 5 script', () => {
   });
 
   it('has the saucer entrance as the only trigger and three cutscenes', () => {
-    expect(level5.triggers.map((trigger) => trigger.id)).toEqual(['saucerEntrance']);
-    expect(Object.keys(level5.cutscenes).sort()).toEqual(['intro', 'saucerEntrance', 'victory']);
+    expect(level6.triggers.map((trigger) => trigger.id)).toEqual(['saucerEntrance']);
+    expect(Object.keys(level6.cutscenes).sort()).toEqual(['intro', 'saucerEntrance', 'victory']);
   });
 
   it('makes the saucer come down and the ET appear without speaking', () => {
-    const steps = collectSteps(level5.cutscenes.saucerEntrance);
+    const steps = collectSteps(level6.cutscenes.saucerEntrance);
     const descent = steps.findIndex((step) => step.type === 'moveActor' && step.actorId === 'disco1');
     const appearance = steps.findIndex((step) => step.type === 'setVisible' && step.actorId === 'et1' && step.visible);
     const narration = steps.findIndex((step) => step.type === 'narrate');
@@ -121,15 +121,15 @@ describe('platformer level 5 script', () => {
   });
 
   it('starts the victory waiting for the defeat of the enemy, never falling or collapsing, and ends black', () => {
-    const steps = collectSteps(level5.cutscenes.victory);
+    const steps = collectSteps(level6.cutscenes.victory);
     expect(steps[0]).toEqual({ type: 'wait', seconds: DEFEAT_FALL_SECONDS });
     expect(steps.some((step) => step.type === 'animate' && ['fall', 'collapse'].includes(step.animation))).toBe(false);
     expect(steps.filter((step) => step.type === 'say').map((step) => step.actorId)).toEqual(['ela', 'eu']);
-    expect(level5.cutscenes.victory.at(-1)).toMatchObject({ type: 'fade', to: 'black' });
+    expect(level6.cutscenes.victory.at(-1)).toMatchObject({ type: 'fade', to: 'black' });
   });
 
   it('sends the saucer away and brings the four friends near before the last line', () => {
-    const steps = collectSteps(level5.cutscenes.victory);
+    const steps = collectSteps(level6.cutscenes.victory);
     const departure = steps.findIndex((step) => step.type === 'moveActor' && step.actorId === 'disco1');
     const lastLine = steps.findIndex((step) => step.type === 'say' && step.actorId === 'eu');
     const arrivals = steps.filter((step) => step.type === 'teleport' && FRIEND_IDS.includes(step.actorId));
@@ -141,9 +141,9 @@ describe('platformer level 5 script', () => {
 
 describe('platformer level 5 rules', () => {
   it('is a dusk level with its own tile color and the quartz chip weapon', () => {
-    expect(level5.tileTint).toBe(DUSK_TILE_TINT);
-    expect(level5.playerWeapon).toBe('quartzChip');
-    expect(level5.objective).toEqual({ type: 'defeatAllEnemies' });
+    expect(level6.tileTint).toBe(DUSK_TILE_TINT);
+    expect(level6.playerWeapon).toBe('quartzChip');
+    expect(level6.objective).toEqual({ type: 'defeatAllEnemies' });
   });
 
   it('shoots quartz chips as strong and as fast as the sling stones', () => {
@@ -156,10 +156,10 @@ describe('platformer level 5 rules', () => {
   });
 
   it('puts five etzinhos on the way and one hidden ET in the arena', () => {
-    const etzinhos = level5.enemies.filter((enemy) => enemy.type === 'etzinho');
-    const boss = level5.enemies.find((enemy) => enemy.type === 'et');
+    const etzinhos = level6.enemies.filter((enemy) => enemy.type === 'etzinho');
+    const boss = level6.enemies.find((enemy) => enemy.type === 'et');
     expect(etzinhos).toHaveLength(ETZINHO_COUNT);
-    expect(level5.enemies).toHaveLength(ETZINHO_COUNT + 1);
+    expect(level6.enemies).toHaveLength(ETZINHO_COUNT + 1);
     etzinhos.forEach((etzinho) => {
       expect(etzinho.visible ?? true).toBe(true);
       expect(etzinho.x).toBeLessThan(ARENA_FIRST_COLUMN);
@@ -200,7 +200,7 @@ describe('platformer level 5 rules', () => {
   });
 
   it('keeps the saucer as a hidden floating npc that is not an enemy', () => {
-    const saucer = level5.npcs.find((npc) => npc.id === 'disco1');
+    const saucer = level6.npcs.find((npc) => npc.id === 'disco1');
     expect(saucer).toMatchObject({ actorId: 'discoVoador', visible: false });
     expect(DRAWN_ACTORS.discoVoador.floating).toBe(true);
     expect(ACTOR_MESH_KINDS.discoVoador).toBe('stepped');
@@ -210,7 +210,7 @@ describe('platformer level 5 rules', () => {
 
 describe('platformer level 5 friends', () => {
   it('has four visible friends as npcs at the start', () => {
-    const friends = level5.npcs.filter((npc) => FRIEND_IDS.includes(npc.id));
+    const friends = level6.npcs.filter((npc) => FRIEND_IDS.includes(npc.id));
     expect(friends).toHaveLength(FRIEND_COUNT);
     friends.forEach((friend) => expect(friend.visible ?? true).toBe(true));
     expect(friends.map((friend) => friend.actorId)).toEqual(FRIEND_ACTOR_IDS);
@@ -236,14 +236,14 @@ describe('platformer level 5 friends', () => {
 
 describe('platformer level 5 scenery', () => {
   it('is between four and five screens wide and sixteen rows tall', () => {
-    const columns = LEVEL5_MAP_ROWS[0].length;
-    expect(LEVEL5_MAP_ROWS).toHaveLength(MAP_ROW_COUNT);
+    const columns = LEVEL6_MAP_ROWS[0].length;
+    expect(LEVEL6_MAP_ROWS).toHaveLength(MAP_ROW_COUNT);
     expect(columns).toBeGreaterThanOrEqual(SCREEN_WIDTH_TILES * MIN_SCREENS_WIDE);
     expect(columns).toBeLessThanOrEqual(SCREEN_WIDTH_TILES * MAX_SCREENS_WIDE);
   });
 
   it('never has a step taller than two tiles and no hole inside the ground', () => {
-    const columns = LEVEL5_MAP_ROWS[0].length;
+    const columns = LEVEL6_MAP_ROWS[0].length;
     const dropColumns = [];
     for (let column = 1; column < columns; column += 1) {
       const rise = getGroundTop(column) - getGroundTop(column - 1);
@@ -259,17 +259,17 @@ describe('platformer level 5 scenery', () => {
 
   it('keeps the arena flat up to the right end', () => {
     const arenaTop = getGroundTop(ARENA_FIRST_COLUMN);
-    for (let column = ARENA_FIRST_COLUMN; column < LEVEL5_MAP_ROWS[0].length; column += 1) {
+    for (let column = ARENA_FIRST_COLUMN; column < LEVEL6_MAP_ROWS[0].length; column += 1) {
       expect(getGroundTop(column)).toBe(arenaTop);
     }
   });
 
   it('draws the dusk sky, the clouds, the mountains, the hill with the cross and the town in this order', () => {
-    expect(level5.layers.map((layer) => layer.sprite)).toEqual(['duskSkyBands', 'duskClouds', 'serraFar', 'crossHill', 'hillTown']);
+    expect(level6.layers.map((layer) => layer.sprite)).toEqual(['duskSkyBands', 'duskClouds', 'serraFar', 'crossHill', 'hillTown']);
   });
 
   it('puts the waterfall, the church, the lamps and the cross on the scenery with sprites that exist', () => {
-    const spriteIds = level5.props.flatMap((prop) => prop.sprites);
+    const spriteIds = level6.props.flatMap((prop) => prop.sprites);
     ['waterfallA', 'waterfallB', 'yellowChurch', 'streetLamp', 'hilltopCross'].forEach((spriteId) => {
       expect(spriteIds).toContain(spriteId);
     });
@@ -277,7 +277,7 @@ describe('platformer level 5 scenery', () => {
   });
 
   it('lays each cobble strip over the two top rows of the ground', () => {
-    const strips = level5.props.filter((prop) => prop.sprites[0].startsWith('cobbleStrip'));
+    const strips = level6.props.filter((prop) => prop.sprites[0].startsWith('cobbleStrip'));
     expect(strips.length).toBeGreaterThan(0);
     strips.forEach((strip) => {
       const firstColumn = Math.floor(strip.x - 1);

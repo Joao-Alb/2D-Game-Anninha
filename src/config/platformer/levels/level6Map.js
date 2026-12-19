@@ -1,4 +1,4 @@
-export const LEVEL5_MAP_ROWS = [
+export const LEVEL6_MAP_ROWS = [
   '....................................................................................................',
   '....................................................................................................',
   '....................................................................................................',
@@ -17,7 +17,7 @@ export const LEVEL5_MAP_ROWS = [
   'DdDdDdDdDdDdDdGgGgGgGgDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDd',
 ];
 
-export const LEVEL5_LEGEND = {
+export const LEVEL6_LEGEND = {
   '.': { tileIndex: null },
   G: { tileIndex: 41, solid: true },
   g: { tileIndex: 42, solid: true },

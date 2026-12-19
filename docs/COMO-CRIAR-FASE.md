@@ -9,7 +9,7 @@ Analogia com o back-end: a fase é um arquivo de seed. Os controllers `platforme
 | O quê | Arquivo |
 |-------|---------|
 | Dados da fase (mapa, spawn, inimigos, gatilhos, cutscenes, fundo) | `src/config/platformer/levels/level1.js`, `level2.js` e `level3.js`, com os arquivos vizinhos (`Map`, `Backdrop`, `Cutscenes`) |
-| Lista de fases, na ordem em que são jogadas (`[level1, level2, level3, level4, level5]`, depois a tela de fim) | `src/config/platformer/levels/index.js` |
+| Lista de fases, na ordem em que são jogadas (`[level1, level2, level3, level4, level6]`, depois a tela de fim) | `src/config/platformer/levels/index.js` |
 | Física (gravidade, pulo, pulo duplo, coyote time, buffer) | `src/config/platformer/physics.js` |
 | Câmera, zoom, ordem de desenho, cores da noite, do dia e do entardecer (`NIGHT_TILE_TINT`, `DAY_TILE_TINT`, `DUSK_TILE_TINT`) | `src/config/platformer/view.js` |
 | Quadros dos personagens, atores desenhados (`DRAWN_ACTORS`), papéis e nomes dos atores | `src/config/platformer/actors.js` |
@@ -202,17 +202,17 @@ Como funciona (`platformerSlitherController.js`, constantes em `config/platforme
   - `victory`: espera `DEFEAT_FALL_SECONDS`, a câmera e os dois caminham até a placa, ela e o `eu` falam e a tela vai para o preto.
 - O objetivo `defeatAllEnemies` termina quando o Amaru morre. Testado com o controlador real de objetivo.
 
-## Fase 5 (São Thomé das Letras) e o ET
+## Fase 6 (São Thomé das Letras) e o ET
 
 - Mapa de 100 colunas por 16 linhas, ao entardecer. Chão em 2 (colunas 0-13), um poço raso de 1 tile em 1 (14-21, a cachoeira cai nele), 2 (22-29), 3 (30-37), 4 (38-45), 5 (46-57) e o morro plano em 6 (58-99, a arena). Cada degrau tem no máximo 2 tiles. Os tiles do atlas são todos de terra, então o aspecto de pedra vem de tiras desenhadas (`cobbleStripA` e `cobbleStripB`, 2 colunas de largura e 2 linhas de altura) postas como `props` de ordem `frontProps` por cima das duas linhas de cima do chão. O poço não tem água de verdade: a água faz parte do desenho da cachoeira (`waterfallA` e `waterfallB`) e não fere.
 - Lição da câmera: ela é ancorada embaixo e só mostra de `y` ≈ -0,3 até 13,7 (14 tiles de altura); só sobe quando a cabeça da jogadora chega a 2 tiles do topo. Por isso o morro final foi baixado para `y = 6` e o disco voador paira em `y = 10,2`: com o morro em 8 e o disco em 13 eles saíam da tela. Ao desenhar cenário alto ou cutscene no céu, confira os `y` dentro dessa faixa.
-- Fundo: `LEVEL5_LAYERS` (céu `duskSkyBands` em degradê de azul a laranja, comprimido na faixa visível; `duskClouds`; `serraFar`; `crossHill`, o morro com casinhas e a cruz, que não repete e tem `offsetX` calculado para aparecer inteiro na câmera da arena; `hillTown`). Props: cachoeira, casinhas e lojinhas (`houseSalmon`, `houseTeal`, `houseLilac`, `shopMustard`, `shopGreen`), lajes de quartzito, a igreja amarela (`yellowChurch`), postes (`streetLamp`, reaproveitado) com luzes quentes e a cruz do topo (`hilltopCross`). `tileTint: DUSK_TILE_TINT`.
+- Fundo: `LEVEL6_LAYERS` (céu `duskSkyBands` em degradê de azul a laranja, comprimido na faixa visível; `duskClouds`; `serraFar`; `crossHill`, o morro com casinhas e a cruz, que não repete e tem `offsetX` calculado para aparecer inteiro na câmera da arena; `hillTown`). Props: cachoeira, casinhas e lojinhas (`houseSalmon`, `houseTeal`, `houseLilac`, `shopMustard`, `shopGreen`), lajes de quartzito, a igreja amarela (`yellowChurch`), postes (`streetLamp`, reaproveitado) com luzes quentes e a cruz do topo (`hilltopCross`). `tileTint: DUSK_TILE_TINT`.
 - Arma da fase: `quartzChip` (lasca de quartzito, `QUARTZ_CHIP_DAMAGE`, mesma velocidade e recarga da funda).
-- Elenco, todo em `level5Cast.js`: os quatro amigos (`amigo1` a `amigo4`, atores `amigoAmarelo`, `amigoMarrom`, `amigoCubo`, `amigoDourado`, quadros 6-7, 9-10, 11-12 e 13-14 do atlas `characters`, que ela, o `eu` e o Agune não usam; nome "Amigo"), cinco ETzinhos, o disco voador `disco1` e o chefe `et1`.
+- Elenco, todo em `level6Cast.js`: os quatro amigos (`amigo1` a `amigo4`, atores `amigoAmarelo`, `amigoMarrom`, `amigoCubo`, `amigoDourado`, quadros 6-7, 9-10, 11-12 e 13-14 do atlas `characters`, que ela, o `eu` e o Agune não usam; nome "Amigo"), cinco ETzinhos, o disco voador `disco1` e o chefe `et1`.
 - ETzinho (`etzinho`): vida `QUARTZ_CHIP_DAMAGE * ETZINHO_SHOTS_TO_DEFEAT` (2 tiros), dano e recarga do bandido, `followsGround`, derrota `fall`; malha `stepped` com `etzinhoStepA` e `etzinhoStepB`.
 - ET (`et`): vida `QUARTZ_CHIP_DAMAGE * ET_SHOTS_TO_DEFEAT` (20 tiros), anda a 2,4 tiles/s, dano 5 como o Amaru, `followsGround`, derrota `fall`; malha `stepped` com `etStepA` e `etStepB`. Nenhum dos dois fala.
 - Roteiro:
   - `intro`: fade do preto, duas narrações, uma fala do `eu` e uma dela, a câmera passeia pela ladeira e volta a seguir.
   - gatilho `saucerEntrance` (`playerInArea`, x de 74 a 100): a câmera vai à arena, o disco voador é posto no céu (`teleport`), mostrado (`setVisible`) e desce com `moveActor` com `y`, o ET aparece (`setVisible`) e pula, narração "A lenda era verdade." e a câmera volta a seguir.
   - `victory`: espera `DEFEAT_FALL_SECONDS`, o disco voador vai embora com `moveActor` e some, ela fala, a tela vai para o preto, os quatro amigos e os dois são reposicionados com `teleport`, a tela volta, o `eu` fala enquanto os amigos pulam (`parallel`), e a tela vai para o preto.
-- Testes: `tests/config/platformerLevel5.test.js` (dados), `tests/config/platformerLevel5Playable.test.js` (jogo) e os dos recursos novos do motor nos testes dos controllers.
+- Testes: `tests/config/platformerLevel6.test.js` (dados), `tests/config/platformerLevel6Playable.test.js` (jogo) e os dos recursos novos do motor nos testes dos controllers.

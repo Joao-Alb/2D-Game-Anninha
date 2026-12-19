@@ -1,5 +1,5 @@
 import { DEFEAT_FALL_SECONDS } from '../animation.js';
-import { FRIEND_IDS, SAUCER_ID, ET_ID, ARENA_FLOOR_Y, SAUCER_HOVER_X, SAUCER_HOVER_Y } from './level5Cast.js';
+import { FRIEND_IDS, SAUCER_ID, ET_ID, ARENA_FLOOR_Y, SAUCER_HOVER_X, SAUCER_HOVER_Y } from './level6Cast.js';
 
 const INTRO_CAMERA_X = 44;
 const ENTRANCE_CAMERA_X = 87;
@@ -24,26 +24,26 @@ const FADE_IN_SECONDS = 1.5;
 const FINALE_FADE_SECONDS = 1.2;
 const CHEER_HOP_SECONDS = 1;
 
-export const level5Intro = [
+export const level6Intro = [
   { type: 'fade', to: 'black', seconds: INSTANT_SECONDS },
   { type: 'fade', to: 'clear', seconds: FADE_IN_SECONDS },
-  { type: 'narrate', textKey: 'level5IntroNarrationYear' },
-  { type: 'narrate', textKey: 'level5IntroNarrationFriends' },
-  { type: 'say', actorId: 'eu', textKey: 'level5IntroEuLegend' },
-  { type: 'say', actorId: 'ela', textKey: 'level5IntroElaLegend' },
+  { type: 'narrate', textKey: 'level6IntroNarrationYear' },
+  { type: 'narrate', textKey: 'level6IntroNarrationFriends' },
+  { type: 'say', actorId: 'eu', textKey: 'level6IntroEuLegend' },
+  { type: 'say', actorId: 'ela', textKey: 'level6IntroElaLegend' },
   { type: 'cameraPan', x: INTRO_CAMERA_X, seconds: INTRO_PAN_SECONDS },
   { type: 'wait', seconds: INTRO_HOLD_SECONDS },
   { type: 'cameraFollow', seconds: CAMERA_RETURN_SECONDS },
 ];
 
-export const level5SaucerEntrance = [
+export const level6SaucerEntrance = [
   { type: 'cameraPan', x: ENTRANCE_CAMERA_X, seconds: CAMERA_PAN_SECONDS },
   { type: 'teleport', actorId: SAUCER_ID, x: SAUCER_HOVER_X, y: SAUCER_SKY_Y },
   { type: 'setVisible', actorId: SAUCER_ID, visible: true },
   { type: 'moveActor', actorId: SAUCER_ID, x: SAUCER_HOVER_X, y: SAUCER_HOVER_Y, speed: SAUCER_DESCENT_SPEED },
   { type: 'setVisible', actorId: ET_ID, visible: true },
   { type: 'animate', actorId: ET_ID, animation: 'hop', seconds: ET_HOP_SECONDS },
-  { type: 'narrate', textKey: 'level5SaucerNarration' },
+  { type: 'narrate', textKey: 'level6SaucerNarration' },
   { type: 'face', actorId: 'ela', target: ET_ID },
   { type: 'cameraPan', x: FACE_OFF_CAMERA_X, seconds: FACE_OFF_PAN_SECONDS },
   { type: 'cameraFollow', seconds: CAMERA_RETURN_SECONDS },
@@ -61,11 +61,11 @@ const FRIENDS_CHEER = FRIEND_IDS.map((actorId) => ({
   seconds: CHEER_HOP_SECONDS,
 }));
 
-export const level5Victory = [
+export const level6Victory = [
   { type: 'wait', seconds: DEFEAT_FALL_SECONDS },
   { type: 'moveActor', actorId: SAUCER_ID, x: SAUCER_DEPARTURE.x, y: SAUCER_DEPARTURE.y, speed: SAUCER_DEPARTURE.speed },
   { type: 'setVisible', actorId: SAUCER_ID, visible: false },
-  { type: 'say', actorId: 'ela', textKey: 'level5VictoryElaGone' },
+  { type: 'say', actorId: 'ela', textKey: 'level6VictoryElaGone' },
   { type: 'fade', to: 'black', seconds: FINALE_FADE_SECONDS },
   ...FRIENDS_ARRIVE,
   { type: 'teleport', actorId: 'eu', x: FINALE_EU_X, y: ARENA_FLOOR_Y },
@@ -76,7 +76,7 @@ export const level5Victory = [
   { type: 'fade', to: 'clear', seconds: FINALE_FADE_SECONDS },
   {
     type: 'parallel',
-    steps: [{ type: 'say', actorId: 'eu', textKey: 'level5VictoryEuSunset' }, ...FRIENDS_CHEER],
+    steps: [{ type: 'say', actorId: 'eu', textKey: 'level6VictoryEuSunset' }, ...FRIENDS_CHEER],
   },
   { type: 'fade', to: 'black', seconds: FINALE_FADE_SECONDS },
 ];

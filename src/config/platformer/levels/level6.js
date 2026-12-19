@@ -1,6 +1,6 @@
-import { LEVEL5_MAP_ROWS, LEVEL5_LEGEND } from './level5Map.js';
-import { LEVEL5_LAYERS, LEVEL5_PROPS, LEVEL5_LIGHTS } from './level5Backdrop.js';
-import { level5Intro, level5SaucerEntrance, level5Victory } from './level5Cutscenes.js';
+import { LEVEL6_MAP_ROWS, LEVEL6_LEGEND } from './level6Map.js';
+import { LEVEL6_LAYERS, LEVEL6_PROPS, LEVEL6_LIGHTS } from './level6Backdrop.js';
+import { level6Intro, level6SaucerEntrance, level6Victory } from './level6Cutscenes.js';
 import {
   FRIEND_IDS,
   FRIEND_ACTOR_IDS,
@@ -13,7 +13,7 @@ import {
   ARENA_ENTRANCE_X,
   SAUCER_HOVER_X,
   SAUCER_HIDING_Y,
-} from './level5Cast.js';
+} from './level6Cast.js';
 import { DUSK_TILE_TINT } from '../view.js';
 import { FACING_LEFT, FACING_RIGHT } from '../actors.js';
 
@@ -42,16 +42,16 @@ const ETZINHOS = ETZINHO_IDS.map((id, index) => ({
 
 const BOSS = { id: ET_ID, type: 'et', x: ET_SPAWN_X, y: ARENA_FLOOR_Y, facing: FACING_LEFT, visible: false };
 
-export const platformerLevel5 = {
-  id: 'level5',
-  titleKey: 'level5Title',
-  subtitleKey: 'level5Subtitle',
+export const platformerLevel6 = {
+  id: 'level6',
+  titleKey: 'level6Title',
+  subtitleKey: 'level6Subtitle',
   skyColor: SKY_COLOR,
   tileTint: DUSK_TILE_TINT,
-  map: { rows: LEVEL5_MAP_ROWS, legend: LEVEL5_LEGEND },
-  layers: LEVEL5_LAYERS,
-  props: LEVEL5_PROPS,
-  lights: LEVEL5_LIGHTS,
+  map: { rows: LEVEL6_MAP_ROWS, legend: LEVEL6_LEGEND },
+  layers: LEVEL6_LAYERS,
+  props: LEVEL6_PROPS,
+  lights: LEVEL6_LIGHTS,
   playerWeapon: 'quartzChip',
   player: { actorId: 'ela', x: 7, y: START_GROUND_Y, facing: FACING_RIGHT },
   companions: [{ id: 'eu1', actorId: 'eu', x: 5, y: START_GROUND_Y, facing: FACING_RIGHT }],
@@ -67,14 +67,14 @@ export const platformerLevel5 = {
     },
   ],
   messages: {
-    victoryTitleKey: 'level5VictoryTitle',
-    victoryBodyKey: 'level5VictoryBody',
-    defeatTitleKey: 'level5DefeatTitle',
-    defeatBodyKey: 'level5DefeatBody',
+    victoryTitleKey: 'level6VictoryTitle',
+    victoryBodyKey: 'level6VictoryBody',
+    defeatTitleKey: 'level6DefeatTitle',
+    defeatBodyKey: 'level6DefeatBody',
   },
   cutscenes: {
-    intro: level5Intro,
-    saucerEntrance: level5SaucerEntrance,
-    victory: level5Victory,
+    intro: level6Intro,
+    saucerEntrance: level6SaucerEntrance,
+    victory: level6Victory,
   },
 };

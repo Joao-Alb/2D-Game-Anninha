@@ -75,7 +75,7 @@ describe('platformer game flow', () => {
 
   it('goes to level 5 when the victory message of level 4 is confirmed', () => {
     winThroughLevel(4);
-    expect(getCurrentLevel().id).toBe('level5');
+    expect(getCurrentLevel().id).toBe('level6');
     expect(getCurrentStage()).toBe(FLOW_STAGES.levelIntro);
     expect(getNextScreen().name).toBe(SCREEN_NAMES.level);
     expect(isLastLevel()).toBe(true);
@@ -93,13 +93,13 @@ describe('platformer game flow', () => {
     beginPlaying();
     failLevel();
     finishDefeatPause();
-    expect(getNextScreen().params.titleKey).toBe('level5DefeatTitle');
-    expect(getNextScreen().params.bodyKey).toBe('level5DefeatBody');
+    expect(getNextScreen().params.titleKey).toBe('level6DefeatTitle');
+    expect(getNextScreen().params.bodyKey).toBe('level6DefeatBody');
     confirmMessage();
-    expect(getCurrentLevel().id).toBe('level5');
+    expect(getCurrentLevel().id).toBe('level6');
     winCurrentLevel();
-    expect(getNextScreen().params.titleKey).toBe('level5VictoryTitle');
-    expect(getNextScreen().params.bodyKey).toBe('level5VictoryBody');
+    expect(getNextScreen().params.titleKey).toBe('level6VictoryTitle');
+    expect(getNextScreen().params.bodyKey).toBe('level6VictoryBody');
   });
 
   it('shows the own victory and defeat messages of level 4 and plays level 4 again', () => {
