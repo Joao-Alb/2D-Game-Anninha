@@ -15,6 +15,7 @@ const SCREEN_FACTORIES = {
 
 const renderer = new THREE.WebGLRenderer({ antialias: false });
 renderer.setPixelRatio(PIXEL_ART_PIXEL_RATIO);
+renderer.localClippingEnabled = true;
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 

@@ -3,6 +3,7 @@ import { getSpriteDrawing, getSpriteIdsOfLevel, getPlatformerTileTint } from '..
 import { PLATFORMER_LEVELS } from '../../src/config/platformer/levels/index.js';
 import { PIXEL_SPRITES } from '../../src/config/platformer/sprites/index.js';
 import { NIGHT_TILE_TINT, DAY_TILE_TINT } from '../../src/config/platformer/view.js';
+import { PARTICLE_SPRITE_IDS } from '../../src/config/platformer/particles.js';
 import { buildPlatformerLevel } from '../helpers/platformerFixtures.js';
 
 function findLevel(levelId) {
@@ -77,6 +78,8 @@ describe('getSpriteIdsOfLevel', () => {
         'banditStepA',
         'banditStepB',
         'pistolShot',
+        'aguneCarStepA',
+        'aguneCarStepB',
       ]),
     );
     ids.forEach((id) => expect(Object.hasOwn(PIXEL_SPRITES, id)).toBe(true));
@@ -106,9 +109,13 @@ describe('getSpriteIdsOfLevel', () => {
     ids.forEach((id) => expect(Object.hasOwn(PIXEL_SPRITES, id)).toBe(true));
   });
 
-  it('works for a level with no backdrop and no weapon', () => {
+  it('works for a level with no backdrop and no weapon, listing only the particle sprites', () => {
     const ids = getSpriteIdsOfLevel(buildPlatformerLevel({ playerWeapon: undefined, enemies: [] }));
-    expect(ids).toEqual([]);
+    expect(ids).toEqual(PARTICLE_SPRITE_IDS);
+  });
+
+  it('always lists the sprites of the particle effects, so a burst can show in any level', () => {
+    PLATFORMER_LEVELS.forEach((level) => expect(getSpriteIdsOfLevel(level)).toEqual(expect.arrayContaining(PARTICLE_SPRITE_IDS)));
   });
 });
 

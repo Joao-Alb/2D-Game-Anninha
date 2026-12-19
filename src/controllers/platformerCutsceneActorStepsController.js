@@ -1,6 +1,6 @@
 import { DEFAULT_ANIMATION_SECONDS } from '../config/platformer/animation.js';
 import { CUTSCENE_WALK_SPEED } from '../config/cutscene.js';
-import { hasActorId } from './platformerStepChecksController.js';
+import { hasActorId, alwaysFinished } from './platformerStepChecksController.js';
 import { getPlatformerActorByReference } from './platformerLevelController.js';
 import {
   startPlatformerAnimation,
@@ -12,10 +12,6 @@ import { isSlithering, placeSlitherOnGround, updateSlitherSegments } from './pla
 
 function getStepActor(step) {
   return getPlatformerActorByReference(step.actorId);
-}
-
-function alwaysFinished() {
-  return true;
 }
 
 function faceToward(actor, targetX) {

@@ -24,7 +24,7 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 - **Ela (jogável):** sprite rosa (placeholder do pacote Kenney). Refinar no fim (cabelo, roupa).
 - **Eu (NPC):** sprite azul, segue ela, reage e aparece nas cenas. Refinar no fim.
 - **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2, cinco bandidinhos da fase 3, serpente Amaru da fase 4).
-- **Agune (figurante):** amigo que busca a gente de carro na fase 3; usa um quadro do pacote Kenney.
+- **Agune (figurante):** amigo que busca a gente de carro na fase 3; usa um quadro do pacote Kenney e chega num carro verde desenhado como dados.
 - **Senhora andina (figurante):** moradora local da fase 4 que oferece a muña; desenhada como dados, em dois quadros de passo.
 - Controles: A/D ou setas andam; W/Espaço/seta pra cima pulam (pulo duplo no ar); clique, X ou J atira; Enter/Espaço/clique avançam o diálogo.
 
@@ -32,10 +32,12 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 
 ### Fase 1: 2020, O primeiro encontro (FEITA em 2D)
 - Cenário: cinema drive-in à noite. Carros e van como plataformas, barraquinha de pipoca, telona no fim.
-- Robô gigante do drive-in aparece ao lado da telona; arma: pipoca.
+- Robô gigante do drive-in sai do chão perto da telona, no meio de uma chuva de pedras e torrões, sem dizer nada; arma: pipoca. A luta segue sem pausa (não há cena de metade da vida).
+- Abertura: "Foi num cinema de carros que nós fizemos nosso primeiro encontro. Eu lembro como se fosse hoje."
+- Reação dela: "Você falou que ia ser um encontro tranquilo!"
 
 ### Fase 2: 2021, O pedido (FEITA em 2D)
-- Fato real: jantar no dia 1º de maio de 2021, mas a conversa foi depois da meia-noite (dia 2). Na hora ELA combinou que valia dia 1; hoje ela jura que foi dia 2. Churrasqueira da casa da mãe do dono, à noite, no banco. Ele pediu em namoro, ela disse NÃO; depois de um silêncio, ELA perguntou se ele queria, e ele aceitou.
+- Fato real: jantar no dia 1º de maio de 2021, mas a conversa foi depois da meia-noite (dia 2). Na hora ELA combinou que valia dia 1; hoje ela jura que foi dia 2 (no jogo ela corrige: "O pedido foi depois da meia-noite, João, foi dia 2!"). Churrasqueira da casa da mãe do dono, à noite, no banco. Ele pediu em namoro, ela disse NÃO; depois de um silêncio, ELA perguntou se ele queria, e ele aceitou.
 - Cenário de lado: casa (esquerda) → piscina (buraco para pular) → bancos + braseiro + mesa (direita). Fotos em `docs/referencias/fase2-*.jpg`.
 - Taturana gigante (real: uma lagarta queimou ela em 2026 no mesmo lugar; a memória dele joga a lagarta na noite do pedido). Arma: espetinho. Piada recorrente: "dia 1" vs "dia 2".
 
@@ -48,7 +50,7 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
   - "A única saída: ligar pro Agune e esperar."
 - Bandidinhos (`bandit`, ids `bandido1` a `bandido5`): bandido de desenho animado do tamanho da jogadora, um pouco mais alto (gorro, máscara de olho, camisa listrada, saco com "$" nas costas), sem arma, fracos: morrem com 2 tiros e caem como a taturana. Chegam juntos, andando em paralelo; o `bandido1` diz "PASSA O CELULAR!" e o `eu` responde "Eu lembro bem como você salvou a gente deles!!".
 - Arma da fase: `pistol` (pistolinha, tiro pequeno amarelo claro).
-- Vitória: ela diz "Não tem jeito, eu sou foda...", a tela vai para o preto, o Agune aparece (figurante `npcs`, escondido até aí) e diz "Chegou a carona!!"; os dois pulam de alegria ("Aeee!" do `eu` e depois dela).
+- Vitória: ela diz "Não tem jeito, eu sou foda...", a tela vai para o preto e volta; o carro verde do Agune (figurante desenhado, `carroAgune`) entra pela direita, dirigindo, e para perto deles; o Agune aparece ao lado da porta, anda até eles e diz "Chegou a carona!!"; os dois pulam de alegria ("Aeee!" do `eu` e depois dela).
 - Mensagens: vitória "Salvos pela carona!" / "Chegamos em casa às 4h da manhã."; derrota "Levaram o celular..." / "Tenta de novo!".
 
 ### Fase 4: 2023, A Montanha Colorida (FEITA em 2D)

@@ -29,10 +29,11 @@ camadas config → main.js → screens/objects → controllers → repositories/
 | Atores (ela, eu): quadros do atlas, papéis, nomes | `src/config/platformer/actors.js` |
 | Tipos de inimigo (vida, velocidade, dano, animação de derrota), armas, animações | `src/config/platformer/enemyTypes.js`, `weapons.js`, `animation.js` |
 | Física, câmera, ordem de desenho, atlas | `src/config/platformer/physics.js`, `view.js`, `atlas.js` |
-| Desenhos em dados (casa, banco, taturana, robô, bandido, carros, telona, casa de show com palco, Doja Cat, ponto de ônibus, prédios, tiro da pistolinha, Amaru, senhora andina, alpacas, apachetas, placa do topo, pedrinha da funda, céu de dia, nuvens, picos nevados, montanha colorida, lua, mata, morros) | `src/config/platformer/sprites/` |
+| Desenhos em dados (casa, banco, taturana, robô, bandido, carros, carro do Agune, pedras e torrões das partículas, telona, casa de show com palco, Doja Cat, ponto de ônibus, prédios, tiro da pistolinha, Amaru, senhora andina, alpacas, apachetas, placa do topo, pedrinha da funda, céu de dia, nuvens, picos nevados, montanha colorida, lua, mata, morros) | `src/config/platformer/sprites/` |
 | Arte pronta (Kenney, CC0) | `public/assets/pixel/` (`tiles.png`, `characters.png`) |
 | Textos pt-BR | `src/config/texts.js` |
 | Constantes gerais (vida, dano, controles, fluxo, cutscene, debug, feedback de dano) | `src/config/combat.js`, `controls.js`, `flow.js`, `cutscene.js`, `debug.js`, `damageFeedback.js`, `constants.js` |
+| Partículas (passo de cutscene `burst`): efeitos, física e malhas reaproveitadas | `src/config/platformer/particles.js`, `src/controllers/platformerParticleController.js`, `src/objects/particlePool.js` |
 | Telas: abertura, fase (`platformerPlayScreen`), mensagem (vitória/derrota/fim) | `src/screens/` |
 | Desenho: mapa de tiles, atores, inimigos, projéteis, fundo em camadas, HUD, diálogo | `src/objects/` |
 | Regras: fluxo de fases, input, jogador, câmera, colisão, acompanhante, inimigos, combate, objetivo, gatilhos, cutscenes, feedback de dano | `src/controllers/` (os `platformer*Controller.js` e os compartilhados `gameFlow`, `input`, `damage`, `damageFeedback`, `dialogue`, `fade`, `message`, `easing`, `debug`) |
@@ -43,8 +44,8 @@ camadas config → main.js → screens/objects → controllers → repositories/
 
 - Controles: A/D ou setas andam; W, Espaço ou seta para cima pulam (pulo duplo no ar); **X**, J ou clique atiram.
 - **ela** (jogável) e **eu** (o dono, NPC acompanhante que segue ela): sprites do pacote Kenney, quadros em `config/platformer/actors.js`.
-- **agune** (amigo, figurante da fase 3): fica parado como `npcs` da fase e só se mexe por cutscene; quadros 0 e 1 do atlas `characters`.
-- **robo** (inimigo da fase 1) e **taturana** (inimigo da fase 2): desenhados como dados em `config/platformer/sprites/` (o robô em dois quadros de passo, montado pela malha genérica `src/objects/steppedEnemyMesh.js`; a taturana em cabeça e corpo).
+- **agune** (amigo, figurante da fase 3): fica parado como `npcs` da fase e só se mexe por cutscene; quadros 0 e 1 do atlas `characters`. Chega no **carro do Agune** (`carroAgune`, ator desenhado em dois quadros de rodas, também `npcs`).
+- **robo** (inimigo da fase 1, sai do chão numa cutscene com o passo `animate` `emerge` e chuva de pedras do passo `burst`) e **taturana** (inimigo da fase 2): desenhados como dados em `config/platformer/sprites/` (o robô em dois quadros de passo, montado pela malha genérica `src/objects/steppedEnemyMesh.js`; a taturana em cabeça e corpo).
 - **bandido** (cinco bandidinhos da fase 3, `bandido1` a `bandido5`): desenhados em dois quadros de passo em `sprites/banditSprites.js`, na mesma malha genérica `stepped` do robô; morrem com 2 tiros da pistolinha.
 - **Doja Cat** (cenário da fase 3): prop estático `dojaCatOnStage` (`sprites/dojaSprites.js`) em cima do palco `showStage` (`sprites/stageSprites.js`), dentro da casa de show `showVenue`.
 - **Amaru** (chefe da fase 4, serpente do arco-íris de duas cabeças): desenhado em `sprites/amaruSprites.js` (`amaruHead`, `amaruBody`) e montado pela malha `serpent` (`src/objects/serpentMesh.js`); morre com 20 tiros da funda (`sling`, a huaraca, tiro de pedrinha cinza) e rasteja pelo chão como cobra (`locomotion: 'slither'`, `platformerSlitherController.js`): cada pedaço do corpo sobe e desce os degraus sozinho.

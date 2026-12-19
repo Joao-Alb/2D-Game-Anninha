@@ -17,6 +17,7 @@ import { SLING_SPRITES } from './slingSprites.js';
 import { ALPACA_SPRITES } from './alpacaSprites.js';
 import { ANDEAN_PROP_SPRITES } from './andeanPropSprites.js';
 import { AMARU_SPRITES } from './amaruSprites.js';
+import { ROCK_SPRITES } from './rockSprites.js';
 import { SKY_SPRITES } from './skySprites.js';
 import { MOUNTAIN_SPRITES } from './mountainSprites.js';
 
@@ -40,6 +41,7 @@ export const PIXEL_SPRITES = {
   ...ALPACA_SPRITES,
   ...ANDEAN_PROP_SPRITES,
   ...AMARU_SPRITES,
+  ...ROCK_SPRITES,
   ...SKY_SPRITES,
   ...MOUNTAIN_SPRITES,
 };

@@ -1,13 +1,12 @@
 import { LEVEL3_MAP_ROWS, LEVEL3_LEGEND } from './level3Map.js';
 import { LEVEL3_LAYERS, LEVEL3_PROPS, LEVEL3_LIGHTS } from './level3Backdrop.js';
 import { level3Intro, level3BanditEntrance, level3Victory } from './level3Cutscenes.js';
-import { BANDIT_IDS } from './level3Cast.js';
+import { BANDIT_IDS, CAR_SPAWN_X, AGUNE_DOOR_X } from './level3Cast.js';
+import { FACING_LEFT } from '../actors.js';
 
 const GROUND_Y = 3;
 const ARENA_AREA = { minX: 65, maxX: 100 };
 const BANDIT_SPAWN_XS = [90, 92, 94, 96, 98];
-const AGUNE_SPAWN_X = 92;
-const FACING_LEFT = -1;
 
 const BANDITS = BANDIT_IDS.map((id, index) => ({
   id,
@@ -30,7 +29,10 @@ export const platformerLevel3 = {
   playerWeapon: 'pistol',
   player: { actorId: 'ela', x: 7, y: GROUND_Y, facing: 1 },
   companions: [{ id: 'eu1', actorId: 'eu', x: 5, y: GROUND_Y, facing: 1 }],
-  npcs: [{ id: 'agune1', actorId: 'agune', x: AGUNE_SPAWN_X, y: GROUND_Y, facing: FACING_LEFT, visible: false }],
+  npcs: [
+    { id: 'carro1', actorId: 'carroAgune', x: CAR_SPAWN_X, y: GROUND_Y, facing: FACING_LEFT, visible: false },
+    { id: 'agune1', actorId: 'agune', x: AGUNE_DOOR_X, y: GROUND_Y, facing: FACING_LEFT, visible: false },
+  ],
   enemies: BANDITS,
   objective: { type: 'defeatAllEnemies' },
   triggers: [

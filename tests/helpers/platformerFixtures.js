@@ -20,6 +20,16 @@ export function buildMapRows({ pit = null } = {}) {
   return [...rows, ...groundRows];
 }
 
+const WALL_HEIGHT_ROWS = 4;
+
+export function buildMapRowsWithWall(column, glyph) {
+  const firstWallRow = AIR_ROWS - WALL_HEIGHT_ROWS;
+  return buildMapRows().map((row, index) => {
+    const isWallRow = index >= firstWallRow && index < AIR_ROWS;
+    return isWallRow ? `${row.slice(0, column)}${glyph}${row.slice(column + 1)}` : row;
+  });
+}
+
 export function buildPlatformerLevel(overrides = {}) {
   return {
     id: 'testLevel',
@@ -53,6 +63,7 @@ export function buildBody(overrides = {}) {
     coyoteRemaining: 0,
     jumpBufferRemaining: 0,
     jumpHeld: false,
+    facingHoldRemaining: 0,
     airJumpsRemaining: 1,
     airJumpEffectPending: false,
     safeX: 5,

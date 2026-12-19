@@ -9,9 +9,9 @@ import {
   getPlatformerSpriteMirror,
 } from '../../src/controllers/platformerAnimationController.js';
 import { startPlatformerLevel, getPlatformerActorById, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
-import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../../src/config/platformer/actors.js';
+import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS, FACING_LEFT, FACING_RIGHT } from '../../src/config/platformer/actors.js';
 import { DRAWN_ACTORS } from '../../src/config/platformer/actors.js';
-import { POSE_TRANSITION_SECONDS, SITTING_SCALE_Y, SITTING_SCALE_X, DEFAULT_STEP_BOB_HEIGHT, HOP_HEIGHT, SHAKE_DISTANCE, AIR_JUMP_SPIN_SECONDS, COLLAPSE_ANGLE, COLLAPSE_BLINK_START } from '../../src/config/platformer/animation.js';
+import { POSE_TRANSITION_SECONDS, SITTING_SCALE_Y, SITTING_SCALE_X, DEFAULT_STEP_BOB_HEIGHT, HOP_HEIGHT, SHAKE_DISTANCE, AIR_JUMP_SPIN_SECONDS, COLLAPSE_ANGLE, COLLAPSE_BLINK_START, EMERGE_DEPTH_TILES, EMERGE_SHAKE_DISTANCE, NO_CLIP_BELOW_Y } from '../../src/config/platformer/animation.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import { buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
 
@@ -171,6 +171,7 @@ describe('platformer cutscene animations', () => {
     expect(isPlatformerAnimationAvailable('shake')).toBe(true);
     expect(isPlatformerAnimationAvailable('fall')).toBe(true);
     expect(isPlatformerAnimationAvailable('collapse')).toBe(true);
+    expect(isPlatformerAnimationAvailable('emerge')).toBe(true);
     expect(isPlatformerAnimationAvailable('spin')).toBe(false);
   });
 
@@ -208,6 +209,56 @@ describe('platformer cutscene animations', () => {
     updatePlatformerAnimations(1);
     expect(enemy.opacity).toBe(0);
     expect(enemy.animation).toBeNull();
+  });
+});
+
+describe('platformer emerge animation', () => {
+  const EMERGE_SECONDS = 2;
+  const HALF = 0.5;
+  const JUST_BEFORE_END_SECONDS = 0.01;
+
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel({ enemies: [ROBOT] })));
+
+  it('starts with the actor fully below the ground line, hidden by the clip at its feet', () => {
+    const robot = getPlatformerActorById('robo1');
+    startPlatformerAnimation(robot, 'emerge', EMERGE_SECONDS);
+    updatePlatformerAnimations(0);
+    expect(robot.offsetY).toBeCloseTo(-EMERGE_DEPTH_TILES, 5);
+    expect(robot.clipBelowY).toBe(robot.y);
+  });
+
+  it('rises steadily until the feet are back on the ground', () => {
+    const robot = getPlatformerActorById('robo1');
+    startPlatformerAnimation(robot, 'emerge', EMERGE_SECONDS);
+    updatePlatformerAnimations(EMERGE_SECONDS * HALF);
+    expect(robot.offsetY).toBeCloseTo(-EMERGE_DEPTH_TILES * HALF, 5);
+    updatePlatformerAnimations(EMERGE_SECONDS * HALF - JUST_BEFORE_END_SECONDS);
+    expect(robot.offsetY).toBeGreaterThan(-EMERGE_DEPTH_TILES * JUST_BEFORE_END_SECONDS);
+    expect(robot.offsetY).toBeLessThan(0);
+  });
+
+  it('trembles sideways while it rises, less and less', () => {
+    const robot = getPlatformerActorById('robo1');
+    startPlatformerAnimation(robot, 'emerge', EMERGE_SECONDS);
+    updatePlatformerAnimations(0.05);
+    expect(Math.abs(robot.offsetX)).toBeGreaterThan(0);
+    expect(Math.abs(robot.offsetX)).toBeLessThanOrEqual(EMERGE_SHAKE_DISTANCE);
+  });
+
+  it('puts everything back and stops clipping when it finishes', () => {
+    const robot = getPlatformerActorById('robo1');
+    startPlatformerAnimation(robot, 'emerge', EMERGE_SECONDS);
+    updatePlatformerAnimations(EMERGE_SECONDS + 1);
+    expect(robot.offsetY).toBe(0);
+    expect(robot.offsetX).toBe(0);
+    expect(robot.clipBelowY).toBe(NO_CLIP_BELOW_Y);
+    expect(robot.opacity).toBe(1);
+    expect(robot.animation).toBeNull();
+  });
+
+  it('does not clip an actor that never emerges', () => {
+    expect(getPlatformerActorById('robo1').clipBelowY).toBe(NO_CLIP_BELOW_Y);
+    expect(getPlatformerPlayer().clipBelowY).toBe(NO_CLIP_BELOW_Y);
   });
 });
 
@@ -377,9 +428,6 @@ describe('drawn npc step frames', () => {
 });
 
 describe('sprite mirror', () => {
-  const FACING_RIGHT = 1;
-  const FACING_LEFT = -1;
-
   beforeEach(() => startPlatformerLevel(buildPlatformerLevel({ enemies: [ROBOT] })));
 
   it('mirrors an atlas actor that walks right, because its art looks left', () => {
@@ -406,5 +454,19 @@ describe('sprite mirror', () => {
     expect(getPlatformerSpriteMirror(robot)).toBe(FACING_LEFT);
     robot.facing = FACING_RIGHT;
     expect(getPlatformerSpriteMirror(robot)).toBe(FACING_RIGHT);
+  });
+
+  it('assumes an atlas actor without artFacing is drawn looking right, never giving NaN', () => {
+    const player = getPlatformerPlayer();
+    const originalArtFacing = PLATFORMER_ACTORS.ela.artFacing;
+    delete PLATFORMER_ACTORS.ela.artFacing;
+    try {
+      player.facing = FACING_LEFT;
+      expect(getPlatformerSpriteMirror(player)).toBe(FACING_LEFT);
+      player.facing = FACING_RIGHT;
+      expect(getPlatformerSpriteMirror(player)).toBe(FACING_RIGHT);
+    } finally {
+      PLATFORMER_ACTORS.ela.artFacing = originalArtFacing;
+    }
   });
 });

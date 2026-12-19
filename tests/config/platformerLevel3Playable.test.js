@@ -1,6 +1,11 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { platformerLevel3 } from '../../src/config/platformer/levels/level3.js';
 import { startPlatformerLevel, getPlatformerPlayer, getPlatformerActorById } from '../../src/controllers/platformerLevelController.js';
+import { resetPlatformerCutscene } from '../../src/controllers/platformerCutsceneController.js';
+import { setPlatformerViewport, resetPlatformerCamera } from '../../src/controllers/platformerCameraController.js';
+import { resetInput } from '../../src/controllers/inputController.js';
+import { getFadeOpacity } from '../../src/controllers/fadeController.js';
+import { CAR_SPAWN_X, CAR_STOP_X } from '../../src/config/platformer/levels/level3Cast.js';
 import { isBodyInHazard } from '../../src/controllers/platformerMapController.js';
 import { tryFirePlatformerProjectile, resetPlatformerProjectiles } from '../../src/controllers/platformerProjectileController.js';
 import { getPlatformerEnemies } from '../../src/controllers/platformerEnemyController.js';
@@ -17,6 +22,7 @@ import {
   jumpRightUntilLanded,
   fireOneShot,
   flyProjectilesUntilGone,
+  playWholeCutscene,
 } from '../helpers/platformerPlayHelpers.js';
 
 const GROUND_TOP = 3;
@@ -200,5 +206,69 @@ describe('level 3 combat', () => {
     tryFirePlatformerProjectile();
     flyProjectilesUntilGone();
     expect(bandit.life).toBe(bandit.maxLife);
+  });
+});
+
+describe('level 3 cutscenes', () => {
+  beforeEach(() => {
+    resetInput();
+    startPlatformerLevel(platformerLevel3);
+    setPlatformerViewport(1280, 720);
+    resetPlatformerCamera();
+    resetPlatformerCutscene();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  it('plays every step of every cutscene of the level without skipping any', () => {
+    Object.values(platformerLevel3.cutscenes).forEach((steps) => {
+      playWholeCutscene(steps);
+      resetPlatformerCutscene();
+    });
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it('keeps the car hidden at the right edge of the map until the victory', () => {
+    const car = getPlatformerActorById('carro1');
+    expect(car.visible).toBe(false);
+    expect(car.x).toBe(CAR_SPAWN_X);
+    expect(car.x).toBeLessThanOrEqual(platformerLevel3.map.rows[0].length);
+  });
+
+  it('shows the car driving in from the right and the agune only after it has stopped', () => {
+    const car = getPlatformerActorById('carro1');
+    const agune = getPlatformerActorById('agune1');
+    let carWasMovingWhileVisible = false;
+    let aguneShownBeforeCarStopped = false;
+    let farthestCarX = 0;
+    playWholeCutscene(platformerLevel3.cutscenes.victory, () => {
+      carWasMovingWhileVisible = carWasMovingWhileVisible || (car.visible && car.moving);
+      aguneShownBeforeCarStopped = aguneShownBeforeCarStopped || (agune.visible && car.x !== CAR_STOP_X);
+      farthestCarX = Math.max(farthestCarX, car.x);
+    });
+    expect(carWasMovingWhileVisible).toBe(true);
+    expect(aguneShownBeforeCarStopped).toBe(false);
+    expect(farthestCarX).toBeLessThanOrEqual(CAR_SPAWN_X);
+    expect(car.x).toBe(CAR_STOP_X);
+    expect(car.y).toBe(GROUND_TOP);
+    expect(car.facing).toBe(-1);
+    expect(car.moving).toBe(false);
+  });
+
+  it('puts agune next to the car and facing the friends, who wait for the ride', () => {
+    const agune = getPlatformerActorById('agune1');
+    const ela = getPlatformerActorById('player');
+    playWholeCutscene(platformerLevel3.cutscenes.victory);
+    expect(agune.visible).toBe(true);
+    expect(agune.x).toBeLessThan(CAR_STOP_X);
+    expect(agune.x).toBeGreaterThan(ela.x);
+    expect(agune.facing).toBe(-1);
+    expect(ela.facing).toBe(1);
+    expect(getFadeOpacity()).toBe(1);
+  });
+
+  it('does not make the car an enemy, so enemies and shots ignore it', () => {
+    const enemyIds = getPlatformerEnemies().map((enemy) => enemy.id);
+    expect(enemyIds).not.toContain('carro1');
+    expect(getPlatformerActorById('carro1').role).toBe('npc');
   });
 });

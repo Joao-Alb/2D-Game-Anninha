@@ -2,6 +2,7 @@ import { LEVEL4_MAP_ROWS, LEVEL4_LEGEND } from './level4Map.js';
 import { LEVEL4_LAYERS, LEVEL4_PROPS } from './level4Backdrop.js';
 import { level4Intro, level4AmaruEntrance, level4MunaRescue, level4Victory } from './level4Cutscenes.js';
 import { DAY_TILE_TINT } from '../view.js';
+import { FACING_LEFT } from '../actors.js';
 
 const START_GROUND_Y = 2;
 const SUMMIT_Y = 8;
@@ -9,7 +10,6 @@ const ARENA_AREA = { minX: 74, maxX: 100 };
 const AMARU_SPAWN_X = 94;
 const WOMAN_SPAWN_X = 73.4;
 const HALF_LIFE_RATIO = 0.5;
-const FACING_LEFT = -1;
 const THIN_AIR = { lifeLossPerSecond: 0.5, minLife: 35 };
 const SKY_COLOR = 0x2f7fd6;
 

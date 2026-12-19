@@ -52,3 +52,4 @@ export const PLATFORMER_WEAPONS = {
 export const MAX_ALIVE_PROJECTILES = 12;
 export const PROJECTILE_MAX_STEP = 0.4;
 export const AUTO_AIM_RANGE = 14;
+export const SHOT_FACING_HOLD_SECONDS = 0.3;

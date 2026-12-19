@@ -4,7 +4,8 @@ import { startPlatformerLevel, getPlatformerActorById } from '../../src/controll
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import { SERPENT_PIECE_OFFSETS } from '../../src/config/platformer/animation.js';
 import { AUTO_AIM_RANGE } from '../../src/config/platformer/weapons.js';
-import { buildStairsLevel, buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
+import { FACING_LEFT, FACING_RIGHT } from '../../src/config/platformer/actors.js';
+import { buildStairsLevel, buildPlatformerLevel, buildMapRowsWithWall, TEST_LEGEND, GROUND_TOP } from '../helpers/platformerFixtures.js';
 
 const PRECISION_DIGITS = 5;
 const ORIGIN = { x: 10, y: 4 };
@@ -51,9 +52,44 @@ describe('finding the auto aim target', () => {
   });
 });
 
+describe('auto aim and walls', () => {
+  const WALL_COLUMN = 12;
+  const NEAR_ENEMY_X = 14;
+  const BEHIND_ENEMY_X = 5;
+
+  function buildWallLevel(wallGlyph, enemies) {
+    const legend = { ...TEST_LEGEND, C: { tileIndex: null, solid: true, shotsPass: true } };
+    const rows = buildMapRowsWithWall(WALL_COLUMN, wallGlyph);
+    return buildPlatformerLevel({ map: { rows, legend }, enemies });
+  }
+
+  function buildBandit(id, x) {
+    return { id, type: 'bandit', x, y: GROUND_TOP, facing: -1, visible: true };
+  }
+
+  it('does not pick an enemy that is behind a wall', () => {
+    startPlatformerLevel(buildWallLevel('G', [buildBandit('bandido1', NEAR_ENEMY_X)]));
+    expect(findAutoAimTarget(ORIGIN)).toBeNull();
+  });
+
+  it('picks the next enemy in sight when the nearest one is behind a wall', () => {
+    startPlatformerLevel(buildWallLevel('G', [buildBandit('bandido1', NEAR_ENEMY_X), buildBandit('bandido2', BEHIND_ENEMY_X)]));
+    const target = findAutoAimTarget(ORIGIN);
+    expect(target.x).toBe(BEHIND_ENEMY_X);
+  });
+
+  it('still picks an enemy behind a block that lets shots pass', () => {
+    startPlatformerLevel(buildWallLevel('C', [buildBandit('bandido1', NEAR_ENEMY_X)]));
+    expect(findAutoAimTarget(ORIGIN).x).toBe(NEAR_ENEMY_X);
+  });
+
+  it('picks an enemy when the wall is not between the shooter and the enemy', () => {
+    startPlatformerLevel(buildWallLevel('G', [buildBandit('bandido1', WALL_COLUMN - 1)]));
+    expect(findAutoAimTarget(ORIGIN).x).toBe(WALL_COLUMN - 1);
+  });
+});
+
 describe('building the direction of a shot', () => {
-  const FACING_LEFT = -1;
-  const FACING_RIGHT = 1;
   const FORTY_FIVE_DEGREES = Math.PI / 4;
 
   it('goes straight in the facing direction without a target', () => {

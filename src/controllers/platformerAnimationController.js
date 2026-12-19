@@ -10,6 +10,10 @@ import {
   FALL_SINK_DISTANCE,
   COLLAPSE_ANGLE,
   COLLAPSE_BLINK_START,
+  EMERGE_DEPTH_TILES,
+  EMERGE_SHAKE_CYCLES,
+  EMERGE_SHAKE_DISTANCE,
+  NO_CLIP_BELOW_Y,
   DOWNED_OPACITY,
   DEFAULT_STEP_BOB_HEIGHT,
   PLATFORMER_POSES,
@@ -18,7 +22,7 @@ import {
   SITTING_SCALE_X,
   SITTING_SCALE_Y,
 } from '../config/platformer/animation.js';
-import { PLATFORMER_ACTORS, DRAWN_ACTORS, WALK_FRAME_SECONDS } from '../config/platformer/actors.js';
+import { PLATFORMER_ACTORS, DRAWN_ACTORS, WALK_FRAME_SECONDS, FACING_RIGHT } from '../config/platformer/actors.js';
 import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
 import { getPlatformerActors } from './platformerLevelController.js';
 import { getProgress, lerp, moveToward } from './easingController.js';
@@ -39,11 +43,8 @@ export function isPlatformerPoseAvailable(poseName) {
 }
 
 export function getPlatformerSpriteMirror(actor) {
-  const definition = PLATFORMER_ACTORS[actor.actorId];
-  if (definition === undefined) {
-    return actor.facing;
-  }
-  return actor.facing * definition.artFacing;
+  const artFacing = PLATFORMER_ACTORS[actor.actorId]?.artFacing ?? FACING_RIGHT;
+  return actor.facing * artFacing;
 }
 
 export function startPlatformerAnimation(actor, name, seconds) {
@@ -109,6 +110,7 @@ function clearVisualEffects(actor) {
   actor.offsetY = 0;
   actor.rotation = 0;
   actor.opacity = FULLY_VISIBLE;
+  actor.clipBelowY = NO_CLIP_BELOW_Y;
 }
 
 function applyHop(actor, progress) {
@@ -134,6 +136,12 @@ function applyCollapse(actor, progress) {
   actor.opacity = progress < COLLAPSE_BLINK_START ? FULLY_VISIBLE : getBlinkOpacity(progress);
 }
 
+function applyEmerge(actor, progress) {
+  actor.offsetY = -(1 - progress) * EMERGE_DEPTH_TILES;
+  actor.offsetX = Math.sin(FULL_TURN * EMERGE_SHAKE_CYCLES * progress) * EMERGE_SHAKE_DISTANCE * (1 - progress);
+  actor.clipBelowY = actor.y;
+}
+
 function applyAirJumpSpin(actor, progress) {
   actor.rotation = -actor.facing * progress * FULL_TURN;
 }
@@ -144,6 +152,7 @@ const ANIMATION_EFFECTS = {
   [PLATFORMER_ANIMATIONS.shake]: applyShake,
   [PLATFORMER_ANIMATIONS.fall]: applyFall,
   [PLATFORMER_ANIMATIONS.collapse]: applyCollapse,
+  [PLATFORMER_ANIMATIONS.emerge]: applyEmerge,
 };
 
 function startPendingAirJumpSpin(actor) {

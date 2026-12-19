@@ -429,3 +429,37 @@ describe('safe spot', () => {
     expect(body.velocityY).toBe(0);
   });
 });
+
+describe('stepBody facing hold', () => {
+  const HOLD_SECONDS = 0.3;
+
+  it('turns toward the walking direction when there is no hold', () => {
+    const body = buildGroundedBody(5);
+    run(body, MOVE_LEFT, 1);
+    expect(body.facing).toBe(-1);
+  });
+
+  it('keeps the facing while the hold lasts, even when walking the other way', () => {
+    const body = buildGroundedBody(5);
+    body.facing = 1;
+    body.facingHoldRemaining = HOLD_SECONDS;
+    run(body, MOVE_LEFT, 3);
+    expect(body.facing).toBe(1);
+    expect(body.velocityX).toBeLessThan(0);
+  });
+
+  it('counts the hold down with the time and lets the body turn when it ends', () => {
+    const body = buildGroundedBody(5);
+    body.facing = 1;
+    body.facingHoldRemaining = HOLD_SECONDS;
+    stepBody(body, MOVE_LEFT, MAX_PHYSICS_DELTA_SECONDS, solidBelowGroundTop);
+    expect(body.facingHoldRemaining).toBeCloseTo(HOLD_SECONDS - MAX_PHYSICS_DELTA_SECONDS, CLOSE_ENOUGH);
+    run(body, MOVE_LEFT, Math.ceil(HOLD_SECONDS / FRAME_SECONDS));
+    expect(body.facingHoldRemaining).toBe(0);
+    expect(body.facing).toBe(-1);
+  });
+
+  it('starts every body without a hold', () => {
+    expect(buildBody(5, GROUND_TOP).facingHoldRemaining).toBe(0);
+  });
+});

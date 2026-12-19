@@ -6,6 +6,7 @@ import { getCrawlWaveHeight } from './crawlWave.js';
 const TAIL_HEAD_INDEX = 0;
 const FRONT_HEAD_INDEX = SERPENT_PIECE_OFFSETS.length - 1;
 const MIRRORED = -1;
+const NOT_MIRRORED = 1;
 
 function isHead(index) {
   return index === TAIL_HEAD_INDEX || index === FRONT_HEAD_INDEX;
@@ -36,13 +37,8 @@ export function createSerpentMesh(actor, spriteIds, drawings, resourceCache) {
   return { group, meshes };
 }
 
-function keepSerpentFromMirroring(serpent, actor) {
-  serpent.group.scale.x = actor.scaleX;
-}
-
 export function updateSerpentMesh(serpent, actor, hitTint) {
-  applyDrawnActorPose(serpent, actor, hitTint);
-  keepSerpentFromMirroring(serpent, actor);
+  applyDrawnActorPose(serpent, actor, hitTint, NOT_MIRRORED);
   serpent.meshes.forEach((mesh, index) => {
     const groundLift = actor.segments[index].y - actor.y;
     mesh.position.y = groundLift + getCrawlWaveHeight(actor.walkCycleTime, index, SERPENT_WAVE_HEIGHT);

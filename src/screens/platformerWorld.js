@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MAX_ALIVE_PROJECTILES } from '../config/platformer/weapons.js';
+import { MAX_ALIVE_PARTICLES, PARTICLE_SPRITE_IDS } from '../config/platformer/particles.js';
 import { PIXEL_ATLASES } from '../config/platformer/atlas.js';
 import { ACTOR_MESH_KINDS } from '../config/platformer/actors.js';
 import { createTileMapMesh } from '../objects/tileMapMesh.js';
@@ -11,12 +12,14 @@ import { createCaterpillarMesh, updateCaterpillarMesh } from '../objects/caterpi
 import { createSerpentMesh, updateSerpentMesh } from '../objects/serpentMesh.js';
 import { createSteppedEnemyMesh, updateSteppedEnemyMesh } from '../objects/steppedEnemyMesh.js';
 import { createProjectilePool, updateProjectilePool } from '../objects/projectilePool.js';
+import { createParticlePool, updateParticlePool } from '../objects/particlePool.js';
 import { getSpriteDrawing, getPlatformerTileTint } from '../controllers/platformerArtController.js';
 import { getPlatformerTileMap, getMapColumns } from '../controllers/platformerMapController.js';
 import { getPlatformerActors, getPlatformerActorById } from '../controllers/platformerLevelController.js';
 import { getPlatformerStepBob, getPlatformerStepLook, getPlatformerSpriteMirror } from '../controllers/platformerAnimationController.js';
 import { getPlatformerEnemyType } from '../controllers/platformerEnemyController.js';
 import { getPlatformerProjectiles, getPlatformerWeapon } from '../controllers/platformerProjectileController.js';
+import { getPlatformerParticles } from '../controllers/platformerParticleController.js';
 import { getPlatformerHitTint, getPlatformerActorOpacity } from '../controllers/platformerFeedbackController.js';
 import { getPlatformerCameraX } from '../controllers/platformerCameraController.js';
 import { getFlameFrameIndex, getGlowFlicker } from '../controllers/platformerAmbientController.js';
@@ -45,9 +48,17 @@ const ACTOR_BUILDERS = {
 const ACTOR_UPDATERS = {
   atlas: (entry, actor) =>
     updateAtlasActor(entry.mesh, actor, getPlatformerHitTint(actor), getPlatformerActorOpacity(actor), getPlatformerSpriteMirror(actor)),
-  caterpillar: (entry, actor) => updateCaterpillarMesh(entry.object, actor, getPlatformerHitTint(actor)),
+  caterpillar: (entry, actor) =>
+    updateCaterpillarMesh(entry.object, actor, getPlatformerHitTint(actor), getPlatformerSpriteMirror(actor)),
   serpent: (entry, actor) => updateSerpentMesh(entry.object, actor, getPlatformerHitTint(actor)),
-  stepped: (entry, actor) => updateSteppedEnemyMesh(entry.object, actor, getPlatformerHitTint(actor), getPlatformerStepBob(actor)),
+  stepped: (entry, actor) =>
+    updateSteppedEnemyMesh(
+      entry.object,
+      actor,
+      getPlatformerHitTint(actor),
+      getPlatformerSpriteMirror(actor),
+      getPlatformerStepBob(actor),
+    ),
 };
 
 function drawingsOfLevel(spriteIds) {
@@ -90,7 +101,9 @@ export function buildPlatformerWorld(level, textures, spriteIds, resourceCache) 
   const { spriteId } = getPlatformerWeapon();
   const projectilePool = createProjectilePool(spriteId, drawings[spriteId], MAX_ALIVE_PROJECTILES, resourceCache);
   scene.add(projectilePool.group);
-  return { scene, ...backdrop, actors, projectilePool };
+  const particlePool = createParticlePool(PARTICLE_SPRITE_IDS, drawings, MAX_ALIVE_PARTICLES, resourceCache);
+  scene.add(particlePool.group);
+  return { scene, ...backdrop, actors, projectilePool, particlePool };
 }
 
 export function applyPlatformerWorld(world) {
@@ -100,4 +113,5 @@ export function applyPlatformerWorld(world) {
   world.glows.forEach((glow) => updateLightGlow(glow, getGlowFlicker()));
   world.actors.forEach((entry) => ACTOR_UPDATERS[entry.kind](entry, getPlatformerActorById(entry.id)));
   updateProjectilePool(world.projectilePool, getPlatformerProjectiles());
+  updateParticlePool(world.particlePool, getPlatformerParticles());
 }

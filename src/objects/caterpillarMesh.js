@@ -28,9 +28,9 @@ export function createCaterpillarMesh(actor, drawings, resourceCache) {
   return { group, bodies, head, meshes };
 }
 
-export function updateCaterpillarMesh(caterpillar, actor, hitTint) {
+export function updateCaterpillarMesh(caterpillar, actor, hitTint, mirror) {
   const { bodies, head } = caterpillar;
-  applyDrawnActorPose(caterpillar, actor, hitTint);
+  applyDrawnActorPose(caterpillar, actor, hitTint, mirror);
   bodies.forEach(({ index, mesh }) => {
     mesh.position.y = getCrawlWaveHeight(actor.walkCycleTime, index);
   });

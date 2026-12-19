@@ -5,11 +5,14 @@ import {
   ACTOR_NAME_KEYS,
   ACTOR_ROLES,
   DRAWN_ACTORS,
+  FACING_LEFT,
+  FACING_RIGHT,
 } from '../../src/config/platformer/actors.js';
 import { PIXEL_ATLASES } from '../../src/config/platformer/atlas.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import { PIXEL_SPRITES } from '../../src/config/platformer/sprites/index.js';
 import { TEXTS } from '../../src/config/texts.js';
+import { toPixelDrawing } from '../../src/mappers/pixelArtMapper.js';
 
 const ATLAS_MESH_KIND = 'atlas';
 const STEPPED_MESH_KIND = 'stepped';
@@ -34,9 +37,10 @@ describe('platformer actors', () => {
     framesOf('agune').forEach((frame) => expect(others).not.toContain(frame));
   });
 
-  it('says which side the art of every atlas actor looks at, and the characters look left', () => {
-    const LOOKING_LEFT = -1;
-    Object.values(PLATFORMER_ACTORS).forEach((definition) => expect(definition.artFacing).toBe(LOOKING_LEFT));
+  it('says which side the art of every atlas actor looks at', () => {
+    Object.values(PLATFORMER_ACTORS).forEach((definition) => {
+      expect([FACING_LEFT, FACING_RIGHT]).toContain(definition.artFacing);
+    });
   });
 
   it('has a role for npcs', () => {
@@ -57,6 +61,15 @@ describe('platformer drawn actors', () => {
 
   it('does not repeat an actor between the atlas actors and the drawn actors', () => {
     Object.keys(DRAWN_ACTORS).forEach((actorId) => expect(Object.hasOwn(PLATFORMER_ACTORS, actorId)).toBe(false));
+  });
+
+  it('draws the car of agune in two frames with different wheels, in the same size', () => {
+    expect(DRAWN_ACTORS.carroAgune.spriteIds).toEqual(['aguneCarStepA', 'aguneCarStepB']);
+    const [first, second] = DRAWN_ACTORS.carroAgune.spriteIds.map((spriteId) => toPixelDrawing(PIXEL_SPRITES[spriteId], PIXEL_SPRITES));
+    expect(first.width).toBe(second.width);
+    expect(first.height).toBe(second.height);
+    expect(first.rects).not.toEqual(second.rects);
+    expect(TEXTS[ACTOR_NAME_KEYS.carroAgune]).toBe('Carro do Agune');
   });
 
   it('names the old woman "Senhora"', () => {

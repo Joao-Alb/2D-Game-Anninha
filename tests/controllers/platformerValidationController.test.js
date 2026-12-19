@@ -254,4 +254,36 @@ describe('validatePlatformerLevel', () => {
     };
     expect(validateWith({ cutscenes })).toEqual([]);
   });
+
+  it('accepts a burst of rocks, a robot that emerges and a car that is a drawn npc', () => {
+    const npcs = [{ id: 'carro1', actorId: 'carroAgune', x: 12, y: 3, facing: -1, visible: false }];
+    const cutscenes = {
+      intro: [
+        { type: 'burst', x: 20, y: 3, count: 12, effect: 'rocks' },
+        { type: 'animate', actorId: 'taturana1', animation: 'emerge', seconds: 1 },
+        { type: 'moveActor', actorId: 'carro1', x: 20, speed: 8 },
+      ],
+    };
+    expect(validateWith({ npcs, cutscenes })).toEqual([]);
+  });
+
+  it('reports a burst with an effect that does not exist, without a position or with a bad count', () => {
+    const cutscenes = {
+      intro: [
+        { type: 'burst', x: 20, y: 3, count: 5, effect: 'confetti' },
+        { type: 'burst', y: 3, count: 5, effect: 'rocks' },
+        { type: 'burst', x: 20, y: 3, count: 0, effect: 'rocks' },
+        { type: 'burst', x: 20, y: 3, count: 2.5, effect: 'rocks' },
+        { type: 'burst', x: 20, y: 3, effect: 'rocks' },
+      ],
+    };
+    const problems = validateWith({ cutscenes });
+    expect(problems).toHaveLength(5);
+    problems.forEach((problem) => expect(problem).toContain('burst'));
+  });
+
+  it('reports problems of a burst inside a parallel step', () => {
+    const cutscenes = { intro: [{ type: 'parallel', steps: [{ type: 'burst', x: 1, y: 3, count: 1, effect: 'nope' }] }] };
+    expect(validateWith({ cutscenes }).join()).toContain('steps[0]');
+  });
 });

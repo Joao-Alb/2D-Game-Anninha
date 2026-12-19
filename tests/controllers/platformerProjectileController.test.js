@@ -8,11 +8,14 @@ import {
 } from '../../src/controllers/platformerProjectileController.js';
 import { startPlatformerLevel, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
 import { getPlatformerEnemies } from '../../src/controllers/platformerEnemyController.js';
-import { MAX_ALIVE_PROJECTILES, AUTO_AIM_RANGE } from '../../src/config/platformer/weapons.js';
+import { stepBody } from '../../src/controllers/platformerBodyController.js';
+import { isSolidAt } from '../../src/controllers/platformerMapController.js';
+import { MAX_ALIVE_PROJECTILES, AUTO_AIM_RANGE, SHOT_FACING_HOLD_SECONDS } from '../../src/config/platformer/weapons.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import {
   buildPlatformerLevel,
   buildMapRows,
+  buildMapRowsWithWall,
   buildMapRowsFromHeights,
   TEST_LEGEND,
   GROUND_TOP,
@@ -21,6 +24,8 @@ import {
 
 const FRAME_SECONDS = 0.05;
 const FAR_ENEMY_X = 30;
+const PHYSICS_FRAME_SECONDS = 1 / 60;
+const RUN_RIGHT = { moveX: 1, jumpPressed: false };
 
 function startWithEnemyAt(x, overrides = {}) {
   const enemy = { id: 'taturana1', type: 'caterpillar', x, y: GROUND_TOP, facing: 1, visible: true };
@@ -170,6 +175,8 @@ describe('player projectiles with auto aim', () => {
   const MIDDLE_DISTANCE = 7;
   const PRECISION_DIGITS = 5;
   const SHOT_HEIGHT_ABOVE_FEET = 2;
+  const GLUED_DISTANCE = 0.3;
+  const WALL_DISTANCE = 2;
 
   function buildEnemy(id, x, overrides = {}) {
     return { id, type: 'caterpillar', x, y: GROUND_TOP, facing: 1, visible: true, ...overrides };
@@ -258,6 +265,78 @@ describe('player projectiles with auto aim', () => {
     tryFirePlatformerProjectile();
     flyFor(1);
     expect(getPlatformerEnemies()[0].life).toBe(PLATFORMER_ENEMY_TYPES.bandit.maxLife - getPlatformerWeapon().damage);
+  });
+
+  it('shoots toward an enemy glued to the player, not backwards, even when the enemy is closer than the muzzle', () => {
+    startWithEnemies([buildEnemy('glued', PLAYER_X + GLUED_DISTANCE)]);
+    const projectile = fireAndGetProjectile();
+    expect(projectile.velocityX).toBeGreaterThan(0);
+    expect(projectile.direction).toBe(1);
+    expect(getPlatformerPlayer().facing).toBe(1);
+  });
+
+  it('shoots toward an enemy glued behind the player, turning her around', () => {
+    startWithEnemies([buildEnemy('glued', PLAYER_X - GLUED_DISTANCE)], 1);
+    const projectile = fireAndGetProjectile();
+    expect(projectile.velocityX).toBeLessThan(0);
+    expect(projectile.direction).toBe(-1);
+    expect(getPlatformerPlayer().facing).toBe(-1);
+    expect(projectile.x).toBeLessThan(PLAYER_X);
+  });
+
+  it('aims from the center of the player and starts the shot at the muzzle', () => {
+    const weapon = getPlatformerWeapon();
+    startWithEnemies([buildEnemy('high', PLAYER_X + NEAR_DISTANCE, { y: GROUND_TOP + SHOT_HEIGHT_ABOVE_FEET })]);
+    const player = getPlatformerPlayer();
+    const shooterY = player.y + player.height * weapon.spawnHeightRatio;
+    const [enemy] = getPlatformerEnemies();
+    const targetY = enemy.y + enemy.height / 2;
+    const distance = Math.hypot(enemy.x - player.x, targetY - shooterY);
+    const projectile = fireAndGetProjectile();
+    expect(projectile.velocityX).toBeCloseTo((enemy.x - player.x) / distance, PRECISION_DIGITS);
+    expect(projectile.velocityY).toBeCloseTo((targetY - shooterY) / distance, PRECISION_DIGITS);
+    expect(projectile.x).toBeCloseTo(player.x + weapon.spawnOffset, PRECISION_DIGITS);
+    expect(projectile.y).toBeCloseTo(shooterY, PRECISION_DIGITS);
+  });
+
+  it('gives the projectile only the fields it needs', () => {
+    startWithEnemies([buildEnemy('near', PLAYER_X + NEAR_DISTANCE)]);
+    const projectile = fireAndGetProjectile();
+    expect(Object.keys(projectile).sort()).toEqual(['direction', 'tiltAngle', 'travelled', 'velocityX', 'velocityY', 'x', 'y']);
+    expect(projectile.travelled).toBe(0);
+  });
+
+  it('does not aim at an enemy behind a wall and shoots straight instead', () => {
+    const rows = buildMapRowsWithWall(PLAYER_X + WALL_DISTANCE, 'G');
+    const bandit = { id: 'bandido1', type: 'bandit', x: PLAYER_X + NEAR_DISTANCE, y: GROUND_TOP, facing: -1, visible: true };
+    startPlatformerLevel(
+      buildPlatformerLevel({ map: { rows, legend: TEST_LEGEND }, enemies: [bandit], player: { actorId: 'ela', x: PLAYER_X, y: GROUND_TOP, facing: -1 } }),
+    );
+    resetPlatformerProjectiles();
+    const projectile = fireAndGetProjectile();
+    expect(projectile.velocityX).toBe(-1);
+    expect(projectile.velocityY).toBe(0);
+    expect(getPlatformerPlayer().facing).toBe(-1);
+  });
+
+  it('keeps the player turned toward the shot for a short time while she runs the other way', () => {
+    startWithEnemies([buildEnemy('behind', PLAYER_X - NEAR_DISTANCE)], 1);
+    const player = getPlatformerPlayer();
+    fireAndGetProjectile();
+    expect(player.facingHoldRemaining).toBe(SHOT_FACING_HOLD_SECONDS);
+    stepBody(player, RUN_RIGHT, PHYSICS_FRAME_SECONDS, isSolidAt);
+    expect(player.facing).toBe(-1);
+    const framesToWait = Math.ceil(SHOT_FACING_HOLD_SECONDS / PHYSICS_FRAME_SECONDS);
+    for (let frame = 0; frame < framesToWait; frame += 1) {
+      stepBody(player, RUN_RIGHT, PHYSICS_FRAME_SECONDS, isSolidAt);
+    }
+    expect(player.facing).toBe(1);
+  });
+
+  it('does not hold the facing when there is no target to turn toward', () => {
+    startWithEnemies([buildEnemy('hidden', PLAYER_X - NEAR_DISTANCE, { visible: false })], 1);
+    fireAndGetProjectile();
+    expect(getPlatformerPlayer().facingHoldRemaining).toBe(0);
   });
 
   it('removes a shot that dives below the bottom of the map', () => {

@@ -1,4 +1,4 @@
-import { PLATFORMER_WEAPONS, MAX_ALIVE_PROJECTILES, PROJECTILE_MAX_STEP } from '../config/platformer/weapons.js';
+import { PLATFORMER_WEAPONS, MAX_ALIVE_PROJECTILES, PROJECTILE_MAX_STEP, SHOT_FACING_HOLD_SECONDS } from '../config/platformer/weapons.js';
 import { getPlatformerPlayer, getPlatformerWeaponId } from './platformerLevelController.js';
 import { getMapColumns, isShotBlockedAt } from './platformerMapController.js';
 import {
@@ -38,6 +38,7 @@ function turnPlayerToward(player, target) {
   const side = Math.sign(target.x - player.x);
   if (side !== 0) {
     player.facing = side;
+    player.facingHoldRemaining = SHOT_FACING_HOLD_SECONDS;
   }
 }
 
@@ -47,8 +48,16 @@ function buildProjectile(weapon, player) {
   if (target !== null) {
     turnPlayerToward(player, target);
   }
-  const muzzle = { x: player.x + player.facing * weapon.spawnOffset, y: shooter.y };
-  return { ...muzzle, ...buildShotAim(muzzle, target, player.facing), travelled: 0 };
+  const aim = buildShotAim(shooter, target, player.facing);
+  return {
+    x: player.x + player.facing * weapon.spawnOffset,
+    y: shooter.y,
+    velocityX: aim.velocityX,
+    velocityY: aim.velocityY,
+    direction: aim.direction,
+    tiltAngle: aim.tiltAngle,
+    travelled: 0,
+  };
 }
 
 export function tryFirePlatformerProjectile() {

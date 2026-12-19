@@ -8,6 +8,7 @@ const HEADLIGHT = '#fff0a0';
 const TAILLIGHT = '#e03a3a';
 const WAGON_WIDTH = 72;
 const WAGON_HEIGHT = 36;
+const WAGON_WHEEL_XS = [9, 49];
 const VAN_WIDTH = 90;
 const VAN_HEIGHT = 54;
 
@@ -23,7 +24,27 @@ function wheelRects(x, bottom) {
   ];
 }
 
-function wagonRects({ body, shade, light }) {
+const WHEEL_SPOKES = [
+  (x, bottom) => [
+    [x + 1, bottom - 6, 3, 2, HUB],
+    [x + 10, bottom - 6, 3, 2, HUB],
+  ],
+  (x, bottom) => [
+    [x + 6, bottom - 9, 2, 3, HUB],
+    [x + 6, bottom - 3, 2, 3, HUB],
+  ],
+];
+
+function spinningWheelRects(spokeIndex) {
+  return (x, bottom) => [
+    [x - 2, bottom - 12, 18, 6, WHEEL_ARCH],
+    [x, bottom - 10, 14, 10, TIRE],
+    ...WHEEL_SPOKES[spokeIndex](x, bottom),
+    [x + 4, bottom - 7, 6, 4, HUB],
+  ];
+}
+
+function wagonRects({ body, shade, light }, wheels) {
   return [
     [2, 0, 68, 2, light],
     [0, 2, 72, 24, body],
@@ -43,8 +64,7 @@ function wagonRects({ body, shade, light }) {
     [1, 16, 3, 4, TAILLIGHT],
     [68, 23, 4, 4, BUMPER],
     [0, 23, 4, 4, BUMPER],
-    ...wheelRects(9, WAGON_HEIGHT),
-    ...wheelRects(49, WAGON_HEIGHT),
+    ...WAGON_WHEEL_XS.flatMap((x) => wheels(x, WAGON_HEIGHT)),
   ];
 }
 
@@ -82,8 +102,8 @@ const GREEN_WAGON = { body: '#2f9e5a', shade: '#206f40', light: '#6cc790' };
 const PURPLE_WAGON = { body: '#8e44ad', shade: '#64307c', light: '#b57bd0' };
 const WHITE_WAGON = { body: '#dfe3ea', shade: '#a9b0bf', light: '#ffffff' };
 
-function wagonSprite(colors, facesLeft) {
-  const rects = wagonRects(colors);
+function wagonSprite(colors, facesLeft, wheels = wheelRects) {
+  const rects = wagonRects(colors, wheels);
   return { width: WAGON_WIDTH, height: WAGON_HEIGHT, rects: facesLeft ? mirrorRects(rects, WAGON_WIDTH) : rects };
 }
 
@@ -95,4 +115,6 @@ export const CAR_SPRITES = {
   carPurple: wagonSprite(PURPLE_WAGON, false),
   carWhite: wagonSprite(WHITE_WAGON, true),
   van: { width: VAN_WIDTH, height: VAN_HEIGHT, rects: vanRects() },
+  aguneCarStepA: wagonSprite(GREEN_WAGON, false, spinningWheelRects(0)),
+  aguneCarStepB: wagonSprite(GREEN_WAGON, false, spinningWheelRects(1)),
 };
