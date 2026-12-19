@@ -1,5 +1,6 @@
 export const DUDA_HAIR = { color: '#4a2a1c', shine: '#6e4430', longBack: true };
 export const REINALDO_HAIR = { color: '#1d1520', shine: '#3d2f45', longBack: false };
+export const RODRIGO_HAIR = { color: '#3b2a1e', shine: '#5e4533', longBack: false };
 
 const CAP_RECTS = [
   [7, 2, 8, 1],

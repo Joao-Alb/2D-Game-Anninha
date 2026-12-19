@@ -428,6 +428,43 @@ describe('drawn npc step frames', () => {
   });
 });
 
+describe('drawn npc crouched frame', () => {
+  const FRIEND = { id: 'rodrigo1', actorId: 'rodrigo', x: 12, y: GROUND_TOP, facing: 1, visible: true };
+  const FRIEND_LOOK = DRAWN_ACTORS.rodrigo;
+  const WALKING_STEPS = 4;
+
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel({ npcs: [FRIEND] })));
+
+  it('shows the crouched frame as soon as the npc starts sitting and keeps it', () => {
+    const friend = getPlatformerActorById('rodrigo1');
+    friend.pose = 'sitting';
+    updatePlatformerAnimations(POSE_TRANSITION_SECONDS);
+    updatePlatformerAnimations(POSE_TRANSITION_SECONDS);
+    expect(friend.frameIndex).toBe(FRIEND_LOOK.sittingFrame);
+  });
+
+  it('goes back to the first walking step once the npc is fully standing', () => {
+    const friend = getPlatformerActorById('rodrigo1');
+    friend.pose = 'sitting';
+    updatePlatformerAnimations(POSE_TRANSITION_SECONDS);
+    friend.pose = 'standing';
+    updatePlatformerAnimations(POSE_TRANSITION_SECONDS);
+    expect(friend.poseAmount).toBe(0);
+    expect(friend.frameIndex).toBe(0);
+  });
+
+  it('alternates only the walking steps, never the crouched frame, while the npc walks', () => {
+    const friend = getPlatformerActorById('rodrigo1');
+    friend.moving = true;
+    const seen = new Set();
+    for (let step = 0; step < WALKING_STEPS; step += 1) {
+      updatePlatformerAnimations(FRIEND_LOOK.stepSeconds);
+      seen.add(friend.frameIndex);
+    }
+    expect([...seen].sort()).toEqual([0, 1]);
+  });
+});
+
 describe('floating drawn actor', () => {
   const SAUCER = { id: 'disco1', actorId: 'discoVoador', x: 12, y: GROUND_TOP + 8, facing: 1, visible: true };
   const WOMAN = { id: 'senhora1', actorId: 'senhora', x: 14, y: GROUND_TOP, facing: 1, visible: true };

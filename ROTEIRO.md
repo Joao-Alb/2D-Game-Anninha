@@ -30,6 +30,7 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 - **Amigos (figurantes da fase 6):** quatro amigos do grupo de São Thomé das Letras, sem nome (chamados só de "Amigo"); usam quadros do pacote Kenney que ela, o `eu` e o Agune não usam.
 - **Isa e Kaynã (figurantes da fase 5):** amigos dela, atores de atlas com nome falado; usam os mesmos quadros de dois dos amigos da fase 6.
 - **Duda e Reinaldo (fase 5):** amigos dela, desenhados como dados em duas versões: pessoa de roupa de praia e robô de visor vermelho com o mesmo cabelo.
+- **Rodrigo (fase 5):** amigo dela, só em pessoa (cabelo curto castanho, camisa verde e bermuda laranja); nunca vira robô e fica encolhido com Isa e Kaynã.
 - Controles: A/D ou setas andam; W/Espaço/seta pra cima pulam (pulo duplo no ar); clique, X ou J atira; Enter/Espaço/clique avançam o diálogo.
 
 ## Fases
@@ -72,14 +73,14 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 - Mensagens: vitória "Topo da Montanha Colorida!" / "5.200 metros, e ela subiu até o fim."; derrota "Faltou ar..." / "Cheira a muña e tenta de novo!".
 
 ### Fase 5: 2024, Praia da Baleia (FEITA em 2D)
-- Fato real: viagem à Praia da Baleia (litoral norte de SP) com os amigos dela: Reinaldo, Isa, Kaynã e Duda. Na versão do jogo, os dois descobrem que a **Duda e o Reinaldo são robôs**, brigam com eles e protegem a Isa e o Kaynã.
+- Fato real: viagem à Praia da Baleia (litoral norte de SP) com os amigos dela: Reinaldo, Isa, Kaynã, Rodrigo e Duda. Na versão do jogo, os dois descobrem que a **Duda e o Reinaldo são robôs**, brigam com eles e protegem a Isa, o Kaynã e o Rodrigo.
 - Tom: carinhoso, poucas piadas. Dia de sol, praia normal.
 - Cenário de lado (100 colunas, 14 linhas): areia clara, duas dunas de 1 tile e uma pedra de 2 tiles como plataforma opcional. Ao fundo, céu e nuvens de dia, morros verdes da mata atlântica e o mar azul com faixa de espuma. Guarda-sóis coloridos, coqueiros, canga, cadeira e um quiosque de palha logo antes da arena, no fim do mapa.
 - Arma da fase: `waterGun` (pistola d'água, gota azul clara; dano e ritmo iguais aos da funda).
 - Inimigos: três **caranguejos** vermelhos pelo caminho (`caranguejo1` a `caranguejo3`, tipo `crab`, 2 tiros, dano 6, devagar) e, na arena, os dois **robôs disfarçados** (`roboDuda1` e `roboReinaldo1`, escondidos até a revelação): corpo cinza, visor vermelho e o cabelo da pessoa que substituem; 6 tiros cada (12 no total), dano de contato 5.
 - Roteiro em três momentos:
-  - `intro`: fade do preto, duas narrações ("2024. Praia da Baleia." e "Sol, mar e os amigos dela: Reinaldo, Isa, Kaynã e Duda."), com os quatro amigos parados perto do início, sem falas; a câmera passeia pela praia e volta a seguir ela.
-  - gatilho `robotReveal` (ela chega à arena, x = 74): a tela vai para o preto e volta com os quatro amigos na arena (Isa e Kaynã junto do quiosque, Duda e Reinaldo à direita). Duda e Reinaldo tremem e soltam faíscas, a narração diz "Tinha alguma coisa estranha com a Duda e o Reinaldo...", o `eu` diz "Eles são robôs!", os dois viram robôs no mesmo lugar, Isa e Kaynã gritam juntos "Protege a gente!" (balão com o nome "Isa e Kaynã") e se encolhem. A luta começa; a proteção é só narrativa.
+  - `intro`: fade do preto, duas narrações ("2024. Praia da Baleia." e "Sol, mar e os amigos dela: Reinaldo, Isa, Kaynã, Rodrigo e Duda."), com os cinco amigos parados perto do início, sem falas; a câmera passeia pela praia e volta a seguir ela.
+  - gatilho `robotReveal` (ela chega à arena, x = 74): a tela vai para o preto e volta com os cinco amigos na arena (Isa, Kaynã e Rodrigo junto do quiosque, Duda e Reinaldo à direita). Duda e Reinaldo tremem e soltam faíscas, a narração diz "Tinha alguma coisa estranha com a Duda e o Reinaldo...", o `eu` diz "Eles são robôs!", os dois viram robôs no mesmo lugar, Isa, Kaynã e Rodrigo gritam juntos "Protege a gente!" (balão com o nome "Isa, Kaynã e Rodrigo") e se encolhem. A luta começa; a proteção é só narrativa.
   - `victory`: espera a queda dos robôs, a tela vai para o preto e volta com Isa e Kaynã de pé ao lado dos dois; Isa e Kaynã pulam de alegria e ela diz "Ninguém mexe com os meus amigos."; a tela vai para o preto.
 - Mensagens: vitória "Praia da Baleia salva!" / "Isa e Kaynã a salvo, e o mar continua lindo."; derrota "Curto-circuito..." / "Tenta de novo, a maré tá subindo!".
 

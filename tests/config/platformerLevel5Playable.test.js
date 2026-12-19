@@ -7,6 +7,7 @@ import {
   FRIEND_IDS,
   ISA_ID,
   KAYNA_ID,
+  RODRIGO_ID,
   DUDA_ID,
   REINALDO_ID,
   DUDA_ROBOT_ID,
@@ -58,7 +59,7 @@ const ROBOT_WALK_SECONDS = 2;
 const CONTACT_FRAME_SECONDS = 0.1;
 const MAX_CONTACT_SECONDS = 120;
 const ROBOT_CONTACT_DAMAGE = 5;
-const FRIEND_COUNT = 4;
+const FRIEND_COUNT = 5;
 const CRAB_ARRIVAL_MAX_SECONDS = 90;
 const CRAB_TOUCH_DISTANCE = 1;
 const SITTING = 'sitting';
@@ -124,7 +125,7 @@ describe('level 5 can be played', () => {
     expect(companion.y).toBe(START_GROUND_Y);
   });
 
-  it('lets the four friends stand on the sand ahead of the player', () => {
+  it('lets the five friends stand on the sand ahead of the player', () => {
     const player = getPlatformerPlayer();
     FRIEND_IDS.forEach((friendId) => {
       const friend = getPlatformerActorById(friendId);
@@ -410,13 +411,14 @@ describe('level 5 cutscenes', () => {
       expect(robot.x).toBeGreaterThan(player.x);
       expect(isAlive(robot)).toBe(true);
     });
-    [ISA_ID, KAYNA_ID].forEach((friendId) => {
+    [ISA_ID, KAYNA_ID, RODRIGO_ID].forEach((friendId) => {
       const friend = getPlatformerActorById(friendId);
       expect(friend.visible).toBe(true);
       expect(friend.pose).toBe(SITTING);
       expect(friend.y).toBe(ARENA_FLOOR_Y);
       expect(friend.x).toBeLessThan(player.x);
     });
+    expect(getPlatformerEnemies().map((enemy) => enemy.id)).not.toContain(RODRIGO_ID);
   });
 
   it('throws sparks while the people turn into robots', () => {
@@ -430,12 +432,12 @@ describe('level 5 cutscenes', () => {
     expect(getPlatformerParticles()).toHaveLength(0);
   });
 
-  it('stands Isa and Kayna up near the two heroes in the victory and ends on black', () => {
+  it('stands Isa, Kayna and Rodrigo up near the two heroes in the victory and ends on black', () => {
     placePlayer(ARENA_ENTRANCE_X, ARENA_FLOOR_Y);
     playRobotReveal();
     playWholeCutscene(platformerLevel5.cutscenes.victory);
     const player = getPlatformerPlayer();
-    [ISA_ID, KAYNA_ID].forEach((friendId) => {
+    [ISA_ID, KAYNA_ID, RODRIGO_ID].forEach((friendId) => {
       const friend = getPlatformerActorById(friendId);
       expect(friend.pose).toBe(STANDING);
       expect(friend.visible).toBe(true);

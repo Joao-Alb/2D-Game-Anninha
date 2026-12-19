@@ -2,6 +2,7 @@ import { DEFEAT_FALL_SECONDS } from '../animation.js';
 import {
   ISA_ID,
   KAYNA_ID,
+  RODRIGO_ID,
   DUDA_ID,
   REINALDO_ID,
   DUDA_ROBOT_ID,
@@ -11,10 +12,10 @@ import {
 } from './level5Cast.js';
 
 const INTRO_CAMERA_X = 40;
-const REVEAL_CAMERA_X = 79;
-const VICTORY_CAMERA_X = 72;
-const VICTORY_EU_X = 72.2;
-const VICTORY_ELA_X = 73.8;
+const REVEAL_CAMERA_X = 78;
+const VICTORY_CAMERA_X = 74;
+const VICTORY_EU_X = 74.3;
+const VICTORY_ELA_X = 75.9;
 const SPARK_COUNT = 18;
 const SPARK_HEIGHT = 0.7;
 
@@ -42,7 +43,7 @@ function sparksAt(actorId) {
   return { type: 'burst', x: ARENA_FRIEND_XS[actorId], y: ARENA_FLOOR_Y + SPARK_HEIGHT, count: SPARK_COUNT, effect: 'sparks' };
 }
 
-const FRIENDS_TO_ARENA = [ISA_ID, KAYNA_ID, DUDA_ID, REINALDO_ID].flatMap((actorId) => [
+const FRIENDS_TO_ARENA = [ISA_ID, KAYNA_ID, RODRIGO_ID, DUDA_ID, REINALDO_ID].flatMap((actorId) => [
   { type: 'teleport', actorId, x: ARENA_FRIEND_XS[actorId], y: ARENA_FLOOR_Y },
   { type: 'face', actorId, target: 'ela' },
 ]);
@@ -73,12 +74,13 @@ export const level5RobotReveal = [
   { type: 'narrate', textKey: 'level5RevealNarration' },
   { type: 'say', actorId: 'eu', textKey: 'level5RevealEuRobots' },
   { type: 'parallel', steps: ROBOTS_APPEAR },
-  { type: 'say', actorId: ISA_ID, speakerNameKey: 'isaAndKaynaName', textKey: 'level5RevealIsaAndKaynaProtect' },
+  { type: 'say', actorId: ISA_ID, speakerNameKey: 'isaKaynaAndRodrigoName', textKey: 'level5RevealFriendsProtect' },
   {
     type: 'parallel',
     steps: [
       { type: 'setPose', actorId: ISA_ID, pose: 'sitting' },
       { type: 'setPose', actorId: KAYNA_ID, pose: 'sitting' },
+      { type: 'setPose', actorId: RODRIGO_ID, pose: 'sitting' },
       { type: 'wait', seconds: HUDDLE_SECONDS },
     ],
   },
@@ -90,10 +92,12 @@ export const level5Victory = [
   { type: 'fade', to: 'black', seconds: SCENE_FADE_SECONDS },
   { type: 'setPose', actorId: ISA_ID, pose: 'standing' },
   { type: 'setPose', actorId: KAYNA_ID, pose: 'standing' },
+  { type: 'setPose', actorId: RODRIGO_ID, pose: 'standing' },
   { type: 'teleport', actorId: 'eu', x: VICTORY_EU_X, y: ARENA_FLOOR_Y },
   { type: 'teleport', actorId: 'ela', x: VICTORY_ELA_X, y: ARENA_FLOOR_Y },
   { type: 'face', actorId: ISA_ID, target: 'ela' },
   { type: 'face', actorId: KAYNA_ID, target: 'ela' },
+  { type: 'face', actorId: RODRIGO_ID, target: 'ela' },
   { type: 'face', actorId: 'eu', target: ISA_ID },
   { type: 'face', actorId: 'ela', target: ISA_ID },
   { type: 'cameraPan', x: VICTORY_CAMERA_X, seconds: INSTANT_SECONDS },
@@ -103,6 +107,7 @@ export const level5Victory = [
     steps: [
       { type: 'animate', actorId: ISA_ID, animation: 'hop', seconds: CHEER_HOP_SECONDS },
       { type: 'animate', actorId: KAYNA_ID, animation: 'hop', seconds: CHEER_HOP_SECONDS },
+      { type: 'animate', actorId: RODRIGO_ID, animation: 'hop', seconds: CHEER_HOP_SECONDS },
     ],
   },
   { type: 'say', actorId: 'ela', textKey: 'level5VictoryElaFriends' },
