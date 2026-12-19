@@ -17,15 +17,17 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 ## Cronograma
 - Até 15/12: fases 1 e 2 em 2D (feito).
 - Fase 3 e fase 4 (feitas) ficaram prontas em 18/12.
-- Até 20/12: fases 5 e 6, polimento, teste num PC comum, deploy.
+- Fase 5 (feita) ficou pronta em 19/12.
+- Até 20/12: fase 6, polimento, teste num PC comum, deploy.
 - 24/12: entrega.
 
 ## Personagens
 - **Ela (jogável):** sprite rosa (placeholder do pacote Kenney). Refinar no fim (cabelo, roupa).
 - **Eu (NPC):** sprite azul, segue ela, reage e aparece nas cenas. Refinar no fim.
-- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2, cinco bandidinhos da fase 3, serpente Amaru da fase 4).
+- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2, cinco bandidinhos da fase 3, serpente Amaru da fase 4, ETzinhos e o ET chefe da fase 5).
 - **Agune (figurante):** amigo que busca a gente de carro na fase 3; usa um quadro do pacote Kenney e chega num carro verde desenhado como dados.
 - **Senhora andina (figurante):** moradora local da fase 4 que oferece a muña; desenhada como dados, em dois quadros de passo.
+- **Amigos (figurantes da fase 5):** quatro amigos do grupo de São Thomé das Letras, sem nome (chamados só de "Amigo"); usam quadros do pacote Kenney que ela, o `eu` e o Agune não usam.
 - Controles: A/D ou setas andam; W/Espaço/seta pra cima pulam (pulo duplo no ar); clique, X ou J atira; Enter/Espaço/clique avançam o diálogo.
 
 ## Fases
@@ -67,21 +69,24 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
   - `victory`: espera a queda do Amaru, a câmera e os dois caminham até a placa; ela diz "Cheguei no topo!" e o `eu`, "Você conseguiu!"; a tela vai para o preto.
 - Mensagens: vitória "Topo da Montanha Colorida!" / "5.200 metros, e ela subiu até o fim."; derrota "Faltou ar..." / "Cheira a muña e tenta de novo!".
 
-### Fase 5: 2024 (PENDENTE)
-O dono informa:
-- O momento marcante (viagem, mudança, perrengue, algo engraçado).
-- Um inimigo ou obstáculo absurdo que represente isso.
-- Uma variação de regra opcional (no máximo uma por fase).
-
-| Fase | Ano | Momento marcante | Inimigo/obstáculo | Regra extra |
-|------|-----|------------------|-------------------|-------------|
-| 5 | 2024 | ? | ? | ? |
+### Fase 5: 2025, São Thomé das Letras (FEITA em 2D)
+- Decisão do dono: **2024 foi pulado de propósito**; a fase 5 é 2025 e a fase 6 continua sendo "hoje".
+- Fato real: viagem com amigos a São Thomé das Letras (MG), cidade das cachoeiras, das ladeiras de pedra e das lendas de disco voador. Na versão do jogo a lenda é verdade.
+- Tom: poucas piadas, narração leve. Entardecer: céu em degradê de azul a laranja, postes acesos.
+- Cenário de lado (100 colunas, 16 linhas): começa numa cachoeira com poço (um buraco raso de 1 tile, a água é só desenho), com os quatro amigos parados ao lado. Depois sobe uma ladeira de pedra em degraus de até 2 tiles (casinhas e lojinhas coloridas, postes, lajes de quartzito, a igreja amarela de duas torres com cúpula branca no meio do caminho) até o morro final, plano, que é a arena, com a cruz do morro ao fundo e uma cruz grande em cima.
+- Arma da fase: `quartzChip` (lasca de quartzito, tiro pequeno cinza claro; dano e ritmo iguais aos da funda).
+- Inimigos: cinco **ETzinhos** (`etzinho1` a `etzinho5`, tipo `etzinho`) espalhados pela ladeira: ETs verdes pequenos, de olho preto, que morrem com 2 tiros, andam subindo e descendo os degraus (`followsGround`) e têm o dano do bandido. O chefe é o **ET** (`et1`, tipo `et`), cabeção verde de olhos pretos que anda pelo chão, escondido até a cena; morre com 20 tiros (luta de uns 12 s) e tem dano 5, como o Amaru. Nenhum dos dois fala.
+- Roteiro em três momentos:
+  - `intro`: fade do preto, duas narrações ("2025. São Thomé das Letras." e "Cachoeira, ladeira de pedra e os amigos de sempre."), o `eu` diz "Dizem que aqui já apareceu disco voador." e ela responde "É só lenda, amor."; a câmera passeia pela ladeira e volta a seguir ela.
+  - gatilho `saucerEntrance` (ela chega ao morro, x = 74): a câmera vai para a arena, o disco voador (figurante desenhado, `discoVoador`, com luzes que piscam) desce do céu e para flutuando, o ET aparece embaixo dele, pula, e a narração diz "A lenda era verdade.".
+  - `victory`: espera a queda do ET, o disco voador sobe e some, ela diz "Ele foi embora!", a tela vai para o preto e volta com os quatro amigos ao lado dos dois; o `eu` diz "Agora sim: o pôr do sol de São Thomé." e os amigos pulam de alegria; a tela vai para o preto.
+- Mensagens: vitória "Pôr do sol em São Thomé!" / "Cachoeira, amigos e um disco voador a menos."; derrota "Abduzida..." / "Tenta de novo, a nave já tá voltando!".
 
 ### Fase 6: hoje (PROPOSTA, a confirmar)
 Sem inimigo: coletar "lembranças" e no final uma mensagem pessoal do dono. Alternativa: chefão final. Decisão pendente.
 
 ## Pendências gerais
-- Roteiro das fases 5 e 6.
+- Roteiro da fase 6.
 - Modo 2 jogadores no mesmo teclado (estilo Fogo e Água)? Pergunta em aberto.
 - Sprites próprios dela e dele (refinar no fim).
 - Nome da namorada (para textos personalizados).

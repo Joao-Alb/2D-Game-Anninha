@@ -10,6 +10,7 @@ import {
 import { getPlatformerActors, getPlatformerPlayer } from './platformerLevelController.js';
 import { stepBody, returnToSafeSpot } from './platformerBodyController.js';
 import { isSolidAt, isBodyInHazard } from './platformerMapController.js';
+import { isFloatingPlatformerActor } from './platformerAnimationController.js';
 
 const NOT_MOVING = 0;
 const KNEE_HEIGHT = 0.5;
@@ -93,7 +94,7 @@ export function updatePlatformerCompanions(delta) {
 export function settleActorsOnGround(delta) {
   const idleIntent = { moveX: NOT_MOVING, jumpPressed: false };
   getPlatformerActors()
-    .filter((actor) => actor.role !== ACTOR_ROLES.enemy)
+    .filter((actor) => actor.role !== ACTOR_ROLES.enemy && !isFloatingPlatformerActor(actor))
     .forEach((actor) => {
       stepBody(actor, idleIntent, delta, isSolidAt);
       actor.moving = false;

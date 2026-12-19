@@ -13,7 +13,7 @@ import {
   getPlatformerWeapon,
 } from '../../src/controllers/platformerProjectileController.js';
 import { tickPlatformerDamageTimers } from '../../src/controllers/platformerCombatController.js';
-import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
+import { PLATFORMER_ENEMY_TYPES, ENEMY_STATES } from '../../src/config/platformer/enemyTypes.js';
 import { SERPENT_PIECE_OFFSETS } from '../../src/config/platformer/animation.js';
 import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
 import { buildStairsLevel, buildPlatformerLevel } from '../helpers/platformerFixtures.js';
@@ -170,5 +170,51 @@ describe('shots against a slithering enemy', () => {
     getPlatformerPlayer().facing = -1;
     shootOnce();
     expect(amaru.life).toBe(amaru.maxLife);
+  });
+});
+
+describe('walking enemy that follows the ground', () => {
+  const ETZINHO = PLATFORMER_ENEMY_TYPES.etzinho;
+  const CATERPILLAR = PLATFORMER_ENEMY_TYPES.caterpillar;
+  const WALK_SECONDS = 6;
+
+  function startOnSteps({ type, enemyX, enemyY, playerX, playerY }) {
+    const columnHeights = Array.from({ length: MAP_COLUMNS }, (_, column) => twoLevels(column));
+    startPlatformerLevel(
+      buildStairsLevel({
+        columnHeights,
+        enemy: { id: 'walker1', type, x: enemyX, y: enemyY },
+        player: { x: playerX, y: playerY },
+      }),
+    );
+    const walker = getPlatformerEnemies()[0];
+    walker.state = ENEMY_STATES.chasing;
+    return walker;
+  }
+
+  it('says in its type that the etzinho follows the ground and the caterpillar does not', () => {
+    expect(ETZINHO.followsGround).toBe(true);
+    expect(CATERPILLAR.followsGround).toBeUndefined();
+  });
+
+  it('climbs the step when it walks toward a player who stands higher', () => {
+    const walker = startOnSteps({ type: 'etzinho', enemyX: 10, enemyY: LOW_GROUND, playerX: 35, playerY: HIGH_GROUND });
+    runFor(WALK_SECONDS, updatePlatformerEnemies);
+    expect(walker.x).toBeGreaterThan(STEP_COLUMN);
+    expect(walker.y).toBe(HIGH_GROUND);
+  });
+
+  it('goes down a step when it walks toward a player who stands lower', () => {
+    const walker = startOnSteps({ type: 'etzinho', enemyX: 30, enemyY: HIGH_GROUND, playerX: 5, playerY: LOW_GROUND });
+    runFor(WALK_SECONDS, updatePlatformerEnemies);
+    expect(walker.x).toBeLessThan(STEP_COLUMN);
+    expect(walker.y).toBe(LOW_GROUND);
+  });
+
+  it('keeps the height it had when its type does not follow the ground', () => {
+    const walker = startOnSteps({ type: 'caterpillar', enemyX: 30, enemyY: HIGH_GROUND, playerX: 5, playerY: LOW_GROUND });
+    runFor(WALK_SECONDS, updatePlatformerEnemies);
+    expect(walker.x).toBeLessThan(STEP_COLUMN);
+    expect(walker.y).toBe(HIGH_GROUND);
   });
 });

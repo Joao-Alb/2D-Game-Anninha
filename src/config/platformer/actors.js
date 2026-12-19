@@ -5,6 +5,8 @@ import {
   ANDEAN_WOMAN_STEP_BOB_HEIGHT,
   AGUNE_CAR_STEP_SECONDS,
   AGUNE_CAR_STEP_BOB_HEIGHT,
+  SAUCER_BLINK_SECONDS,
+  SAUCER_HOVER_BOB_HEIGHT,
 } from './animation.js';
 
 export const FACING_RIGHT = 1;
@@ -15,6 +17,16 @@ const CHARACTER_SPRITE_TILES = {
   width: PIXEL_ATLASES.characters.tileWidth / TILE_PIXELS,
   height: PIXEL_ATLASES.characters.tileHeight / TILE_PIXELS,
 };
+
+function buildFriendActor(standingFrame, steppingFrame) {
+  return {
+    atlas: 'characters',
+    frames: { idle: [standingFrame], walk: [standingFrame, steppingFrame], jump: [steppingFrame] },
+    spriteTiles: CHARACTER_SPRITE_TILES,
+    spriteBottomOffset: 0.08,
+    artFacing: CHARACTER_ART_FACING,
+  };
+}
 
 export const PLATFORMER_ACTORS = {
   ela: {
@@ -38,6 +50,10 @@ export const PLATFORMER_ACTORS = {
     spriteBottomOffset: 0.08,
     artFacing: CHARACTER_ART_FACING,
   },
+  amigoAmarelo: buildFriendActor(6, 7),
+  amigoMarrom: buildFriendActor(9, 10),
+  amigoCubo: buildFriendActor(11, 12),
+  amigoDourado: buildFriendActor(13, 14),
 };
 
 export const DRAWN_ACTORS = {
@@ -51,6 +67,12 @@ export const DRAWN_ACTORS = {
     stepSeconds: AGUNE_CAR_STEP_SECONDS,
     stepBobHeight: AGUNE_CAR_STEP_BOB_HEIGHT,
   },
+  discoVoador: {
+    spriteIds: ['saucerStepA', 'saucerStepB'],
+    stepSeconds: SAUCER_BLINK_SECONDS,
+    stepBobHeight: SAUCER_HOVER_BOB_HEIGHT,
+    floating: true,
+  },
 };
 
 export const WALK_FRAME_SECONDS = 0.14;
@@ -61,12 +83,19 @@ export const ACTOR_MESH_KINDS = {
   ela: 'atlas',
   eu: 'atlas',
   agune: 'atlas',
+  amigoAmarelo: 'atlas',
+  amigoMarrom: 'atlas',
+  amigoCubo: 'atlas',
+  amigoDourado: 'atlas',
   taturana: 'caterpillar',
   robo: 'stepped',
   bandido: 'stepped',
   amaru: SERPENT_MESH_KIND,
   senhora: 'stepped',
   carroAgune: 'stepped',
+  discoVoador: 'stepped',
+  etzinho: 'stepped',
+  et: 'stepped',
 };
 
 export const PLAYER_ID = 'player';
@@ -82,10 +111,17 @@ export const ACTOR_NAME_KEYS = {
   ela: 'elaName',
   eu: 'euName',
   agune: 'aguneName',
+  amigoAmarelo: 'friendName',
+  amigoMarrom: 'friendName',
+  amigoCubo: 'friendName',
+  amigoDourado: 'friendName',
   robo: 'robotName',
   taturana: 'caterpillarName',
   bandido: 'banditName',
   amaru: 'amaruName',
   senhora: 'andeanWomanName',
   carroAgune: 'aguneCarName',
+  discoVoador: 'saucerName',
+  etzinho: 'etzinhoName',
+  et: 'etName',
 };
