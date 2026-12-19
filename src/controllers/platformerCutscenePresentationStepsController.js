@@ -1,5 +1,5 @@
 import { FADE_TARGETS } from '../config/cutscene.js';
-import { hasActorId, hasTextKey } from './platformerStepChecksController.js';
+import { hasActorId, hasTextKey, alwaysFinished } from './platformerStepChecksController.js';
 import { getPlatformerActorByReference } from './platformerLevelController.js';
 import {
   getPlatformerCameraX,
@@ -9,6 +9,7 @@ import {
 import { showDialogue, showNarration, hideDialogue, consumeAdvanceRequest } from './dialogueController.js';
 import { getFadeOpacity, setFadeOpacity } from './fadeController.js';
 import { getProgress, smoothStep, lerp } from './easingController.js';
+import { spawnPlatformerBurst, isPlatformerParticleEffectAvailable } from './platformerParticleController.js';
 
 function getStepSeconds(step) {
   return step.seconds ?? 0;
@@ -63,6 +64,11 @@ function updateDialogueStep(step, delta) {
   return true;
 }
 
+function isBurstStepValid(step) {
+  const hasPosition = Number.isFinite(step.x) && Number.isFinite(step.y);
+  return hasPosition && Number.isInteger(step.count) && step.count > 0 && isPlatformerParticleEffectAvailable(step.effect);
+}
+
 export const PLATFORMER_PRESENTATION_STEPS = {
   say: {
     isValid: (step) => hasActorId(step) && hasTextKey(step),
@@ -88,6 +94,11 @@ export const PLATFORMER_PRESENTATION_STEPS = {
   cameraFollow: {
     start: startCameraTransition,
     update: updateCameraFollow,
+  },
+  burst: {
+    isValid: isBurstStepValid,
+    start: spawnPlatformerBurst,
+    update: alwaysFinished,
   },
   fade: {
     isValid: (step) => Object.hasOwn(FADE_TARGETS, step.to),

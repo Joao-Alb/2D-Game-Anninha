@@ -3,6 +3,7 @@ export const PLATFORMER_ANIMATIONS = {
   shake: 'shake',
   fall: 'fall',
   collapse: 'collapse',
+  emerge: 'emerge',
 };
 
 export const AIR_JUMP_SPIN_ANIMATION = 'airJumpSpin';
@@ -15,6 +16,10 @@ export const FALL_BLINKS = 8;
 export const FALL_SINK_DISTANCE = 0.8;
 export const COLLAPSE_ANGLE = Math.PI * 0.48;
 export const COLLAPSE_BLINK_START = 0.7;
+export const EMERGE_DEPTH_TILES = 6;
+export const EMERGE_SHAKE_CYCLES = 14;
+export const EMERGE_SHAKE_DISTANCE = 0.08;
+export const NO_CLIP_BELOW_Y = -1000;
 export const CRAWL_WAVE_SPEED = 7;
 export const CRAWL_WAVE_PHASE = 0.9;
 export const CRAWL_WAVE_HEIGHT = 0.16;
@@ -32,6 +37,8 @@ export const DEFAULT_ANIMATION_SECONDS = 1;
 export const DEFEAT_FALL_SECONDS = 0.6;
 export const ANDEAN_WOMAN_STEP_SECONDS = 0.28;
 export const ANDEAN_WOMAN_STEP_BOB_HEIGHT = 0.06;
+export const AGUNE_CAR_STEP_SECONDS = 0.1;
+export const AGUNE_CAR_STEP_BOB_HEIGHT = 0.03;
 const SERPENT_SEGMENT_COUNT = 5;
 const SERPENT_SEGMENT_SPACING = 1;
 const SERPENT_HEAD_OFFSET = 2.5;

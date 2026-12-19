@@ -35,6 +35,7 @@ import { updatePlatformerAnimations } from './platformerAnimationController.js';
 import { updatePlatformerCamera, resetPlatformerCamera } from './platformerCameraController.js';
 import { updatePlatformerAmbient, resetPlatformerAmbient } from './platformerAmbientController.js';
 import { resetDamageFeedback, updateDamageFeedback } from './damageFeedbackController.js';
+import { resetPlatformerParticles, updatePlatformerParticles } from './platformerParticleController.js';
 
 const NO_WATCHED_PLAYER = null;
 
@@ -46,6 +47,7 @@ export function beginPlatformerLevel() {
   resetDamageFeedback();
   resetPlatformerTriggers();
   resetPlatformerAmbient();
+  resetPlatformerParticles();
   resetPlatformerCamera();
   preparedStage = null;
   pauseRemaining = 0;
@@ -180,6 +182,7 @@ export function updatePlatformerLevel(rawDelta) {
   prepareStageIfNew();
   STAGE_UPDATES[getCurrentStage()]?.(delta);
   updatePlatformerAnimations(delta);
+  updatePlatformerParticles(delta);
   updatePlatformerAmbient(delta);
   updatePlatformerCamera(delta);
   updateDamageFeedback(delta, getPlayerWatchedForLowLife());

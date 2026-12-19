@@ -27,7 +27,8 @@ export const RENDER_ORDER = {
   companion: 10,
   player: 11,
   projectiles: 12,
-  glow: 13,
+  particles: 13,
+  glow: 14,
 };
 
 export const RENDER_ORDER_BY_ROLE = {

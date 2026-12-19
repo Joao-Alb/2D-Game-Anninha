@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { HIT_TINT_COLOR, RENDER_ORDER_BY_ROLE } from '../config/platformer/view.js';
 import { PLATFORMER_ACTORS } from '../config/platformer/actors.js';
 import { createAtlasSprite, setAtlasSpriteFrame } from './atlasSprite.js';
+import { attachGroundClip, setGroundClip } from './groundClip.js';
 
 const WHITE = new THREE.Color(0xffffff);
 const HIT_TINT = new THREE.Color(HIT_TINT_COLOR);
@@ -20,6 +21,7 @@ export function createAtlasActor(actor, atlases, textures, resourceCache) {
   );
   mesh.userData.atlas = atlases[definition.atlas];
   mesh.userData.texture = textures[definition.atlas];
+  attachGroundClip(mesh.material);
   return mesh;
 }
 
@@ -41,4 +43,5 @@ export function updateAtlasActor(mesh, actor, hitTint, opacity, mirror) {
   mesh.visible = actor.visible && actor.opacity > 0;
   mesh.material.opacity = opacity;
   mesh.material.color.lerpColors(WHITE, HIT_TINT, hitTint);
+  setGroundClip(mesh.material, actor.clipBelowY);
 }

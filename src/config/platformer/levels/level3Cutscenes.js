@@ -1,15 +1,19 @@
 import { DEFEAT_FALL_SECONDS } from '../animation.js';
-import { BANDIT_IDS } from './level3Cast.js';
+import { BANDIT_IDS, CAR_STOP_X } from './level3Cast.js';
 
 const GROUND_Y = 3;
 const STREET_CAMERA_X = 40;
 const ENTRANCE_CAMERA_X = 88;
 const FACE_OFF_CAMERA_X = 76;
-const FINALE_CAMERA_X = 86;
+const FINALE_CAMERA_X = 83;
 const BANDIT_ENTRANCE_SPEED = 6;
 const BANDIT_ARENA_XS = [74, 77, 80, 83, 86];
-const FINALE_ELA_X = 89.2;
-const FINALE_EU_X = 87.4;
+const FINALE_ELA_X = 80.6;
+const FINALE_EU_X = 78.8;
+const CAR_BRAKE_X = 94;
+const AGUNE_MEET_X = 83.4;
+const CAR_ENTRY_SPEED = 12;
+const CAR_BRAKE_SPEED = 4;
 
 const INTRO_PAN_SECONDS = 2.5;
 const INTRO_STREET_HOLD_SECONDS = 0.8;
@@ -63,13 +67,21 @@ export const level3Victory = [
   { type: 'fade', to: 'black', seconds: FINALE_FADE_SECONDS },
   { type: 'teleport', actorId: 'ela', x: FINALE_ELA_X, y: GROUND_Y },
   { type: 'teleport', actorId: 'eu', x: FINALE_EU_X, y: GROUND_Y },
-  { type: 'setVisible', actorId: 'agune1', visible: true },
-  { type: 'face', actorId: 'ela', target: 'agune1' },
-  { type: 'face', actorId: 'eu', target: 'agune1' },
-  { type: 'face', actorId: 'agune1', target: 'ela' },
+  { type: 'face', actorId: 'ela', target: 'carro1' },
+  { type: 'face', actorId: 'eu', target: 'carro1' },
+  { type: 'setVisible', actorId: 'carro1', visible: true },
   { type: 'cameraPan', x: FINALE_CAMERA_X, seconds: INSTANT_SECONDS },
   { type: 'fade', to: 'clear', seconds: FINALE_FADE_SECONDS },
-  { type: 'say', actorId: 'agune1', textKey: 'level3VictoryAguneRide' },
+  { type: 'moveActor', actorId: 'carro1', x: CAR_BRAKE_X, speed: CAR_ENTRY_SPEED },
+  { type: 'moveActor', actorId: 'carro1', x: CAR_STOP_X, speed: CAR_BRAKE_SPEED },
+  { type: 'setVisible', actorId: 'agune1', visible: true },
+  {
+    type: 'parallel',
+    steps: [
+      { type: 'say', actorId: 'agune1', textKey: 'level3VictoryAguneRide' },
+      { type: 'moveActor', actorId: 'agune1', x: AGUNE_MEET_X },
+    ],
+  },
   {
     type: 'parallel',
     steps: [

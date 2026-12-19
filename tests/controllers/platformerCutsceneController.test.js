@@ -19,6 +19,11 @@ import {
   updatePlatformerCamera,
 } from '../../src/controllers/platformerCameraController.js';
 import { updatePlatformerAnimations } from '../../src/controllers/platformerAnimationController.js';
+import {
+  getPlatformerParticles,
+  resetPlatformerParticles,
+  updatePlatformerParticles,
+} from '../../src/controllers/platformerParticleController.js';
 import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
 import { buildPlatformerLevel, buildStairsLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
 
@@ -212,6 +217,51 @@ describe('platformer cutscenes', () => {
     expect(isPlatformerCutscenePlaying()).toBe(false);
     updatePlatformerCamera(FRAME_SECONDS);
     expect(getPlatformerCameraX()).toBeCloseTo(getFollowCameraX(), 0);
+  });
+
+  it('throws rocks with a burst step and goes on right away', () => {
+    resetPlatformerParticles();
+    playPlatformerCutscene([{ type: 'burst', x: 20, y: GROUND_TOP, count: 8, effect: 'rocks' }, { ...EU_LINE }]);
+    run(FRAME_SECONDS);
+    expect(getPlatformerParticles()).toHaveLength(8);
+    expect(getCurrentDialogue().textKey).toBe('level2ProposalEuAsk');
+  });
+
+  it('keeps the rocks flying while later steps run, and they land after the cutscene', () => {
+    resetPlatformerParticles();
+    playPlatformerCutscene([{ type: 'burst', x: 20, y: GROUND_TOP, count: 8, effect: 'rocks' }, { type: 'wait', seconds: 0.2 }]);
+    run(0.3);
+    updatePlatformerParticles(FRAME_SECONDS);
+    expect(getPlatformerParticles().length).toBeGreaterThan(0);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+  });
+
+  it('skips a burst step with an unknown effect and warns', () => {
+    resetPlatformerParticles();
+    playPlatformerCutscene([{ type: 'burst', x: 20, y: GROUND_TOP, count: 8, effect: 'confetti' }]);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    expect(getPlatformerParticles()).toHaveLength(0);
+    expect(console.warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs a burst together with an emerging actor inside a parallel step', () => {
+    resetPlatformerParticles();
+    playPlatformerCutscene([
+      {
+        type: 'parallel',
+        steps: [
+          { type: 'burst', x: 30, y: GROUND_TOP, count: 5, effect: 'rocks' },
+          { type: 'animate', actorId: 'taturana1', animation: 'emerge', seconds: 0.5 },
+        ],
+      },
+    ]);
+    run(FRAME_SECONDS);
+    updatePlatformerAnimations(FRAME_SECONDS);
+    expect(getPlatformerParticles()).toHaveLength(5);
+    expect(getPlatformerActorById('taturana1').offsetY).toBeLessThan(0);
+    run(0.6);
+    updatePlatformerAnimations(0.6);
+    expect(getPlatformerActorById('taturana1').offsetY).toBe(0);
   });
 
   it('restarts when another cutscene is played over it', () => {

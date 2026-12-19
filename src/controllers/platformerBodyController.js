@@ -24,6 +24,7 @@ export function buildBodyFields({ x, y, width, height, facing = 1 }) {
     coyoteRemaining: 0,
     jumpBufferRemaining: 0,
     jumpHeld: false,
+    facingHoldRemaining: 0,
     airJumpsRemaining: AIR_JUMPS,
     airJumpEffectPending: false,
     safeX: x,
@@ -106,6 +107,7 @@ function findBlockingRowGoingDown(body, isSolid) {
 }
 
 function updateTimers(body, jumpPressed, delta) {
+  body.facingHoldRemaining = Math.max(0, body.facingHoldRemaining - delta);
   if (jumpPressed) {
     body.jumpBufferRemaining = JUMP_BUFFER_SECONDS;
   } else {
@@ -120,7 +122,7 @@ function updateTimers(body, jumpPressed, delta) {
 
 function applyHorizontalIntent(body, moveX) {
   body.velocityX = moveX * WALK_SPEED;
-  if (moveX !== 0) {
+  if (moveX !== 0 && body.facingHoldRemaining <= 0) {
     body.facing = Math.sign(moveX);
   }
 }

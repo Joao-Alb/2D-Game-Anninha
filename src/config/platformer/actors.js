@@ -1,6 +1,11 @@
 import { PIXEL_ATLASES } from './atlas.js';
 import { TILE_PIXELS } from './view.js';
-import { ANDEAN_WOMAN_STEP_SECONDS, ANDEAN_WOMAN_STEP_BOB_HEIGHT } from './animation.js';
+import {
+  ANDEAN_WOMAN_STEP_SECONDS,
+  ANDEAN_WOMAN_STEP_BOB_HEIGHT,
+  AGUNE_CAR_STEP_SECONDS,
+  AGUNE_CAR_STEP_BOB_HEIGHT,
+} from './animation.js';
 
 export const FACING_RIGHT = 1;
 export const FACING_LEFT = -1;
@@ -41,6 +46,11 @@ export const DRAWN_ACTORS = {
     stepSeconds: ANDEAN_WOMAN_STEP_SECONDS,
     stepBobHeight: ANDEAN_WOMAN_STEP_BOB_HEIGHT,
   },
+  carroAgune: {
+    spriteIds: ['aguneCarStepA', 'aguneCarStepB'],
+    stepSeconds: AGUNE_CAR_STEP_SECONDS,
+    stepBobHeight: AGUNE_CAR_STEP_BOB_HEIGHT,
+  },
 };
 
 export const WALK_FRAME_SECONDS = 0.14;
@@ -56,6 +66,7 @@ export const ACTOR_MESH_KINDS = {
   bandido: 'stepped',
   amaru: SERPENT_MESH_KIND,
   senhora: 'stepped',
+  carroAgune: 'stepped',
 };
 
 export const PLAYER_ID = 'player';
@@ -76,4 +87,5 @@ export const ACTOR_NAME_KEYS = {
   bandido: 'banditName',
   amaru: 'amaruName',
   senhora: 'andeanWomanName',
+  carroAgune: 'aguneCarName',
 };

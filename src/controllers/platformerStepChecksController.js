@@ -7,3 +7,7 @@ export function hasActorId(step) {
 export function hasTextKey(step) {
   return typeof step.textKey === 'string' && Object.hasOwn(TEXTS, step.textKey);
 }
+
+export function alwaysFinished() {
+  return true;
+}

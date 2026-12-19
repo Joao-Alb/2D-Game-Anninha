@@ -20,7 +20,7 @@ function showFrame(enemy, frameIndex) {
   enemy.shownFrame = frameIndex;
 }
 
-export function updateSteppedEnemyMesh(enemy, actor, hitTint, stepBob) {
+export function updateSteppedEnemyMesh(enemy, actor, hitTint, mirror, stepBob) {
   showFrame(enemy, actor.frameIndex);
-  applyDrawnActorPose(enemy, actor, hitTint, stepBob);
+  applyDrawnActorPose(enemy, actor, hitTint, mirror, stepBob);
 }

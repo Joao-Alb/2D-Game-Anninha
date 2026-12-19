@@ -18,6 +18,7 @@ import { PLAYER_BODY_SIZE } from '../../src/config/platformer/physics.js';
 import { PLATFORMER_WEAPONS } from '../../src/config/platformer/weapons.js';
 
 const SCREEN_WIDTH_TILES = 24;
+const LEVEL1_SCRIPT_LINES = 5;
 const MIN_SCREENS_WIDE = 3;
 const MAX_SCREENS_WIDE = 4;
 const MAX_WIDTH_MARGIN_TILES = 4;
@@ -138,14 +139,45 @@ function isSolidGlyphAt(column, rowAboveGround) {
 describe('platformer level 1', () => {
   it('uses the level1 texts from texts.js for every spoken line', () => {
     const spoken = JSON.stringify(findLevel('level1').cutscenes).match(/level1[A-Za-z]+/g);
-    expect(spoken.length).toBeGreaterThanOrEqual(7);
+    expect(spoken.length).toBeGreaterThanOrEqual(LEVEL1_SCRIPT_LINES);
     spoken.forEach((textKey) => expect(Object.hasOwn(TEXTS, textKey)).toBe(true));
   });
 
   it('says every level 1 line of the script at least once', () => {
     const spoken = new Set(JSON.stringify(findLevel('level1').cutscenes).match(/level1[A-Za-z]+/g));
-    const scriptLines = Object.keys(TEXTS).filter((textKey) => /^level1(Intro|RobotHalfLife|Victory)/.test(textKey));
+    const scriptLines = Object.keys(TEXTS).filter((textKey) => /^level1(Intro|Victory)/.test(textKey));
     scriptLines.forEach((textKey) => expect(spoken.has(textKey)).toBe(true));
+  });
+
+  it('makes the robot rise from the ground throwing rocks, without saying anything', () => {
+    const steps = collectSteps(findLevel('level1').cutscenes.robotEntrance);
+    const robotAnimations = steps.filter((step) => step.type === 'animate' && step.actorId === 'robo1');
+    expect(robotAnimations.map((step) => step.animation)).toEqual([PLATFORMER_ANIMATIONS.emerge]);
+    expect(steps.filter((step) => step.type === 'burst').length).toBeGreaterThan(0);
+    expect(steps.filter((step) => step.type === 'say').map((step) => step.actorId)).toEqual(['ela']);
+    expect(steps.some((step) => step.type === 'moveActor')).toBe(false);
+  });
+
+  it('shows the robot only right before it rises, at the place where the rocks fly', () => {
+    const level = findLevel('level1');
+    const steps = collectSteps(level.cutscenes.robotEntrance);
+    const firstRobotStep = steps.findIndex((step) => step.actorId === 'robo1');
+    expect(steps[firstRobotStep]).toMatchObject({ type: 'setVisible', visible: true });
+    steps.filter((step) => step.type === 'burst').forEach((step) => expect(step.x).toBe(level.enemies[0].x));
+  });
+
+  it('has no half life scene and no trigger for it', () => {
+    const level = findLevel('level1');
+    expect(Object.keys(level.cutscenes).sort()).toEqual(['intro', 'robotEntrance', 'victory']);
+    expect(level.triggers.map((trigger) => trigger.id)).toEqual(['robotEntrance']);
+    expect(Object.hasOwn(TEXTS, 'level1RobotHalfLifeEu')).toBe(false);
+    expect(Object.hasOwn(TEXTS, 'level1IntroRoboTicket')).toBe(false);
+  });
+
+  it('tells the first meeting as a car cinema', () => {
+    expect(TEXTS.level1IntroEuFirstMeeting).toBe(
+      'Foi num cinema de carros que nós fizemos nosso primeiro encontro. Eu lembro como se fosse hoje.',
+    );
   });
 
   it('is between three and four screens wide', () => {
@@ -179,6 +211,10 @@ describe('platformer level 1', () => {
 });
 
 describe('platformer level 2 texts', () => {
+  it('has Ela correct the date with the midnight line', () => {
+    expect(TEXTS.level2IntroElaCorrection).toBe('O pedido foi depois da meia-noite, João, foi dia 2!');
+  });
+
   it('uses the level2 texts from texts.js for every spoken line', () => {
     const level = findLevel('level2');
     const spoken = JSON.stringify(level.cutscenes).match(/level2[A-Za-z]+/g);
@@ -253,6 +289,27 @@ describe('platformer level 3', () => {
     expect(steps.filter((step) => step.type === 'say').map((step) => step.actorId)).toEqual(['bandido1', 'eu']);
   });
 
+  it('brings the ride in a car that drives in from the right and stops near the friends before agune shows up', () => {
+    const level = findLevel('level3');
+    const steps = collectSteps(level.cutscenes.victory);
+    const car = level.npcs.find((npc) => npc.actorId === 'carroAgune');
+    const carDrives = steps.filter((step) => step.type === 'moveActor' && step.actorId === car.id);
+    const carShown = steps.findIndex((step) => step.type === 'setVisible' && step.actorId === car.id);
+    const aguneShown = steps.findIndex((step) => step.type === 'setVisible' && step.actorId === 'agune1');
+    expect(car.visible).toBe(false);
+    expect(car.x).toBeGreaterThan(level.npcs.find((npc) => npc.id === 'agune1').x);
+    expect(carDrives.length).toBeGreaterThan(0);
+    carDrives.forEach((step) => expect(step.x).toBeLessThan(car.x));
+    expect(carShown).toBeGreaterThanOrEqual(0);
+    expect(aguneShown).toBeGreaterThan(carShown);
+    expect(steps.some((step) => step.type === 'teleport' && step.actorId === 'agune1')).toBe(false);
+  });
+
+  it('draws the car of agune over the ground, after the car and before agune, so he steps out in front of it', () => {
+    const npcIds = findLevel('level3').npcs.map((npc) => npc.id);
+    expect(npcIds.indexOf('carro1')).toBeLessThan(npcIds.indexOf('agune1'));
+  });
+
   it('celebrates with two cheers after the ride arrives', () => {
     const steps = collectSteps(findLevel('level3').cutscenes.victory);
     const lines = steps.filter((step) => step.type === 'say').map((step) => step.actorId);
@@ -305,8 +362,8 @@ describe('platformer level 3', () => {
       expect(enemy.visible).toBe(false);
       expect(enemy.x).toBeGreaterThan(arenaTrigger.when.area.minX);
     });
-    expect(level.npcs[0].visible).toBe(false);
-    expect(level.player.x).toBeLessThan(level.npcs[0].x);
+    level.npcs.forEach((npc) => expect(npc.visible).toBe(false));
+    level.npcs.forEach((npc) => expect(level.player.x).toBeLessThan(npc.x));
     expect(level.companions[0].x).toBeLessThan(level.player.x);
   });
 

@@ -8,6 +8,15 @@ import {
   getPlatformerProjectiles,
   getPlatformerWeapon,
 } from '../../src/controllers/platformerProjectileController.js';
+import {
+  playPlatformerCutscene,
+  updatePlatformerCutscene,
+  isPlatformerCutscenePlaying,
+  handlePlatformerCutsceneKey,
+} from '../../src/controllers/platformerCutsceneController.js';
+import { updatePlatformerAnimations } from '../../src/controllers/platformerAnimationController.js';
+import { updatePlatformerParticles } from '../../src/controllers/platformerParticleController.js';
+import { getCurrentDialogue } from '../../src/controllers/dialogueController.js';
 
 export const FRAME_SECONDS = 1 / 60;
 export const STAND = { moveX: 0, jumpPressed: false };
@@ -25,6 +34,8 @@ const MAX_AIR_FRAMES = 180;
 const PROBE_SIZE = { width: 0.1, height: 0.2 };
 const SHOT_FRAME_SECONDS = 0.02;
 const MAX_SHOT_FRAMES = 200;
+const MAX_CUTSCENE_FRAMES = 3000;
+const CUTSCENE_FRAME_SECONDS = 0.05;
 
 export function frames(body, intent, count) {
   for (let frame = 0; frame < count; frame += 1) {
@@ -94,4 +105,17 @@ export function fireOneShot() {
   updatePlatformerProjectiles(getPlatformerWeapon().cooldown);
   tryFirePlatformerProjectile();
   flyProjectilesUntilGone();
+}
+
+export function playWholeCutscene(steps, afterEachFrame = doNothing) {
+  playPlatformerCutscene(steps);
+  for (let frame = 0; frame < MAX_CUTSCENE_FRAMES && isPlatformerCutscenePlaying(); frame += 1) {
+    updatePlatformerCutscene(CUTSCENE_FRAME_SECONDS);
+    updatePlatformerAnimations(CUTSCENE_FRAME_SECONDS);
+    updatePlatformerParticles(CUTSCENE_FRAME_SECONDS);
+    afterEachFrame();
+    if (getCurrentDialogue() !== null) {
+      handlePlatformerCutsceneKey('Enter', false);
+    }
+  }
 }

@@ -1,7 +1,12 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { platformerLevel1 } from '../../src/config/platformer/levels/level1.js';
 import { LEVEL1_MAP_ROWS } from '../../src/config/platformer/levels/level1Map.js';
-import { startPlatformerLevel } from '../../src/controllers/platformerLevelController.js';
+import { startPlatformerLevel, getPlatformerActorById } from '../../src/controllers/platformerLevelController.js';
+import { resetPlatformerCutscene } from '../../src/controllers/platformerCutsceneController.js';
+import { getPlatformerParticles, resetPlatformerParticles } from '../../src/controllers/platformerParticleController.js';
+import { setPlatformerViewport, resetPlatformerCamera } from '../../src/controllers/platformerCameraController.js';
+import { resetInput } from '../../src/controllers/inputController.js';
+import { NO_CLIP_BELOW_Y } from '../../src/config/platformer/animation.js';
 import { isBodyInHazard } from '../../src/controllers/platformerMapController.js';
 import {
   WALK_RIGHT,
@@ -10,6 +15,7 @@ import {
   walkRightLikeABot,
   jumpRightFromEdge,
   jumpRightUntilLanded,
+  playWholeCutscene,
 } from '../helpers/platformerPlayHelpers.js';
 
 const GROUND_TOP = 3;
@@ -72,14 +78,59 @@ describe('level 1 can be played', () => {
     expect(player.x).toBeGreaterThanOrEqual(SCREEN_LEFT_EDGE);
   });
 
-  it('starts the robot hidden behind the screen, on the right of it', () => {
+  it('starts the robot hidden in the arena, ahead of the spot where the entrance is triggered', () => {
     const [robot] = platformerLevel1.enemies;
+    const arenaFirstColumn = platformerLevel1.triggers[0].when.area.minX;
     expect(robot.visible).toBe(false);
-    expect(robot.x).toBeGreaterThan(SCREEN_LEFT_EDGE + 14);
+    expect(robot.x).toBeGreaterThan(arenaFirstColumn);
+    expect(robot.y).toBe(GROUND_TOP);
   });
 
   it('keeps the whole route to the screen free of water and pits', () => {
     const groundRow = LEVEL1_MAP_ROWS.at(-GROUND_TOP);
     expect(groundRow).toMatch(/^[gGDd]+$/);
+  });
+});
+
+describe('level 1 cutscenes', () => {
+  beforeEach(() => {
+    resetInput();
+    startPlatformerLevel(platformerLevel1);
+    setPlatformerViewport(1280, 720);
+    resetPlatformerCamera();
+    resetPlatformerCutscene();
+    resetPlatformerParticles();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  it('plays every step of every cutscene of the level without skipping any', () => {
+    Object.values(platformerLevel1.cutscenes).forEach((steps) => {
+      playWholeCutscene(steps);
+      resetPlatformerCutscene();
+    });
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it('keeps the robot buried and clipped at the ground line while it rises, with rocks in the air', () => {
+    const robot = getPlatformerActorById('robo1');
+    let sawRobotBuried = false;
+    let mostRocksInTheAir = 0;
+    playWholeCutscene(platformerLevel1.cutscenes.robotEntrance, () => {
+      sawRobotBuried = sawRobotBuried || (robot.visible && robot.offsetY < 0 && robot.clipBelowY === robot.y);
+      mostRocksInTheAir = Math.max(mostRocksInTheAir, getPlatformerParticles().length);
+    });
+    expect(sawRobotBuried).toBe(true);
+    expect(mostRocksInTheAir).toBeGreaterThan(0);
+  });
+
+  it('leaves the robot standing on the ground where it rose, facing her, with no clip', () => {
+    const robot = getPlatformerActorById('robo1');
+    playWholeCutscene(platformerLevel1.cutscenes.robotEntrance);
+    expect(robot.visible).toBe(true);
+    expect(robot.x).toBe(platformerLevel1.enemies[0].x);
+    expect(robot.y).toBe(GROUND_TOP);
+    expect(robot.offsetY).toBe(0);
+    expect(robot.clipBelowY).toBe(NO_CLIP_BELOW_Y);
+    expect(robot.facing).toBe(-1);
   });
 });
