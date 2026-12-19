@@ -1,5 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { loadPlatformerMap, getMapColumns, isSolidAt, isShotBlockedAt, isBodyInHazard } from '../../src/controllers/platformerMapController.js';
+import {
+  loadPlatformerMap,
+  getMapColumns,
+  isSolidAt,
+  isShotBlockedAt,
+  isBodyInHazard,
+  findSurfaceTop,
+} from '../../src/controllers/platformerMapController.js';
 import { FALL_LIMIT_Y } from '../../src/config/platformer/physics.js';
 import { TEST_LEGEND, MAP_COLUMNS, GROUND_TOP, buildMapRows, buildBody } from '../helpers/platformerFixtures.js';
 
@@ -90,5 +97,41 @@ describe('platformer map hazards', () => {
 
   it('is not a hazard outside the map columns above the fall limit', () => {
     expect(isBodyInHazard(buildBody({ x: FAR_LEFT_X, y: GROUND_TOP }))).toBe(false);
+  });
+});
+
+describe('platformer map surface', () => {
+  const ROOF_ROW_FROM_BOTTOM = GROUND_TOP;
+  const ROOF_ROW_FROM_TOP = buildMapRows().length - 1 - ROOF_ROW_FROM_BOTTOM;
+  const ROOF_COLUMN = 8;
+  const ROOF_TOP = ROOF_ROW_FROM_BOTTOM + 1;
+  const HIGH_START_ROW = GROUND_TOP + 3;
+
+  beforeEach(() => {
+    const rows = buildMapRows().map((row, index) => (index === ROOF_ROW_FROM_TOP ? `${row.slice(0, ROOF_COLUMN)}G${row.slice(ROOF_COLUMN + 1)}` : row));
+    loadPlatformerMap({ rows, legend: TEST_LEGEND });
+  });
+
+  it('finds the top of the ground below the start row', () => {
+    expect(findSurfaceTop(SOLID_COLUMN + 0.5, HIGH_START_ROW)).toBe(GROUND_TOP);
+  });
+
+  it('stops at the first solid tile scanning down, even with more ground below it', () => {
+    expect(findSurfaceTop(ROOF_COLUMN + 0.5, HIGH_START_ROW)).toBe(ROOF_TOP);
+  });
+
+  it('finds the start row itself when it is solid', () => {
+    expect(findSurfaceTop(ROOF_COLUMN + 0.5, ROOF_ROW_FROM_BOTTOM)).toBe(ROOF_TOP);
+  });
+
+  it('finds nothing when no tile is solid at or below the start row', () => {
+    const waterRows = buildMapRows().map((row) => row.replaceAll('G', 'W'));
+    loadPlatformerMap({ rows: waterRows, legend: TEST_LEGEND });
+    expect(findSurfaceTop(SOLID_COLUMN, HIGH_START_ROW)).toBeNull();
+  });
+
+  it('treats columns outside the map as the nearest column instead of a wall', () => {
+    expect(findSurfaceTop(FAR_LEFT_X, HIGH_START_ROW)).toBe(GROUND_TOP);
+    expect(findSurfaceTop(MAP_COLUMNS + 5, HIGH_START_ROW)).toBe(GROUND_TOP);
   });
 });

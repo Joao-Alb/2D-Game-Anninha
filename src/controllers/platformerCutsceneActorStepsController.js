@@ -8,6 +8,7 @@ import {
   isPlatformerPoseAvailable,
 } from './platformerAnimationController.js';
 import { hasLifeBar, restoreLife } from './damageController.js';
+import { isSlithering, placeSlitherOnGround, updateSlitherSegments } from './platformerSlitherController.js';
 
 function getStepActor(step) {
   return getPlatformerActorByReference(step.actorId);
@@ -49,12 +50,24 @@ function walkTowardDestination(actor, step, delta) {
   return false;
 }
 
+function moveActorTowardDestination(step, delta) {
+  const actor = getStepActor(step);
+  const arrived = walkTowardDestination(actor, step, delta);
+  if (isSlithering(actor)) {
+    updateSlitherSegments(actor, delta);
+  }
+  return arrived;
+}
+
 function applyTeleport(step) {
   const actor = getStepActor(step);
   actor.x = step.x;
   actor.y = step.y ?? actor.y;
   actor.velocityX = 0;
   actor.velocityY = 0;
+  if (isSlithering(actor)) {
+    placeSlitherOnGround(actor);
+  }
 }
 
 function applyVisibility(step) {
@@ -91,7 +104,7 @@ export const PLATFORMER_ACTOR_STEPS = {
   moveActor: {
     isValid: isMoveActorStepValid,
     start() {},
-    update: (step, delta) => walkTowardDestination(getStepActor(step), step, delta),
+    update: moveActorTowardDestination,
   },
   face: {
     isValid: (step) => hasActorId(step) && isFaceTargetValid(step.target),

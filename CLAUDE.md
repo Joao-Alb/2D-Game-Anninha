@@ -41,12 +41,13 @@ camadas config → main.js → screens/objects → controllers → repositories/
 
 ## Personagens
 
+- Controles: A/D ou setas andam; W, Espaço ou seta para cima pulam (pulo duplo no ar); **X**, J ou clique atiram.
 - **ela** (jogável) e **eu** (o dono, NPC acompanhante que segue ela): sprites do pacote Kenney, quadros em `config/platformer/actors.js`.
 - **agune** (amigo, figurante da fase 3): fica parado como `npcs` da fase e só se mexe por cutscene; quadros 0 e 1 do atlas `characters`.
 - **robo** (inimigo da fase 1) e **taturana** (inimigo da fase 2): desenhados como dados em `config/platformer/sprites/` (o robô em dois quadros de passo, montado pela malha genérica `src/objects/steppedEnemyMesh.js`; a taturana em cabeça e corpo).
 - **bandido** (cinco bandidinhos da fase 3, `bandido1` a `bandido5`): desenhados em dois quadros de passo em `sprites/banditSprites.js`, na mesma malha genérica `stepped` do robô; morrem com 2 tiros da pistolinha.
 - **Doja Cat** (cenário da fase 3): prop estático `dojaCatOnStage` (`sprites/dojaSprites.js`) em cima do palco `showStage` (`sprites/stageSprites.js`), dentro da casa de show `showVenue`.
-- **Amaru** (chefe da fase 4, serpente do arco-íris de duas cabeças): desenhado em `sprites/amaruSprites.js` (`amaruHead`, `amaruBody`) e montado pela malha `serpent` (`src/objects/serpentMesh.js`); morre com 60 tiros da funda (`sling`, a huaraca, tiro de pedrinha cinza).
+- **Amaru** (chefe da fase 4, serpente do arco-íris de duas cabeças): desenhado em `sprites/amaruSprites.js` (`amaruHead`, `amaruBody`) e montado pela malha `serpent` (`src/objects/serpentMesh.js`); morre com 20 tiros da funda (`sling`, a huaraca, tiro de pedrinha cinza) e rasteja pelo chão como cobra (`locomotion: 'slither'`, `platformerSlitherController.js`): cada pedaço do corpo sobe e desce os degraus sozinho.
 - **senhora** (figurante da fase 4, oferece a muña): ator desenhado como dados em `DRAWN_ACTORS` (`actors.js`), dois quadros de passo em `sprites/andeanWomanSprites.js`, escondida até a cutscene. **alpacas**, apachetas e a placa "VINICUNCA 5200 m" são `props` do cenário.
 - Animações são procedurais, calculadas no controller (`platformerAnimationController`) e aplicadas no `objects/`: balançar, pular, girar, tombar, piscar, sentar (`setPose`).
 - Trocar ou criar um personagem = dados em `src/config/platformer/` (atlas, quadros ou desenho em `sprites/`).

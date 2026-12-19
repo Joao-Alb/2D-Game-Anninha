@@ -6,6 +6,7 @@ import { applyDamage, isAlive } from './damageController.js';
 import { damagePlatformerPlayer } from './platformerPlayerController.js';
 import { doBoxesOverlap } from './platformerCollisionController.js';
 import { startPlatformerAnimation } from './platformerAnimationController.js';
+import { isSlithering, getSlitherHitBoxes, updateSlitherSegments } from './platformerSlitherController.js';
 
 function isEnemy(actor) {
   return actor.role === ACTOR_ROLES.enemy;
@@ -21,6 +22,13 @@ export function getPlatformerEnemyType(enemy) {
 
 export function getEngagedPlatformerEnemy() {
   return getPlatformerEnemies().find((enemy) => enemy.visible && enemy.state === ENEMY_STATES.chasing) ?? null;
+}
+
+export function getPlatformerEnemyHitBoxes(enemy) {
+  if (isSlithering(enemy)) {
+    return getSlitherHitBoxes(enemy);
+  }
+  return [enemy];
 }
 
 export function canPlatformerEnemyBeHit(enemy) {
@@ -72,7 +80,8 @@ function walkToward(enemy, player, delta) {
 }
 
 function attackIfTouching(enemy, player) {
-  if (enemy.attackCooldownRemaining > 0 || !doBoxesOverlap(enemy, player)) {
+  const isTouching = getPlatformerEnemyHitBoxes(enemy).some((box) => doBoxesOverlap(box, player));
+  if (enemy.attackCooldownRemaining > 0 || !isTouching) {
     return;
   }
   const enemyType = getPlatformerEnemyType(enemy);
@@ -101,6 +110,9 @@ function updateEnemy(enemy, player, delta) {
   }
   enemy.attackCooldownRemaining = Math.max(0, enemy.attackCooldownRemaining - delta);
   STATE_UPDATES[enemy.state](enemy, player, delta);
+  if (isSlithering(enemy)) {
+    updateSlitherSegments(enemy, delta);
+  }
 }
 
 export function updatePlatformerEnemies(delta) {

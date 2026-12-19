@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getProgress, smoothStep, lerp, moveToward } from '../../src/controllers/easingController.js';
+import { getProgress, getFrameRatio, smoothStep, lerp, moveToward } from '../../src/controllers/easingController.js';
 
 describe('getProgress', () => {
   it('is the fraction of the time that has passed', () => {
@@ -12,6 +12,37 @@ describe('getProgress', () => {
 
   it('is already complete when there are no seconds', () => {
     expect(getProgress(0, 0)).toBe(1);
+  });
+});
+
+describe('getFrameRatio', () => {
+  const RATE = 5;
+  const SMALL_FRAME = 0.01;
+  const BIG_FRAME = 1;
+  const SMALL_FRAMES_PER_BIG_FRAME = 100;
+  const VERY_LONG_FRAME = 1000;
+  const PRECISION_DIGITS = 10;
+
+  it('is zero when no time has passed', () => {
+    expect(getFrameRatio(RATE, 0)).toBe(0);
+  });
+
+  it('grows with the time of the frame but never reaches one', () => {
+    expect(getFrameRatio(RATE, SMALL_FRAME)).toBeGreaterThan(0);
+    expect(getFrameRatio(RATE, SMALL_FRAME)).toBeLessThan(getFrameRatio(RATE, BIG_FRAME));
+    expect(getFrameRatio(RATE, BIG_FRAME)).toBeLessThan(1);
+  });
+
+  it('stays below one even when a frame takes very long', () => {
+    expect(getFrameRatio(RATE, VERY_LONG_FRAME)).toBeLessThanOrEqual(1);
+  });
+
+  it('gives the same distance with many small frames as with one big frame', () => {
+    let remaining = 1;
+    for (let frame = 0; frame < SMALL_FRAMES_PER_BIG_FRAME; frame += 1) {
+      remaining *= 1 - getFrameRatio(RATE, SMALL_FRAME);
+    }
+    expect(remaining).toBeCloseTo(1 - getFrameRatio(RATE, BIG_FRAME), PRECISION_DIGITS);
   });
 });
 

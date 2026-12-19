@@ -8,7 +8,11 @@ import {
 import { PISTOL_DAMAGE, SLING_DAMAGE } from './weapons.js';
 
 const BANDIT_SHOTS_TO_DEFEAT = 2;
-const AMARU_SHOTS_TO_DEFEAT = 60;
+const AMARU_SHOTS_TO_DEFEAT = 20;
+
+export const ENEMY_LOCOMOTION = {
+  slither: 'slither',
+};
 
 export const ENEMY_STATES = {
   idle: 'idle',
@@ -77,7 +81,9 @@ export const PLATFORMER_ENEMY_TYPES = {
     speed: 2.4,
     width: 6.6,
     height: 1.9,
-    damage: 8,
+    locomotion: ENEMY_LOCOMOTION.slither,
+    segmentWidth: 1.4,
+    damage: 5,
     attackCooldown: 1.4,
     aggroRange: 60,
     stopDistance: 0.5,

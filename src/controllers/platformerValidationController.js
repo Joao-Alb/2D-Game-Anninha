@@ -1,7 +1,7 @@
 import { LEVEL_MESSAGE_KEYS } from '../config/flow.js';
 import { PIXEL_ATLASES } from '../config/platformer/atlas.js';
-import { PLATFORMER_ACTORS, DRAWN_ACTORS, PLAYER_ID } from '../config/platformer/actors.js';
-import { PLATFORMER_ENEMY_TYPES } from '../config/platformer/enemyTypes.js';
+import { PLATFORMER_ACTORS, DRAWN_ACTORS, PLAYER_ID, ACTOR_MESH_KINDS, SERPENT_MESH_KIND } from '../config/platformer/actors.js';
+import { PLATFORMER_ENEMY_TYPES, ENEMY_LOCOMOTION } from '../config/platformer/enemyTypes.js';
 import { PLATFORMER_WEAPONS } from '../config/platformer/weapons.js';
 import { PIXEL_SPRITES } from '../config/platformer/sprites/index.js';
 import { RENDER_ORDER } from '../config/platformer/view.js';
@@ -62,16 +62,36 @@ function validateSpriteId(spriteId, where) {
   return [`${where}: o sprite "${spriteId}" não existe em config/platformer/sprites`];
 }
 
+function validateDefeatAnimation(enemyType, where) {
+  if (isPlatformerAnimationAvailable(enemyType.defeatAnimation)) {
+    return [];
+  }
+  return [`${where}.defeatAnimation: a animação "${enemyType.defeatAnimation}" não existe em config/platformer/animation.js`];
+}
+
+function validateKnownLocomotion(enemyType, where) {
+  if (enemyType.locomotion === undefined || Object.hasOwn(ENEMY_LOCOMOTION, enemyType.locomotion)) {
+    return [];
+  }
+  return [`${where}.locomotion: o modo "${enemyType.locomotion}" não existe em config/platformer/enemyTypes.js`];
+}
+
+function validateSerpentLocomotion(enemyType, where) {
+  const isSerpent = ACTOR_MESH_KINDS[enemyType.actorId] === SERPENT_MESH_KIND;
+  if (!isSerpent || enemyType.locomotion === ENEMY_LOCOMOTION.slither) {
+    return [];
+  }
+  return [`${where}.locomotion: o ator "${enemyType.actorId}" é uma cobra e precisa de locomotion "${ENEMY_LOCOMOTION.slither}"`];
+}
+
+function validateLocomotion(enemyType, where) {
+  return [...validateKnownLocomotion(enemyType, where), ...validateSerpentLocomotion(enemyType, where)];
+}
+
 function validateEnemyType(enemyTypeName, where) {
   const enemyType = PLATFORMER_ENEMY_TYPES[enemyTypeName];
   const sprites = enemyType.spriteIds.flatMap((spriteId) => validateSpriteId(spriteId, `${where}.spriteIds`));
-  if (isPlatformerAnimationAvailable(enemyType.defeatAnimation)) {
-    return sprites;
-  }
-  return [
-    ...sprites,
-    `${where}.defeatAnimation: a animação "${enemyType.defeatAnimation}" não existe em config/platformer/animation.js`,
-  ];
+  return [...sprites, ...validateDefeatAnimation(enemyType, where), ...validateLocomotion(enemyType, where)];
 }
 
 function validateEnemy(level, enemy, index) {

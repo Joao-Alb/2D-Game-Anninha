@@ -5,6 +5,10 @@ export function getProgress(elapsed, seconds) {
   return Math.min(1, elapsed / seconds);
 }
 
+export function getFrameRatio(rate, delta) {
+  return 1 - Math.exp(-rate * delta);
+}
+
 export function smoothStep(ratio) {
   return ratio * ratio * (3 - 2 * ratio);
 }

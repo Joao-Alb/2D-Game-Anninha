@@ -14,6 +14,7 @@ import {
   placePlayerAt,
   walkRightLikeABot,
   jumpRightFromEdge,
+  jumpRightUntilLanded,
   fireOneShot,
   flyProjectilesUntilGone,
 } from '../helpers/platformerPlayHelpers.js';
@@ -40,7 +41,6 @@ const BANDIT_DISTANCE_FROM_PLAYER = 4;
 const BANDIT_COUNT = 5;
 const SETTLE_FRAMES = 10;
 const BLOCKED_WALK_FRAMES = 240;
-const SINGLE_JUMP_CLIMB_FRAMES = 40;
 
 function placePlayer(x, y = GROUND_TOP) {
   return placePlayerAt(x, y);
@@ -98,8 +98,7 @@ describe('level 3 can be played', () => {
 
   it('lets the player climb on the first parked car with one jump', () => {
     const player = placePlayer(FIRST_CAR_COLUMN - FIRST_CAR_JUMP_DISTANCE);
-    frames(player, WALK_RIGHT_AND_JUMP, 1);
-    frames(player, WALK_RIGHT, SINGLE_JUMP_CLIMB_FRAMES);
+    jumpRightUntilLanded(player);
     expect(player.y).toBe(CAR_ROOF_TOP);
     expect(player.x).toBeGreaterThan(FIRST_CAR_COLUMN);
   });
@@ -126,10 +125,11 @@ describe('level 3 can be played', () => {
     expect(player.onGround).toBe(true);
   });
 
-  it('crosses the gap between the yellow and the white car only with the double jump', () => {
+  it('crosses the gap between the yellow and the white car with the single jump and with the double jump', () => {
     const roofEdgeX = YELLOW_CAR_LAST_COLUMN + ROOF_EDGE_OFFSET;
     const withSingleJump = jumpRightFromEdge(roofEdgeX, CAR_ROOF_TOP, false);
-    expect(withSingleJump.y).toBe(GROUND_TOP);
+    expect(withSingleJump.y).toBe(CAR_ROOF_TOP);
+    expect(withSingleJump.x).toBeGreaterThan(WHITE_CAR_FIRST_COLUMN);
     const withDoubleJump = jumpRightFromEdge(roofEdgeX, CAR_ROOF_TOP, true);
     expect(withDoubleJump.y).toBe(CAR_ROOF_TOP);
     expect(withDoubleJump.x).toBeGreaterThan(WHITE_CAR_FIRST_COLUMN);
@@ -137,8 +137,7 @@ describe('level 3 can be played', () => {
 
   it('lets the player step from the blue car roof onto the higher bus stop roof with one jump', () => {
     const player = placePlayer(BLUE_CAR_LAST_COLUMN + BLUE_ROOF_EDGE_OFFSET, CAR_ROOF_TOP);
-    frames(player, WALK_RIGHT_AND_JUMP, 1);
-    frames(player, WALK_RIGHT, SINGLE_JUMP_CLIMB_FRAMES);
+    jumpRightUntilLanded(player);
     expect(player.y).toBe(BUS_STOP_ROOF_TOP);
   });
 

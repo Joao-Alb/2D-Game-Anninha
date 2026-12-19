@@ -7,7 +7,9 @@ import {
 } from '../../src/controllers/platformerLevelController.js';
 import { isSolidAt, isBodyInHazard } from '../../src/controllers/platformerMapController.js';
 import { resetPlatformerProjectiles } from '../../src/controllers/platformerProjectileController.js';
-import { damagePlatformerEnemy } from '../../src/controllers/platformerEnemyController.js';
+import { damagePlatformerEnemy, updatePlatformerEnemies } from '../../src/controllers/platformerEnemyController.js';
+import { placeSlitherOnGround } from '../../src/controllers/platformerSlitherController.js';
+import { updatePlatformerCompanions } from '../../src/controllers/platformerCompanionController.js';
 import { isAlive } from '../../src/controllers/damageController.js';
 import { isPlatformerLevelWon } from '../../src/controllers/platformerObjectiveController.js';
 import { resetPlatformerTriggers, takeFiredPlatformerTrigger } from '../../src/controllers/platformerTriggerController.js';
@@ -26,14 +28,16 @@ import { resetInput } from '../../src/controllers/inputController.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import { PLATFORMER_WEAPONS } from '../../src/config/platformer/weapons.js';
 import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
+import { COMPANION_TELEPORT_DISTANCE } from '../../src/config/platformer/physics.js';
+import { SLITHER_LOOK_UP_ROWS } from '../../src/config/platformer/slither.js';
 import {
   STAND,
-  WALK_RIGHT,
-  WALK_RIGHT_AND_JUMP,
   frames,
+  FRAME_SECONDS,
   placePlayerAt,
   walkRightLikeABot,
   jumpRightFromEdge,
+  jumpRightUntilLanded,
   fireOneShot,
 } from '../helpers/platformerPlayHelpers.js';
 
@@ -50,13 +54,17 @@ const ROCK_COLUMNS = [
   [SECOND_OUTCROP_FIRST_COLUMN, SECOND_OUTCROP_LAST_COLUMN],
 ];
 const SUMMIT_FIRST_COLUMN = 72;
+const AMARU_FRAME_SECONDS = 0.05;
+const AMARU_TRAIL_SECONDS = 60;
+const AMARU_START_X = 94;
+const TRAIL_START_X = platformerLevel4.player.x;
+const FRIEND_SETTLE_FRAMES = 60;
 const SUMMIT_LAST_COLUMN = 99;
 const ARENA_TRIGGER_X = 74;
 const WELL_INSIDE_SUMMIT_X = 78;
 const JUST_BEFORE_ARENA_X = 73.9;
 const OUTCROP_APPROACH_DISTANCE = 1.5;
 const OUTCROP_EDGE_OFFSET = 0.6;
-const SINGLE_JUMP_CLIMB_FRAMES = 40;
 const SETTLE_FRAMES = 10;
 const AMARU_DISTANCE_FROM_PLAYER = 4;
 const SHOT_PLAYER_X = 80;
@@ -142,18 +150,34 @@ describe('level 4 can be played', () => {
     expect(player.y).toBe(SUMMIT_Y);
   });
 
+  it('lets the friend follow the player all the way to the summit without being left behind', () => {
+    const player = placePlayer(platformerLevel4.player.x);
+    const friend = getPlatformerActorById('eu1');
+    let farthestDistance = 0;
+    walkRightLikeABot(player, WELL_INSIDE_SUMMIT_X, () => {
+      updatePlatformerCompanions(FRAME_SECONDS);
+      farthestDistance = Math.max(farthestDistance, Math.abs(player.x - friend.x));
+    });
+    expect(farthestDistance).toBeLessThan(COMPANION_TELEPORT_DISTANCE);
+    frames(player, STAND, FRIEND_SETTLE_FRAMES);
+    for (let frame = 0; frame < FRIEND_SETTLE_FRAMES; frame += 1) {
+      updatePlatformerCompanions(FRAME_SECONDS);
+    }
+    expect(friend.y).toBe(SUMMIT_Y);
+  });
+
   it('lets the player climb on the first rock with one jump', () => {
     const player = placePlayer(FIRST_OUTCROP_FIRST_COLUMN - OUTCROP_APPROACH_DISTANCE, GAP_FLOOR_Y);
-    frames(player, WALK_RIGHT_AND_JUMP, 1);
-    frames(player, WALK_RIGHT, SINGLE_JUMP_CLIMB_FRAMES);
+    jumpRightUntilLanded(player);
     expect(player.y).toBe(OUTCROP_ROOF_Y);
     expect(player.x).toBeGreaterThan(FIRST_OUTCROP_FIRST_COLUMN);
   });
 
-  it('crosses the gap between the two rocks only with the double jump', () => {
+  it('crosses the gap between the two rocks with the single jump and with the double jump', () => {
     const edgeX = FIRST_OUTCROP_LAST_COLUMN + OUTCROP_EDGE_OFFSET;
     const withSingleJump = jumpRightFromEdge(edgeX, OUTCROP_ROOF_Y, false);
-    expect(withSingleJump.y).toBe(GAP_FLOOR_Y);
+    expect(withSingleJump.y).toBe(OUTCROP_ROOF_Y);
+    expect(withSingleJump.x).toBeGreaterThan(SECOND_OUTCROP_FIRST_COLUMN);
     const withDoubleJump = jumpRightFromEdge(edgeX, OUTCROP_ROOF_Y, true);
     expect(withDoubleJump.y).toBe(OUTCROP_ROOF_Y);
     expect(withDoubleJump.x).toBeGreaterThan(SECOND_OUTCROP_FIRST_COLUMN);
@@ -198,6 +222,53 @@ describe('level 4 combat', () => {
     amaru.x = getPlatformerPlayer().x + AMARU_DISTANCE_FROM_PLAYER;
     fireOneShot();
     expect(amaru.life).toBe(amaru.maxLife);
+  });
+});
+
+function slitherAlongTheTrail(amaru) {
+  let farthestFromGround = 0;
+  for (let frame = 0; frame < AMARU_TRAIL_SECONDS / AMARU_FRAME_SECONDS; frame += 1) {
+    updatePlatformerEnemies(AMARU_FRAME_SECONDS);
+    amaru.segments.forEach((segment) => {
+      const ground = getSurfaceTop(Math.floor(amaru.x + segment.offsetX));
+      farthestFromGround = Math.max(farthestFromGround, Math.abs(segment.y - ground));
+    });
+  }
+  return farthestFromGround;
+}
+
+describe('level 4 Amaru on the trail', () => {
+  beforeEach(() => {
+    startPlatformerLevel(platformerLevel4);
+    resetPlatformerProjectiles();
+  });
+
+  it('slithers down every step of the trail to reach a player at the start, always close to the ground', () => {
+    placePlayer(TRAIL_START_X);
+    const amaru = getPlatformerActorById('amaru1');
+    amaru.visible = true;
+    amaru.x = AMARU_START_X;
+    damagePlatformerEnemy(amaru, 1);
+    const farthestFromGround = slitherAlongTheTrail(amaru);
+    expect(farthestFromGround).toBeLessThanOrEqual(SLITHER_LOOK_UP_ROWS);
+    expect(amaru.x).toBeLessThan(TRAIL_START_X + amaru.width);
+    amaru.segments.forEach((segment) => {
+      expect(segment.y).toBe(getSurfaceTop(Math.floor(amaru.x + segment.offsetX)));
+    });
+    expect(amaru.y).toBeLessThan(SUMMIT_Y);
+  });
+
+  it('slithers up the trail toward a player who waits on the summit', () => {
+    placePlayer(WELL_INSIDE_SUMMIT_X, SUMMIT_Y);
+    const amaru = getPlatformerActorById('amaru1');
+    amaru.visible = true;
+    amaru.x = TRAIL_START_X;
+    amaru.y = START_GROUND_Y;
+    placeSlitherOnGround(amaru);
+    damagePlatformerEnemy(amaru, 1);
+    const farthestFromGround = slitherAlongTheTrail(amaru);
+    expect(farthestFromGround).toBeLessThanOrEqual(SLITHER_LOOK_UP_ROWS);
+    expect(amaru.y).toBe(SUMMIT_Y);
   });
 });
 

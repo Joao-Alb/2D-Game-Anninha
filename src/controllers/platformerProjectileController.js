@@ -1,7 +1,12 @@
 import { PLATFORMER_WEAPONS, MAX_ALIVE_PROJECTILES, PROJECTILE_MAX_STEP } from '../config/platformer/weapons.js';
 import { getPlatformerPlayer, getPlatformerWeaponId } from './platformerLevelController.js';
 import { getMapColumns, isShotBlockedAt } from './platformerMapController.js';
-import { getPlatformerEnemies, canPlatformerEnemyBeHit, damagePlatformerEnemy } from './platformerEnemyController.js';
+import {
+  getPlatformerEnemies,
+  getPlatformerEnemyHitBoxes,
+  canPlatformerEnemyBeHit,
+  damagePlatformerEnemy,
+} from './platformerEnemyController.js';
 import { doBoxesOverlap } from './platformerCollisionController.js';
 
 let projectiles = [];
@@ -64,9 +69,13 @@ function isProjectileBlocked(projectile, weapon) {
   );
 }
 
+function isBoxTouchingEnemy(box, enemy) {
+  return getPlatformerEnemyHitBoxes(enemy).some((hitBox) => doBoxesOverlap(box, hitBox));
+}
+
 function findEnemyHitBy(projectile, weapon) {
   const box = toBox(projectile, weapon);
-  return getPlatformerEnemies().find((enemy) => canPlatformerEnemyBeHit(enemy) && doBoxesOverlap(box, enemy)) ?? null;
+  return getPlatformerEnemies().find((enemy) => canPlatformerEnemyBeHit(enemy) && isBoxTouchingEnemy(box, enemy)) ?? null;
 }
 
 function advanceProjectile(projectile, weapon, delta) {
