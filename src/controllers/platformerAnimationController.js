@@ -90,7 +90,12 @@ function updateStepFrame(actor) {
   if (look?.stepSeconds === undefined) {
     return;
   }
-  actor.frameIndex = Math.floor(actor.walkCycleTime / look.stepSeconds) % look.spriteIds.length;
+  if (look.sittingFrame !== undefined && actor.poseAmount > 0) {
+    actor.frameIndex = look.sittingFrame;
+    return;
+  }
+  const stepFrameCount = look.stepFrameCount ?? look.spriteIds.length;
+  actor.frameIndex = Math.floor(actor.walkCycleTime / look.stepSeconds) % stepFrameCount;
 }
 
 export function getPlatformerStepBob(actor) {
@@ -193,8 +198,8 @@ export function updatePlatformerAnimations(delta) {
   getPlatformerActors().forEach((actor) => {
     updateFrame(actor, delta);
     updateWalkCycleTime(actor, delta);
-    updateStepFrame(actor);
     updatePose(actor, delta);
+    updateStepFrame(actor);
     startPendingAirJumpSpin(actor);
     updateAnimation(actor, delta);
   });

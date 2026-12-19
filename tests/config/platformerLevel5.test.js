@@ -12,7 +12,7 @@ import {
   ACTOR_MESH_KINDS,
   ACTOR_NAME_KEYS,
 } from '../../src/config/platformer/actors.js';
-import { BEACH_TILE_TINT, TILE_PIXELS } from '../../src/config/platformer/view.js';
+import { BEACH_TILE_TINT, TILE_PIXELS, TARGET_VIEW_HEIGHT_PIXELS } from '../../src/config/platformer/view.js';
 import { getSpriteDrawing } from '../../src/controllers/platformerArtController.js';
 import { LEVEL5_MAP_ROWS } from '../../src/config/platformer/levels/level5Map.js';
 import {
@@ -20,6 +20,7 @@ import {
   FRIEND_ACTOR_IDS,
   ISA_ID,
   KAYNA_ID,
+  RODRIGO_ID,
   DUDA_ID,
   REINALDO_ID,
   DUDA_ROBOT_ID,
@@ -28,7 +29,8 @@ import {
   CRAB_IDS,
   ARENA_FRIEND_XS,
 } from '../../src/config/platformer/levels/level5Cast.js';
-import { DUDA_HAIR, REINALDO_HAIR, hairBackRects, hairFrontRects } from '../../src/config/platformer/sprites/beachHairRects.js';
+import { RODRIGO_OUTFIT } from '../../src/config/platformer/sprites/beachFriendSprites.js';
+import { DUDA_HAIR, REINALDO_HAIR, RODRIGO_HAIR, hairBackRects, hairFrontRects } from '../../src/config/platformer/sprites/beachHairRects.js';
 
 const SCREEN_WIDTH_TILES = 24;
 const MIN_SCREENS_WIDE = 4;
@@ -37,6 +39,8 @@ const MAP_ROW_COUNT = 14;
 const MAX_STEP_UP_TILES = 2;
 const HIGHEST_VISIBLE_Y = 13.7;
 const ARENA_FIRST_COLUMN = 74;
+const SCREEN_ASPECT_RATIO = 16 / 9;
+const MIN_SCREEN_MARGIN_TILES = 2.5;
 const SAND_STRIP_ROWS = 3;
 const ROBOT_SHOTS_TO_DEFEAT = 6;
 const CRAB_SHOTS_TO_DEFEAT = 2;
@@ -86,6 +90,10 @@ function getRects(spriteId) {
   return getSpriteDrawing(spriteId).rects;
 }
 
+function colorsOf(spriteId) {
+  return new Set(getRects(spriteId).map((rect) => rect.color));
+}
+
 describe('platformer level 5 script', () => {
   it('uses the level5 texts from texts.js for every spoken line', () => {
     const spoken = JSON.stringify(level5.cutscenes).match(/level5[A-Za-z]+/g);
@@ -104,14 +112,15 @@ describe('platformer level 5 script', () => {
     expect(TEXTS.level5Title).toBe('2024');
     expect(TEXTS.level5Subtitle).toBe('Praia da Baleia');
     expect(TEXTS.level5IntroNarrationYear).toBe('2024. Praia da Baleia.');
-    expect(TEXTS.level5IntroNarrationFriends).toBe('Sol, mar e os amigos dela: Reinaldo, Isa, Kaynã e Duda.');
+    expect(TEXTS.level5IntroNarrationFriends).toBe('Sol, mar e os amigos dela: Reinaldo, Isa, Kaynã, Rodrigo e Duda.');
     expect(TEXTS.level5RevealNarration).toBe('Tinha alguma coisa estranha com a Duda e o Reinaldo...');
     expect(TEXTS.level5RevealEuRobots).toBe('Eles são robôs!');
-    expect(TEXTS.level5RevealIsaAndKaynaProtect).toBe('Protege a gente!');
-    expect(TEXTS.isaAndKaynaName).toBe('Isa e Kaynã');
+    expect(TEXTS.level5RevealFriendsProtect).toBe('Protege a gente!');
+    expect(TEXTS.isaKaynaAndRodrigoName).toBe('Isa, Kaynã e Rodrigo');
+    expect(Object.hasOwn(TEXTS, 'isaAndKaynaName')).toBe(false);
     expect(TEXTS.level5VictoryElaFriends).toBe('Ninguém mexe com os meus amigos.');
     expect(TEXTS.level5VictoryTitle).toBe('Praia da Baleia salva!');
-    expect(TEXTS.level5VictoryBody).toBe('Isa e Kaynã a salvo, e o mar continua lindo.');
+    expect(TEXTS.level5VictoryBody).toBe('Isa, Kaynã e Rodrigo a salvo, e o mar continua lindo.');
     expect(TEXTS.level5DefeatTitle).toBe('Curto-circuito...');
     expect(TEXTS.level5DefeatBody).toBe('Tenta de novo, a maré tá subindo!');
   });
@@ -139,14 +148,25 @@ describe('platformer level 5 script', () => {
     expect(Object.keys(level5.cutscenes).sort()).toEqual(['intro', 'robotReveal', 'victory']);
   });
 
-  it('brings the four friends to the arena, with Isa and Kayna on the left and the others on the right', () => {
+  it('brings the five friends to the arena, with Isa, Kayna and Rodrigo on the left and the others on the right', () => {
     const steps = collectSteps(level5.cutscenes.robotReveal);
     const arrivals = steps.filter((step) => step.type === 'teleport' && FRIEND_IDS.includes(step.actorId));
     expect(arrivals.map((step) => step.actorId).sort()).toEqual([...FRIEND_IDS].sort());
     arrivals.forEach((step) => expect(step.x).toBe(ARENA_FRIEND_XS[step.actorId]));
     expect(ARENA_FRIEND_XS[ISA_ID]).toBeLessThan(ARENA_FRIEND_XS[DUDA_ID]);
     expect(ARENA_FRIEND_XS[KAYNA_ID]).toBeLessThan(ARENA_FRIEND_XS[REINALDO_ID]);
+    expect(ARENA_FRIEND_XS[RODRIGO_ID]).toBeLessThan(ARENA_FRIEND_XS[ISA_ID]);
+    expect(ARENA_FRIEND_XS[RODRIGO_ID]).toBeLessThan(ARENA_FIRST_COLUMN);
     expect(Math.min(ARENA_FRIEND_XS[DUDA_ID], ARENA_FRIEND_XS[REINALDO_ID])).toBeGreaterThan(ARENA_FIRST_COLUMN);
+  });
+
+  it('frames the five friends with room to spare on both sides of the screen during the reveal', () => {
+    const cameraPan = collectSteps(level5.cutscenes.robotReveal).find((step) => step.type === 'cameraPan');
+    const halfViewWidth = (TARGET_VIEW_HEIGHT_PIXELS / TILE_PIXELS / 2) * SCREEN_ASPECT_RATIO;
+    FRIEND_IDS.forEach((friendId) => {
+      expect(ARENA_FRIEND_XS[friendId] - (cameraPan.x - halfViewWidth)).toBeGreaterThanOrEqual(MIN_SCREEN_MARGIN_TILES);
+      expect(cameraPan.x + halfViewWidth - ARENA_FRIEND_XS[friendId]).toBeGreaterThanOrEqual(MIN_SCREEN_MARGIN_TILES);
+    });
   });
 
   it('makes Duda and Reinaldo shake and throw sparks before anyone speaks', () => {
@@ -160,11 +180,11 @@ describe('platformer level 5 script', () => {
     bursts.forEach((step) => expect(Object.hasOwn(PARTICLE_EFFECTS, step.effect)).toBe(true));
   });
 
-  it('says the lines of the reveal in order: narrator, eu, then Isa and Kayna together after the robots appear', () => {
+  it('says the lines of the reveal in order: narrator, eu, then Isa, Kayna and Rodrigo together after the robots appear', () => {
     const steps = collectSteps(level5.cutscenes.robotReveal);
     const speech = steps.filter((step) => step.type === 'narrate' || step.type === 'say');
     expect(speech.map((step) => step.actorId ?? 'narrator')).toEqual(['narrator', 'eu', ISA_ID]);
-    expect(speech[2]).toMatchObject({ speakerNameKey: 'isaAndKaynaName', textKey: 'level5RevealIsaAndKaynaProtect' });
+    expect(speech[2]).toMatchObject({ speakerNameKey: 'isaKaynaAndRodrigoName', textKey: 'level5RevealFriendsProtect' });
     const robotsShown = steps.filter((step) => step.type === 'setVisible' && step.visible && ROBOT_IDS.includes(step.actorId));
     const protectLine = steps.indexOf(speech[2]);
     const euLine = steps.indexOf(speech[1]);
@@ -186,11 +206,11 @@ describe('platformer level 5 script', () => {
     expect(shown.sort()).toEqual([...ROBOT_IDS].sort());
   });
 
-  it('huddles Isa and Kayna after the call for help and hands the camera back at the end', () => {
+  it('huddles Isa, Kayna and Rodrigo after the call for help and hands the camera back at the end', () => {
     const steps = collectSteps(level5.cutscenes.robotReveal);
-    const protectLine = steps.findIndex((step) => step.type === 'say' && step.speakerNameKey === 'isaAndKaynaName');
+    const protectLine = steps.findIndex((step) => step.type === 'say' && step.speakerNameKey === 'isaKaynaAndRodrigoName');
     const poses = steps.filter((step) => step.type === 'setPose');
-    expect(poses.map((step) => step.actorId).sort()).toEqual([ISA_ID, KAYNA_ID].sort());
+    expect(poses.map((step) => step.actorId).sort()).toEqual([ISA_ID, KAYNA_ID, RODRIGO_ID].sort());
     poses.forEach((step) => {
       expect(step.pose).toBe('sitting');
       expect(steps.indexOf(step)).toBeGreaterThan(protectLine);
@@ -207,19 +227,21 @@ describe('platformer level 5 script', () => {
     expect(level5.cutscenes.victory.at(-1)).toMatchObject({ type: 'fade', to: 'black' });
   });
 
-  it('stands Isa and Kayna up before they cheer', () => {
+  it('stands Isa, Kayna and Rodrigo up before they cheer', () => {
     const steps = collectSteps(level5.cutscenes.victory);
     const firstHop = steps.findIndex((step) => step.type === 'animate' && step.animation === 'hop');
     const standUps = steps.filter((step) => step.type === 'setPose' && step.pose === 'standing');
-    expect(standUps.map((step) => step.actorId).sort()).toEqual([ISA_ID, KAYNA_ID].sort());
+    expect(standUps.map((step) => step.actorId).sort()).toEqual([ISA_ID, KAYNA_ID, RODRIGO_ID].sort());
     standUps.forEach((step) => expect(steps.indexOf(step)).toBeLessThan(firstHop));
+    const hoppers = steps.filter((step) => step.type === 'animate' && step.animation === 'hop').map((step) => step.actorId);
+    expect(hoppers.sort()).toEqual([ISA_ID, KAYNA_ID, RODRIGO_ID].sort());
   });
 
-  it('lets the friends say only one line, shouted together by Isa and Kayna', () => {
+  it('lets the friends say only one line, shouted together by Isa, Kayna and Rodrigo', () => {
     const allSteps = Object.values(level5.cutscenes).flatMap(collectSteps);
     const friendLines = allSteps.filter((step) => step.type === 'say' && FRIEND_IDS.includes(step.actorId));
     expect(friendLines).toHaveLength(1);
-    expect(friendLines[0].speakerNameKey).toBe('isaAndKaynaName');
+    expect(friendLines[0].speakerNameKey).toBe('isaKaynaAndRodrigoName');
   });
 });
 
@@ -323,14 +345,13 @@ describe('platformer level 5 rules', () => {
   });
 
   it('gives the robots a red visor and a gray body the people do not have', () => {
-    const colorsOf = (spriteId) => new Set(getRects(spriteId).map((rect) => rect.color));
     expect(colorsOf('roboDudaStepA').has('#ff2a2a')).toBe(true);
     expect(colorsOf('dudaStepA').has('#ff2a2a')).toBe(false);
     expect(colorsOf('roboReinaldoStepA').has('#a3acb6')).toBe(true);
   });
 
   it('draws the people and the robots in two steps with the same size', () => {
-    ['duda', 'reinaldo', 'roboDuda', 'roboReinaldo', 'crab'].forEach((name) => {
+    ['duda', 'reinaldo', 'rodrigo', 'roboDuda', 'roboReinaldo', 'crab'].forEach((name) => {
       const first = getSpriteDrawing(`${name}StepA`);
       const second = getSpriteDrawing(`${name}StepB`);
       expect(first.width).toBe(second.width);
@@ -348,7 +369,7 @@ describe('platformer level 5 rules', () => {
 });
 
 describe('platformer level 5 friends', () => {
-  it('has the four friends visible near the start, looking at the player', () => {
+  it('has the five friends visible near the start, looking at the player', () => {
     const friends = level5.npcs;
     expect(friends.map((friend) => friend.id)).toEqual(FRIEND_IDS);
     expect(friends.map((friend) => friend.actorId)).toEqual(FRIEND_ACTOR_IDS);
@@ -370,15 +391,58 @@ describe('platformer level 5 friends', () => {
     expect(TEXTS[ACTOR_NAME_KEYS.kayna]).toBe('Kaynã');
   });
 
-  it('draws Duda and Reinaldo as people in steps and names them', () => {
-    ['duda', 'reinaldo'].forEach((actorId) => {
-      expect(DRAWN_ACTORS[actorId].spriteIds).toEqual([`${actorId}StepA`, `${actorId}StepB`]);
+  it('draws Duda, Reinaldo and Rodrigo as people in steps and names them', () => {
+    ['duda', 'reinaldo', 'rodrigo'].forEach((actorId) => {
+      expect(DRAWN_ACTORS[actorId].spriteIds.slice(0, 2)).toEqual([`${actorId}StepA`, `${actorId}StepB`]);
       expect(ACTOR_MESH_KINDS[actorId]).toBe('stepped');
     });
     expect(TEXTS[ACTOR_NAME_KEYS.duda]).toBe('Duda');
     expect(TEXTS[ACTOR_NAME_KEYS.reinaldo]).toBe('Reinaldo');
+    expect(TEXTS[ACTOR_NAME_KEYS.rodrigo]).toBe('Rodrigo');
     expect(TEXTS.dudaRobotName).toBe('Duda robô');
     expect(TEXTS.reinaldoRobotName).toBe('Reinaldo robô');
+  });
+
+  it('keeps Rodrigo as a normal friend, who never becomes a robot or an enemy', () => {
+    const enemyIds = level5.enemies.map((enemy) => enemy.id);
+    const enemyActorIds = Object.values(PLATFORMER_ENEMY_TYPES).map((type) => type.actorId);
+    expect(enemyIds).not.toContain(RODRIGO_ID);
+    expect(ROBOT_IDS).not.toContain(RODRIGO_ID);
+    expect(enemyActorIds.some((actorId) => actorId.toLowerCase().includes('rodrigo'))).toBe(false);
+    const rodrigo = level5.npcs.find((friend) => friend.id === RODRIGO_ID);
+    expect(rodrigo.actorId).toBe('rodrigo');
+    expect(rodrigo.visible ?? true).toBe(true);
+    expect(collectSteps(level5.cutscenes.robotReveal).some((step) => step.type === 'setVisible' && step.actorId === RODRIGO_ID)).toBe(false);
+    expect(collectSteps(level5.cutscenes.robotReveal).some((step) => step.type === 'animate' && step.actorId === RODRIGO_ID)).toBe(false);
+  });
+
+  it('draws Rodrigo with short dark hair and clothes that no other friend wears', () => {
+    const rodrigoColors = colorsOf('rodrigoStepA');
+    expect(RODRIGO_HAIR.longBack).toBe(false);
+    expect(RODRIGO_HAIR.color).not.toBe(REINALDO_HAIR.color);
+    expect(rodrigoColors.has(RODRIGO_HAIR.color)).toBe(true);
+    ['dudaStepA', 'reinaldoStepA'].forEach((otherId) => {
+      const otherColors = colorsOf(otherId);
+      expect([RODRIGO_OUTFIT.top, RODRIGO_OUTFIT.bottom].some((color) => otherColors.has(color))).toBe(false);
+    });
+    expect(rodrigoColors.has(RODRIGO_OUTFIT.top)).toBe(true);
+    expect(rodrigoColors.has(RODRIGO_OUTFIT.bottom)).toBe(true);
+  });
+
+  it('draws a crouched Rodrigo with his own clothes, as tall as the steps and lower in the picture', () => {
+    const crouched = getSpriteDrawing('rodrigoCrouched');
+    const standing = getSpriteDrawing('rodrigoStepA');
+    expect(crouched.width).toBe(standing.width);
+    expect(crouched.height).toBe(standing.height);
+    expect(colorsOf('rodrigoCrouched').has(RODRIGO_OUTFIT.top)).toBe(true);
+    expect(colorsOf('rodrigoCrouched').has(RODRIGO_OUTFIT.bottom)).toBe(true);
+    const highestRow = (spriteId) => Math.min(...getRects(spriteId).map((rect) => rect.y));
+    expect(highestRow('rodrigoCrouched')).toBeGreaterThan(highestRow('rodrigoStepA'));
+  });
+
+  it('gives Rodrigo a crouched frame outside his two walking steps', () => {
+    expect(DRAWN_ACTORS.rodrigo.spriteIds[DRAWN_ACTORS.rodrigo.sittingFrame]).toBe('rodrigoCrouched');
+    expect(DRAWN_ACTORS.rodrigo.stepFrameCount).toBe(2);
   });
 });
 
@@ -435,11 +499,11 @@ describe('platformer level 5 scenery', () => {
     ['beachKiosk', 'beachTowel', 'beachChair', 'beachRock'].forEach((spriteId) => expect(spriteIds).toContain(spriteId));
   });
 
-  it('puts the kiosk right before the arena, over the place where Isa and Kayna hide', () => {
+  it('puts the kiosk right before the arena, over the place where Isa, Kayna and Rodrigo hide', () => {
     const kiosk = level5.props.find((prop) => prop.sprites[0] === 'beachKiosk');
     const halfWidth = getSpriteDrawing('beachKiosk').width / TILE_PIXELS / 2;
     expect(kiosk.x + halfWidth).toBeLessThanOrEqual(ARENA_FIRST_COLUMN);
-    [ISA_ID, KAYNA_ID].forEach((friendId) => {
+    [ISA_ID, KAYNA_ID, RODRIGO_ID].forEach((friendId) => {
       expect(Math.abs(ARENA_FRIEND_XS[friendId] - kiosk.x)).toBeLessThan(halfWidth);
     });
   });

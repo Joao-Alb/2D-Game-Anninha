@@ -15,7 +15,7 @@ const HILLS_BOTTOM = 5.5;
 const SEA_BOTTOM = 3;
 const BASE_GROUND_Y = 3;
 const DUNE_GROUND_Y = 4;
-const KIOSK_X = 70;
+const KIOSK_X = 71.7;
 
 export const LEVEL5_LAYERS = [
   { id: 'sky', sprite: 'daySkyBands', worldSpeed: 0, repeat: true, bottom: 0, order: 'sky' },

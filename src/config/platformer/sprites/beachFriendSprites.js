@@ -1,5 +1,5 @@
 import { ellipseRects, outlinedRect } from './shapeRects.js';
-import { DUDA_HAIR, REINALDO_HAIR, hairBackRects, hairFrontRects } from './beachHairRects.js';
+import { DUDA_HAIR, REINALDO_HAIR, RODRIGO_HAIR, hairBackRects, hairFrontRects } from './beachHairRects.js';
 import {
   FIGURE_WIDTH,
   FIGURE_HEIGHT,
@@ -51,7 +51,22 @@ const REINALDO_OUTFIT = {
   bottomRows: 3,
   bottomInset: 0,
 };
+export const RODRIGO_OUTFIT = {
+  hair: RODRIGO_HAIR,
+  skin: '#e2b48c',
+  skinShade: '#c0926c',
+  top: '#59b36a',
+  topShade: '#3f9150',
+  bottom: '#f08a3c',
+  bottomShade: '#c76a24',
+  sleeveRows: 1,
+  topRows: TORSO.height - 1,
+  bottomTop: 18,
+  bottomRows: 4,
+  bottomInset: -1,
+};
 
+const CROUCH_DROP_ROWS = 5;
 const FACE_EYE = [14, 8, 1, 2, EYE];
 const FACE_MOUTH = [14, 11, 2, 1, MOUTH];
 
@@ -115,6 +130,24 @@ function buildFriendRects(outfit, pose) {
   ];
 }
 
+function shiftDown(rects, rows) {
+  return rects.map(([x, y, width, height, color]) => [x, y + rows, width, height, color]);
+}
+
+function buildCrouchedRects(outfit) {
+  const upperBody = [
+    ...hairBackRects(outfit.hair),
+    ...armRects(BACK_ARM_X, 0, outfit),
+    ...torsoRects(outfit),
+    ...bottomRects(outfit),
+    ...armRects(FRONT_ARM_X, 0, outfit),
+    [NECK.x, NECK.y, NECK.width, NECK.height, outfit.skinShade],
+    ...headRects(outfit),
+    ...hairFrontRects(outfit.hair),
+  ];
+  return [...shiftDown(upperBody, CROUCH_DROP_ROWS), ...footRects(BACK_LEG_X, 0), ...footRects(FRONT_LEG_X, 0)];
+}
+
 function friendSprite(outfit, pose) {
   return { width: FIGURE_WIDTH, height: FIGURE_HEIGHT, rects: buildFriendRects(outfit, pose) };
 }
@@ -124,4 +157,7 @@ export const BEACH_FRIEND_SPRITES = {
   dudaStepB: friendSprite(DUDA_OUTFIT, STEP_B_POSE),
   reinaldoStepA: friendSprite(REINALDO_OUTFIT, STEP_A_POSE),
   reinaldoStepB: friendSprite(REINALDO_OUTFIT, STEP_B_POSE),
+  rodrigoStepA: friendSprite(RODRIGO_OUTFIT, STEP_A_POSE),
+  rodrigoStepB: friendSprite(RODRIGO_OUTFIT, STEP_B_POSE),
+  rodrigoCrouched: { width: FIGURE_WIDTH, height: FIGURE_HEIGHT, rects: buildCrouchedRects(RODRIGO_OUTFIT) },
 };
