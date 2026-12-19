@@ -7,6 +7,7 @@ import {
   getPlatformerStepLook,
   isPlatformerPoseAvailable,
   getPlatformerSpriteMirror,
+  isFloatingPlatformerActor,
 } from '../../src/controllers/platformerAnimationController.js';
 import { startPlatformerLevel, getPlatformerActorById, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
 import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS, FACING_LEFT, FACING_RIGHT } from '../../src/config/platformer/actors.js';
@@ -424,6 +425,39 @@ describe('drawn npc step frames', () => {
     expect(getPlatformerStepBob(woman)).toBeCloseTo(DRAWN_ACTORS.senhora.stepBobHeight, 5);
     woman.moving = false;
     expect(getPlatformerStepBob(woman)).toBe(0);
+  });
+});
+
+describe('floating drawn actor', () => {
+  const SAUCER = { id: 'disco1', actorId: 'discoVoador', x: 12, y: GROUND_TOP + 8, facing: 1, visible: true };
+  const WOMAN = { id: 'senhora1', actorId: 'senhora', x: 14, y: GROUND_TOP, facing: 1, visible: true };
+  const SAUCER_BLINK_SECONDS = DRAWN_ACTORS.discoVoador.stepSeconds;
+
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel({ npcs: [SAUCER, WOMAN] })));
+
+  it('knows which actors float', () => {
+    expect(isFloatingPlatformerActor(getPlatformerActorById('disco1'))).toBe(true);
+    expect(isFloatingPlatformerActor(getPlatformerActorById('senhora1'))).toBe(false);
+    expect(isFloatingPlatformerActor(getPlatformerPlayer())).toBe(false);
+  });
+
+  it('keeps blinking its frames while it hovers still', () => {
+    const saucer = getPlatformerActorById('disco1');
+    const seen = [];
+    updatePlatformerAnimations(SAUCER_BLINK_SECONDS / 2);
+    seen.push(saucer.frameIndex);
+    for (let step = 0; step < DRAWN_ACTORS.discoVoador.spriteIds.length * 2 - 1; step += 1) {
+      updatePlatformerAnimations(SAUCER_BLINK_SECONDS);
+      seen.push(saucer.frameIndex);
+    }
+    expect(saucer.moving).toBe(false);
+    expect(seen).toEqual([0, 1, 0, 1]);
+  });
+
+  it('does not make a standing drawn npc change its frame', () => {
+    const woman = getPlatformerActorById('senhora1');
+    updatePlatformerAnimations(DRAWN_ACTORS.senhora.stepSeconds * 3);
+    expect(woman.frameIndex).toBe(0);
   });
 });
 

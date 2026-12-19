@@ -71,8 +71,12 @@ function updateFrame(actor, delta) {
   actor.frameIndex = frames[Math.floor(actor.walkTime / WALK_FRAME_SECONDS) % frames.length];
 }
 
+export function isFloatingPlatformerActor(actor) {
+  return DRAWN_ACTORS[actor.actorId]?.floating === true;
+}
+
 function updateWalkCycleTime(actor, delta) {
-  if (actor.moving) {
+  if (actor.moving || isFloatingPlatformerActor(actor)) {
     actor.walkCycleTime += delta;
   }
 }

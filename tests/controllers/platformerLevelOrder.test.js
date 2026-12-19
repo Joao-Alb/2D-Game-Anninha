@@ -15,7 +15,7 @@ import {
 } from '../../src/controllers/gameFlowController.js';
 import { FLOW_STAGES, SCREEN_NAMES } from '../../src/config/flow.js';
 
-const LEVEL_COUNT = 4;
+const LEVEL_COUNT = 5;
 
 function winCurrentLevel() {
   beginPlaying();
@@ -70,18 +70,40 @@ describe('platformer game flow', () => {
     expect(getCurrentLevel().id).toBe('level4');
     expect(getCurrentStage()).toBe(FLOW_STAGES.levelIntro);
     expect(getNextScreen().name).toBe(SCREEN_NAMES.level);
+    expect(isLastLevel()).toBe(false);
+  });
+
+  it('goes to level 5 when the victory message of level 4 is confirmed', () => {
+    winThroughLevel(4);
+    expect(getCurrentLevel().id).toBe('level5');
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelIntro);
+    expect(getNextScreen().name).toBe(SCREEN_NAMES.level);
     expect(isLastLevel()).toBe(true);
   });
 
-  it('shows the ending after winning level 4', () => {
+  it('shows the ending after winning level 5', () => {
     winThroughLevel(LEVEL_COUNT);
     expect(getCurrentStage()).toBe(FLOW_STAGES.ending);
     expect(getNextScreen().name).toBe(SCREEN_NAMES.message);
     expect(getNextScreen().params.titleKey).toBe('endingTitle');
   });
 
-  it('shows the own victory and defeat messages of level 4 and plays level 4 again', () => {
+  it('shows the own victory and defeat messages of level 5 and plays level 5 again', () => {
     winThroughLevel(LEVEL_COUNT - 1);
+    beginPlaying();
+    failLevel();
+    finishDefeatPause();
+    expect(getNextScreen().params.titleKey).toBe('level5DefeatTitle');
+    expect(getNextScreen().params.bodyKey).toBe('level5DefeatBody');
+    confirmMessage();
+    expect(getCurrentLevel().id).toBe('level5');
+    winCurrentLevel();
+    expect(getNextScreen().params.titleKey).toBe('level5VictoryTitle');
+    expect(getNextScreen().params.bodyKey).toBe('level5VictoryBody');
+  });
+
+  it('shows the own victory and defeat messages of level 4 and plays level 4 again', () => {
+    winThroughLevel(3);
     beginPlaying();
     failLevel();
     finishDefeatPause();

@@ -1,6 +1,6 @@
 # Como continuar este projeto em outro computador
 
-Estado em 18/12/2026. Prazo: jogo pronto até 20/12 (aniversário dela é 24/12).
+Estado em 19/12/2026. Prazo: jogo pronto até 20/12 (aniversário dela é 24/12).
 
 ## 1. Preparar a máquina
 
@@ -48,7 +48,7 @@ Para ter o mesmo time e a mesma memória:
 - **Arte:** atlas Kenney "Pixel Platformer" (CC0), em `public/assets/pixel/`. O resto é desenhado como dados em `src/config/platformer/sprites/`.
 - **Controles:** pulo de 5 tiles e pulo duplo de 4 (`AIR_JUMPS = 1`), coyote time e jump buffer. Atira com X, J ou clique. A câmera sobe na vertical quando ela pula alto.
 - **Personagens:** ela é a jogável. Ele é um NPC que segue ela.
-- **Fase 1 (2020), drive-in: pronta.** Robô gigante do drive-in, carros como plataformas e um vão de 5 tiles entre os carros.
+- **Fase 1 (2020), drive-in: pronta.** Robô gigante do drive-in (sai do chão, no meio de uma chuva de pedras), carros como plataformas e um vão de 5 tiles entre os carros.
 - **Fase 2 (2021), churrasqueira: pronta.**
   - Pedido de namoro; o "Não." dela; ela pede de volta; "vale dia 1".
   - Taturana gigante ("Isso foi em 2026!").
@@ -61,20 +61,21 @@ Para ter o mesmo time e a mesma memória:
   - Regra de dados `thinAir` (a vida cai devagar até um piso, fora das cutscenes) e passos de cutscene novos `restoreLife` e `setPose` (sentar).
   - Figurante desenhada em dados, a senhora andina (`DRAWN_ACTORS` em `actors.js`).
   - Limpeza da fase 3: `BANDIT_IDS` em um só lugar (`level3Cast.js`) e números mágicos viraram constantes.
-- **Testes:** 656, além de eslint e build ok.
+- **Fase 5 (2025), São Thomé das Letras: pronta.** O dono pulou 2024 de propósito.
+  - Entardecer (`tileTint: DUSK_TILE_TINT`), cachoeira com poço, ladeira de pedra em degraus de até 2 tiles, igreja amarela, postes acesos, morro com cruz como arena.
+  - Arma `quartzChip` (lasca de quartzito). Cinco ETzinhos (2 tiros cada) pela ladeira e o ET chefe (20 tiros) na arena, escondido até o disco voador descer.
+  - Quatro amigos parados (`npcs`, atores `amigoAmarelo`, `amigoMarrom`, `amigoCubo`, `amigoDourado`, nome "Amigo") e o disco voador (`DRAWN_ACTORS.discoVoador`, `floating: true`).
+  - Recursos novos do motor, todos genéricos e testados: passo `moveActor` com `y` opcional (anda em linha reta no ar), ator desenhado `floating` (sem gravidade, piscando parado) e inimigo com `followsGround: true` (acompanha o degrau do chão).
+  - Lição da câmera: ela fica ancorada embaixo e só mostra de `y` ≈ -0,3 a 13,7. Por isso o morro final fica em `y = 6` e o disco voador paira em `y = 10,2`.
+- **Testes:** 921, além de eslint e build ok.
 
-## 5. Próximo passo: fase 5 (2024)
+## 5. Próximo passo: fase 6 ("hoje")
 
-Falta a história de 2024, que só o dono sabe. Perguntar a ele:
-- o momento marcante de 2024 e o lugar (de preferência com fotos);
-- uma ideia de inimigo ou obstáculo absurdo;
-- uma variação de regra opcional (no máximo uma).
-
-Depois, criar `src/config/platformer/levels/level5.js`, `level5Map.js`, `level5Backdrop.js` e `level5Cutscenes.js`, com as falas em `src/config/texts.js`. Registrar a fase em `levels/index.js`, numa branch `feat/level5-...`. Use a fase 4 como modelo mais recente (regra de dados `thinAir`, `restoreLife`, figurante desenhada, chefe com malha própria) e leia `docs/COMO-CRIAR-FASE.md`.
+A fase 6 ainda não tem roteiro: o dono decide entre coletar "lembranças" com mensagem final pessoal ou um chefe final. Perguntar a ele e, depois, criar `src/config/platformer/levels/level6.js`, `level6Map.js`, `level6Backdrop.js` e `level6Cutscenes.js`, com as falas em `src/config/texts.js`. Registrar a fase em `levels/index.js`, numa branch `feat/level6-...`. Use a fase 5 como modelo mais recente (atores `floating`, `moveActor` com `y`, inimigos `followsGround`, elenco em `level5Cast.js`) e leia `docs/COMO-CRIAR-FASE.md`.
 
 ## 6. Pendências
 
-- **Fases 5 (2024) e 6 ("hoje"):** a fase 6 ainda decide entre juntar memórias e chefe final.
+- **Fase 6 ("hoje"):** ainda decide entre juntar memórias e chefe final.
 - **Modo 2 jogadores:** combinado deixar para o fim, só se sobrar tempo.
   - Ideia: opção 1P/2P na abertura, WASD para ela e setas para ele.
   - Câmera no meio dos dois, com teleporte se um ficar para trás.
@@ -88,7 +89,6 @@ Depois, criar `src/config/platformer/levels/level5.js`, `level5Map.js`, `level5B
   - chave do nome do inimigo duplicada em `actors.js` e `enemyTypes.js`.
 - **Lacunas visuais:**
   - o casal fica em pé no banco;
-  - o robô aparece ao lado da telona, não de trás dela;
   - o chão é repetitivo;
   - as telas de vitória e de fim são genéricas.
 - **O dono ainda vai retestar o pulo duplo.**

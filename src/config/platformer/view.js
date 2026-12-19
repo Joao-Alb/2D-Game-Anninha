@@ -40,6 +40,7 @@ export const RENDER_ORDER_BY_ROLE = {
 
 export const NIGHT_TILE_TINT = 0x9fb0ee;
 export const DAY_TILE_TINT = 0xffffff;
+export const DUSK_TILE_TINT = 0xd8bfd0;
 export const HIT_TINT_COLOR = 0xff3a2a;
 export const GLOW_TEXTURE_PIXELS = 64;
 export const GLOW_FLICKER_SECONDS = 0.35;

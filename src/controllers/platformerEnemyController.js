@@ -1,12 +1,13 @@
 import { ACTOR_ROLES } from '../config/platformer/actors.js';
 import { ENEMY_INVULNERABLE_SECONDS } from '../config/combat.js';
-import { PLATFORMER_ENEMY_TYPES, ENEMY_STATES } from '../config/platformer/enemyTypes.js';
+import { PLATFORMER_ENEMY_TYPES, ENEMY_STATES, ENEMY_GROUND_LOOK_UP_ROWS } from '../config/platformer/enemyTypes.js';
 import { getPlatformerActors, getPlatformerPlayer } from './platformerLevelController.js';
 import { applyDamage, isAlive } from './damageController.js';
 import { damagePlatformerPlayer } from './platformerPlayerController.js';
 import { doBoxesOverlap } from './platformerCollisionController.js';
 import { startPlatformerAnimation } from './platformerAnimationController.js';
 import { isSlithering, getSlitherHitBoxes, updateSlitherSegments } from './platformerSlitherController.js';
+import { findSurfaceTop } from './platformerMapController.js';
 
 function isEnemy(actor) {
   return actor.role === ACTOR_ROLES.enemy;
@@ -68,6 +69,11 @@ function updateIdleEnemy(enemy, player) {
   }
 }
 
+function stayOnGround(enemy) {
+  const startRow = Math.floor(enemy.y) + ENEMY_GROUND_LOOK_UP_ROWS;
+  enemy.y = findSurfaceTop(enemy.x, startRow) ?? enemy.y;
+}
+
 function walkToward(enemy, player, delta) {
   const enemyType = getPlatformerEnemyType(enemy);
   const offset = player.x - enemy.x;
@@ -77,6 +83,9 @@ function walkToward(enemy, player, delta) {
   }
   enemy.facing = Math.sign(offset);
   enemy.x += enemy.facing * Math.min(enemyType.speed * delta, Math.abs(offset));
+  if (enemyType.followsGround) {
+    stayOnGround(enemy);
+  }
 }
 
 function attackIfTouching(enemy, player) {

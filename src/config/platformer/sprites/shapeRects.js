@@ -26,3 +26,13 @@ export function bandedEllipseRects(centerX, centerY, radiusX, radiusY, bands) {
     return [x, y, width, ROW_HEIGHT, color];
   });
 }
+
+const OUTLINE_THICKNESS = 1;
+const OUTLINE_GROWTH = OUTLINE_THICKNESS * HALF;
+
+export function outlinedRect(x, y, width, height, fill, outline) {
+  return [
+    [x - OUTLINE_THICKNESS, y - OUTLINE_THICKNESS, width + OUTLINE_GROWTH, height + OUTLINE_GROWTH, outline],
+    [x, y, width, height, fill],
+  ];
+}

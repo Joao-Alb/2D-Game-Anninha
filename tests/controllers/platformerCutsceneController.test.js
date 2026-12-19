@@ -413,3 +413,59 @@ describe('platformer cutscenes with a slithering actor', () => {
     expect(frontSegment.y).toBeLessThan(HIGH_GROUND);
   });
 });
+
+describe('platformer cutscene moveActor with a height', () => {
+  const SAUCER_START_Y = 20;
+  const SAUCER_END = { x: 16, y: 12, speed: 5 };
+  const SAUCER = { id: 'disco1', actorId: 'discoVoador', x: 10, y: SAUCER_START_Y, facing: 1, visible: true };
+  const MOVE_SAUCER = { type: 'moveActor', actorId: 'disco1', ...SAUCER_END };
+  const TRAVEL_SECONDS = Math.hypot(SAUCER_END.x - SAUCER.x, SAUCER_END.y - SAUCER_START_Y) / SAUCER_END.speed;
+
+  beforeEach(() => {
+    resetInput();
+    startPlatformerLevel(buildPlatformerLevel({ enemies: [], npcs: [SAUCER] }));
+    setPlatformerViewport(1280, 720);
+    resetPlatformerCamera();
+    resetPlatformerCutscene();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  it('moves in a straight line to the point, at the speed asked', () => {
+    playPlatformerCutscene([MOVE_SAUCER]);
+    run(TRAVEL_SECONDS / 2);
+    const saucer = getPlatformerActorById('disco1');
+    expect(saucer.x).toBeCloseTo((SAUCER.x + SAUCER_END.x) / 2, 5);
+    expect(saucer.y).toBeCloseTo((SAUCER_START_Y + SAUCER_END.y) / 2, 5);
+    expect(saucer.moving).toBe(true);
+  });
+
+  it('stops exactly at the point and takes no more time than the straight line needs', () => {
+    playPlatformerCutscene([MOVE_SAUCER]);
+    run(TRAVEL_SECONDS + FRAME_SECONDS);
+    const saucer = getPlatformerActorById('disco1');
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    expect(saucer.x).toBe(SAUCER_END.x);
+    expect(saucer.y).toBe(SAUCER_END.y);
+    expect(saucer.moving).toBe(false);
+  });
+
+  it('goes straight up or down when the destination has the same x', () => {
+    playPlatformerCutscene([{ type: 'moveActor', actorId: 'disco1', x: SAUCER.x, y: SAUCER_END.y, speed: SAUCER_END.speed }]);
+    run(1);
+    const saucer = getPlatformerActorById('disco1');
+    expect(saucer.x).toBe(SAUCER.x);
+    expect(saucer.y).toBeCloseTo(SAUCER_START_Y - SAUCER_END.speed, 5);
+  });
+
+  it('keeps the height of the actor when the step has no y', () => {
+    playPlatformerCutscene([{ type: 'moveActor', actorId: 'disco1', x: SAUCER_END.x, speed: SAUCER_END.speed }]);
+    run(1);
+    expect(getPlatformerActorById('disco1').y).toBe(SAUCER_START_Y);
+  });
+
+  it('skips a step whose y is not a number and warns', () => {
+    playPlatformerCutscene([{ type: 'moveActor', actorId: 'disco1', x: SAUCER_END.x, y: 'high' }]);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    expect(console.warn).toHaveBeenCalledTimes(1);
+  });
+});

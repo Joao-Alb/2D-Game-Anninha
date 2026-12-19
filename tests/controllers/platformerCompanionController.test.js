@@ -154,3 +154,21 @@ describe('platformer npcs and companion following', () => {
     expect(npc.onGround).toBe(true);
   });
 });
+
+describe('platformer floating actors', () => {
+  const FLOATING_HEIGHT = GROUND_TOP + 8;
+  const SAUCER = { id: 'disco1', actorId: 'discoVoador', x: 30, y: FLOATING_HEIGHT, visible: true };
+
+  function startLevelWithSaucer() {
+    startPlatformerLevel(buildPlatformerLevel({ enemies: [], npcs: [SAUCER] }));
+  }
+
+  it('keeps a floating actor in the air while the others settle on the ground', () => {
+    startLevelWithSaucer();
+    for (let frame = 0; frame < 120; frame += 1) {
+      settleActorsOnGround(FRAME_SECONDS);
+    }
+    expect(getPlatformerActorById('disco1').y).toBe(FLOATING_HEIGHT);
+    expect(getPlatformerPlayer().onGround).toBe(true);
+  });
+});

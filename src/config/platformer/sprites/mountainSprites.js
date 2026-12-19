@@ -1,6 +1,6 @@
 import { MOUNTAIN_BANDS, MOUNTAIN_SHADE_BANDS } from './andeanPalette.js';
 
-const COLUMN_WIDTH = 2;
+export const RIDGE_COLUMN_WIDTH = 2;
 
 const SNOW_PEAKS_WIDTH = 288;
 const SNOW_PEAKS_HEIGHT = 150;
@@ -70,17 +70,24 @@ function findSegment(points, x) {
   return { from: points[nextIndex - 1], to: points[nextIndex] };
 }
 
+function interpolateHeight({ from, to }, x) {
+  return Math.round(from[1] + ((to[1] - from[1]) * (x - from[0])) / (to[0] - from[0]));
+}
+
+export function ridgeHeightAt(points, x) {
+  return interpolateHeight(findSegment(points, x), x);
+}
+
 function buildColumns(width, points) {
-  const count = width / COLUMN_WIDTH;
+  const count = width / RIDGE_COLUMN_WIDTH;
   return Array.from({ length: count }, (_, index) => {
-    const x = index * COLUMN_WIDTH;
-    const { from, to } = findSegment(points, x);
-    const height = Math.round(from[1] + ((to[1] - from[1]) * (x - from[0])) / (to[0] - from[0]));
-    return { index, x, height, shaded: to[1] < from[1] };
+    const x = index * RIDGE_COLUMN_WIDTH;
+    const segment = findSegment(points, x);
+    return { index, x, height: interpolateHeight(segment, x), shaded: segment.to[1] < segment.from[1] };
   });
 }
 
-function ridgeSprite({ width, height, points, paintColumn }) {
+export function ridgeSprite({ width, height, points, paintColumn }) {
   const columns = buildColumns(width, points);
   const rects = columns.flatMap((column) =>
     paintColumn({ x: column.x, index: column.index, top: height - column.height, bottom: height, shaded: column.shaded }),
@@ -91,9 +98,9 @@ function ridgeSprite({ width, height, points, paintColumn }) {
 function paintSnowPeakColumn({ x, index, top, bottom, shaded }) {
   const snowLine = SNOW_LINE_Y + (index % SNOW_LINE_JAGGEDNESS) * SNOW_LINE_STEP;
   const rockColor = shaded ? SNOW_ROCK_SHADE_COLOR : SNOW_ROCK_COLOR;
-  const rects = [[x, top, COLUMN_WIDTH, bottom - top, rockColor]];
+  const rects = [[x, top, RIDGE_COLUMN_WIDTH, bottom - top, rockColor]];
   if (top < snowLine) {
-    rects.push([x, top, COLUMN_WIDTH, snowLine - top, shaded ? SNOW_SHADE_COLOR : SNOW_COLOR]);
+    rects.push([x, top, RIDGE_COLUMN_WIDTH, snowLine - top, shaded ? SNOW_SHADE_COLOR : SNOW_COLOR]);
   }
   return rects;
 }
@@ -112,7 +119,7 @@ function paintRainbowColumn({ x, top, bottom, shaded }) {
   let y = top;
   while (y < bottom) {
     const end = Math.min(bottom, getBandEnd(x, y));
-    rects.push([x, y, COLUMN_WIDTH, end - y, colors[getBandIndex(x, y) % colors.length]]);
+    rects.push([x, y, RIDGE_COLUMN_WIDTH, end - y, colors[getBandIndex(x, y) % colors.length]]);
     y = end;
   }
   return rects;
@@ -120,8 +127,8 @@ function paintRainbowColumn({ x, top, bottom, shaded }) {
 
 function paintHillColumn({ x, top, bottom, shaded }) {
   return [
-    [x, top, COLUMN_WIDTH, bottom - top, shaded ? HILL_SHADE_COLOR : HILL_COLOR],
-    [x, top, COLUMN_WIDTH, HILL_RIM_ROWS, HILL_RIM_COLOR],
+    [x, top, RIDGE_COLUMN_WIDTH, bottom - top, shaded ? HILL_SHADE_COLOR : HILL_COLOR],
+    [x, top, RIDGE_COLUMN_WIDTH, HILL_RIM_ROWS, HILL_RIM_COLOR],
   ];
 }
 

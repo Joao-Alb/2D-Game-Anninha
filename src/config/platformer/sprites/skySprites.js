@@ -17,8 +17,37 @@ const DAY_SKY_BAND_COLORS = [
   '#c3e1f9',
 ];
 
-const CLOUD_WHITE = '#ffffff';
-const CLOUD_SHADE = '#c9def5';
+const DUSK_SKY_BAND_HEIGHT = 18;
+const DUSK_SKY_BAND_WIDTH = 8;
+const DUSK_SKY_BAND_COLORS = [
+  '#294291',
+  '#2d4594',
+  '#314898',
+  '#354b9b',
+  '#384e9e',
+  '#3c51a2',
+  '#4054a5',
+  '#4457a9',
+  '#485aac',
+  '#5460b2',
+  '#6767b9',
+  '#7a6fc0',
+  '#9078c0',
+  '#a581bf',
+  '#bb8abf',
+  '#ce92b9',
+  '#de99ae',
+  '#ee9fa2',
+  '#f2a992',
+  '#f5b282',
+  '#f8ba7c',
+  '#fac081',
+  '#fcc785',
+  '#fecd8a',
+];
+
+const DAY_CLOUD_COLORS = { light: '#ffffff', shade: '#c9def5' };
+const DUSK_CLOUD_COLORS = { light: '#f8cfc8', shade: '#b690bb' };
 const CLOUD_SHADE_DROP = 3;
 const CLOUDS_WIDTH = 288;
 const CLOUDS_HEIGHT = 72;
@@ -46,16 +75,18 @@ const CLOUDS = [
   ],
 ];
 
-function puffShadeRects([centerX, centerY, radiusX, radiusY]) {
-  return ellipseRects(centerX, centerY + CLOUD_SHADE_DROP, radiusX, radiusY, CLOUD_SHADE);
+function cloudRects(puffs, colors) {
+  const shadeRects = puffs.flatMap(([centerX, centerY, radiusX, radiusY]) =>
+    ellipseRects(centerX, centerY + CLOUD_SHADE_DROP, radiusX, radiusY, colors.shade),
+  );
+  const lightRects = puffs.flatMap(([centerX, centerY, radiusX, radiusY]) =>
+    ellipseRects(centerX, centerY, radiusX, radiusY, colors.light),
+  );
+  return [...shadeRects, ...lightRects];
 }
 
-function puffRects([centerX, centerY, radiusX, radiusY]) {
-  return ellipseRects(centerX, centerY, radiusX, radiusY, CLOUD_WHITE);
-}
-
-function cloudRects(puffs) {
-  return [...puffs.flatMap(puffShadeRects), ...puffs.flatMap(puffRects)];
+function cloudSprite(colors) {
+  return { width: CLOUDS_WIDTH, height: CLOUDS_HEIGHT, rects: CLOUDS.flatMap((puffs) => cloudRects(puffs, colors)) };
 }
 
 export const SKY_SPRITES = {
@@ -64,5 +95,11 @@ export const SKY_SPRITES = {
     height: DAY_SKY_BAND_COLORS.length * DAY_SKY_BAND_HEIGHT,
     rects: DAY_SKY_BAND_COLORS.map((color, index) => [0, index * DAY_SKY_BAND_HEIGHT, DAY_SKY_BAND_WIDTH, DAY_SKY_BAND_HEIGHT, color]),
   },
-  dayClouds: { width: CLOUDS_WIDTH, height: CLOUDS_HEIGHT, rects: CLOUDS.flatMap(cloudRects) },
+  dayClouds: cloudSprite(DAY_CLOUD_COLORS),
+  duskSkyBands: {
+    width: DUSK_SKY_BAND_WIDTH,
+    height: DUSK_SKY_BAND_COLORS.length * DUSK_SKY_BAND_HEIGHT,
+    rects: DUSK_SKY_BAND_COLORS.map((color, index) => [0, index * DUSK_SKY_BAND_HEIGHT, DUSK_SKY_BAND_WIDTH, DUSK_SKY_BAND_HEIGHT, color]),
+  },
+  duskClouds: cloudSprite(DUSK_CLOUD_COLORS),
 };

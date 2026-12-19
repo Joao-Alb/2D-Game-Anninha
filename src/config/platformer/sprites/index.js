@@ -20,6 +20,15 @@ import { AMARU_SPRITES } from './amaruSprites.js';
 import { ROCK_SPRITES } from './rockSprites.js';
 import { SKY_SPRITES } from './skySprites.js';
 import { MOUNTAIN_SPRITES } from './mountainSprites.js';
+import { QUARTZ_CHIP_SPRITES } from './quartzChipSprites.js';
+import { ALIEN_SPRITES } from './alienSprites.js';
+import { SAUCER_SPRITES } from './saucerSprites.js';
+import { SERRA_SPRITES } from './serraSprites.js';
+import { CROSS_HILL_SPRITES } from './crossHillSprites.js';
+import { CHURCH_SPRITES } from './churchSprites.js';
+import { HOUSE_SPRITES } from './houseSprites.js';
+import { STONE_SPRITES } from './stoneSprites.js';
+import { WATERFALL_SPRITES } from './waterfallSprites.js';
 
 export const PIXEL_SPRITES = {
   ...CATERPILLAR_SPRITES,
@@ -44,4 +53,13 @@ export const PIXEL_SPRITES = {
   ...ROCK_SPRITES,
   ...SKY_SPRITES,
   ...MOUNTAIN_SPRITES,
+  ...QUARTZ_CHIP_SPRITES,
+  ...ALIEN_SPRITES,
+  ...SAUCER_SPRITES,
+  ...SERRA_SPRITES,
+  ...CROSS_HILL_SPRITES,
+  ...CHURCH_SPRITES,
+  ...HOUSE_SPRITES,
+  ...STONE_SPRITES,
+  ...WATERFALL_SPRITES,
 };

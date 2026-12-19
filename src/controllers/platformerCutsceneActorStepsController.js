@@ -33,15 +33,19 @@ function applyFace(step) {
 }
 
 function walkTowardDestination(actor, step, delta) {
-  const distance = Math.abs(step.x - actor.x);
+  const destinationY = step.y ?? actor.y;
+  const distance = Math.hypot(step.x - actor.x, destinationY - actor.y);
   const stepLength = (step.speed ?? CUTSCENE_WALK_SPEED) * delta;
   faceToward(actor, step.x);
   if (distance <= stepLength) {
     actor.x = step.x;
+    actor.y = destinationY;
     actor.moving = false;
     return true;
   }
-  actor.x += Math.sign(step.x - actor.x) * stepLength;
+  const progress = stepLength / distance;
+  actor.x += (step.x - actor.x) * progress;
+  actor.y += (destinationY - actor.y) * progress;
   actor.moving = true;
   return false;
 }
@@ -87,6 +91,9 @@ function getAnimationSeconds(step) {
 
 function isMoveActorStepValid(step) {
   if (!hasActorId(step) || !Number.isFinite(step.x)) {
+    return false;
+  }
+  if (step.y !== undefined && !Number.isFinite(step.y)) {
     return false;
   }
   return step.speed === undefined || step.speed > 0;

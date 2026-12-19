@@ -287,3 +287,15 @@ describe('validatePlatformerLevel', () => {
     expect(validateWith({ cutscenes }).join()).toContain('steps[0]');
   });
 });
+
+describe('validatePlatformerLevel moveActor with a height', () => {
+  const moveActorWith = (fields) => ({ intro: [{ type: 'moveActor', actorId: 'ela', x: 20, ...fields }] });
+
+  it('accepts a moveActor step with a numeric y', () => {
+    expect(validateWith({ cutscenes: moveActorWith({ y: 12 }) })).toEqual([]);
+  });
+
+  it('reports a moveActor step whose y is not a number', () => {
+    expect(validateWith({ cutscenes: moveActorWith({ y: 'high' }) }).join()).toContain('mal formado');
+  });
+});

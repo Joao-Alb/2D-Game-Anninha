@@ -1,6 +1,7 @@
 export const POPCORN_DAMAGE = 1;
 export const PISTOL_DAMAGE = 1;
 export const SLING_DAMAGE = 1;
+export const QUARTZ_CHIP_DAMAGE = 1;
 
 export const PLATFORMER_WEAPONS = {
   skewer: {
@@ -46,6 +47,17 @@ export const PLATFORMER_WEAPONS = {
     spawnOffset: 0.6,
     spawnHeightRatio: 0.55,
     spriteId: 'slingPebble',
+  },
+  quartzChip: {
+    speed: 22,
+    damage: QUARTZ_CHIP_DAMAGE,
+    cooldown: 0.3,
+    maxDistance: 30,
+    width: 0.35,
+    height: 0.25,
+    spawnOffset: 0.6,
+    spawnHeightRatio: 0.55,
+    spriteId: 'quartzChip',
   },
 };
 
