@@ -2,10 +2,15 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { platformerLevel5 } from '../../src/config/platformer/levels/level5.js';
 import {
   ARENA_FLOOR_Y,
-  SAUCER_HOVER_X,
-  SAUCER_HOVER_Y,
-  SAUCER_HIDING_Y,
+  ARENA_ENTRANCE_X,
+  ARENA_FRIEND_XS,
   FRIEND_IDS,
+  ISA_ID,
+  KAYNA_ID,
+  DUDA_ID,
+  REINALDO_ID,
+  DUDA_ROBOT_ID,
+  REINALDO_ROBOT_ID,
 } from '../../src/config/platformer/levels/level5Cast.js';
 import {
   startPlatformerLevel,
@@ -16,15 +21,17 @@ import { isBodyInHazard, isSolidAt } from '../../src/controllers/platformerMapCo
 import { resetPlatformerProjectiles } from '../../src/controllers/platformerProjectileController.js';
 import { getPlatformerEnemies, updatePlatformerEnemies } from '../../src/controllers/platformerEnemyController.js';
 import { updatePlatformerCompanions } from '../../src/controllers/platformerCompanionController.js';
-import { isAlive } from '../../src/controllers/damageController.js';
-import { isPlatformerLevelWon } from '../../src/controllers/platformerObjectiveController.js';
+import { updatePlatformerParticles, resetPlatformerParticles, getPlatformerParticles } from '../../src/controllers/platformerParticleController.js';
+import { isAlive, tickActorDamageTimers } from '../../src/controllers/damageController.js';
+import { isPlatformerLevelWon, isPlatformerLevelLost } from '../../src/controllers/platformerObjectiveController.js';
 import { resetPlatformerTriggers, takeFiredPlatformerTrigger } from '../../src/controllers/platformerTriggerController.js';
 import { resetPlatformerCutscene } from '../../src/controllers/platformerCutsceneController.js';
 import { setPlatformerViewport, resetPlatformerCamera } from '../../src/controllers/platformerCameraController.js';
 import { resetInput } from '../../src/controllers/inputController.js';
 import { getFadeOpacity } from '../../src/controllers/fadeController.js';
-import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
+import { PLATFORMER_ENEMY_TYPES, ENEMY_STATES } from '../../src/config/platformer/enemyTypes.js';
 import { PLATFORMER_WEAPONS } from '../../src/config/platformer/weapons.js';
+import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
 import { COMPANION_TELEPORT_DISTANCE } from '../../src/config/platformer/physics.js';
 import {
   STAND,
@@ -36,20 +43,26 @@ import {
   playWholeCutscene,
 } from '../helpers/platformerPlayHelpers.js';
 
-const START_GROUND_Y = 2;
-const ARENA_ENTRANCE_X = 74;
+const START_GROUND_Y = 3;
 const JUST_BEFORE_ARENA_X = 73.9;
 const WELL_INSIDE_ARENA_X = 78;
 const FRIEND_SETTLE_FRAMES = 60;
 const SETTLE_FRAMES = 10;
 const SHOT_DISTANCE = 4;
-const ETZINHO_COUNT = 5;
-const ETZINHO_CHASE_SECONDS = 6;
-const ETZINHO_APPROACH_DISTANCE = 6;
+const CRAB_COUNT = 3;
+const CRAB_CHASE_SECONDS = 6;
+const CRAB_APPROACH_DISTANCE = 6;
 const ENEMY_FRAME_SECONDS = 0.05;
-const ET_AGGRO_FRAME_SECONDS = 0.1;
-const ET_WALK_SECONDS = 2;
+const ROBOT_AGGRO_FRAME_SECONDS = 0.1;
+const ROBOT_WALK_SECONDS = 2;
+const CONTACT_FRAME_SECONDS = 0.1;
+const MAX_CONTACT_SECONDS = 120;
+const ROBOT_CONTACT_DAMAGE = 5;
 const FRIEND_COUNT = 4;
+const CRAB_ARRIVAL_MAX_SECONDS = 90;
+const CRAB_TOUCH_DISTANCE = 1;
+const SITTING = 'sitting';
+const STANDING = 'standing';
 
 function placePlayer(x, y = START_GROUND_Y) {
   return placePlayerAt(x, y);
@@ -65,7 +78,7 @@ function placeEnemyInFrontOfPlayer(enemy) {
 }
 
 function getShotsToDefeat(enemyType) {
-  return PLATFORMER_ENEMY_TYPES[enemyType].maxLife / PLATFORMER_WEAPONS.quartzChip.damage;
+  return PLATFORMER_ENEMY_TYPES[enemyType].maxLife / PLATFORMER_WEAPONS.waterGun.damage;
 }
 
 function getSurfaceTop(x) {
@@ -78,18 +91,29 @@ function getSurfaceTop(x) {
   return 0;
 }
 
-function getEtzinhos() {
-  return getPlatformerEnemies().filter((enemy) => enemy.type === 'etzinho');
+function getCrabs() {
+  return getPlatformerEnemies().filter((enemy) => enemy.type === 'crab');
 }
 
-function getBoss() {
-  return getPlatformerEnemies().find((enemy) => enemy.type === 'et');
+function getRobots() {
+  return [getPlatformerActorById(DUDA_ROBOT_ID), getPlatformerActorById(REINALDO_ROBOT_ID)];
+}
+
+function defeatAll(enemies) {
+  enemies.forEach((enemy) => {
+    enemy.life = 0;
+  });
+}
+
+function playRobotReveal() {
+  playWholeCutscene(platformerLevel5.cutscenes.robotReveal);
+  resetPlatformerCutscene();
 }
 
 describe('level 5 can be played', () => {
   beforeEach(() => startPlatformerLevel(platformerLevel5));
 
-  it('lets the player and the friend start on the ground, outside the pool', () => {
+  it('lets the player and the companion start on the sand', () => {
     const player = placePlayer(platformerLevel5.player.x);
     const companion = getPlatformerActorById('eu1');
     frames(companion, STAND, SETTLE_FRAMES);
@@ -100,7 +124,7 @@ describe('level 5 can be played', () => {
     expect(companion.y).toBe(START_GROUND_Y);
   });
 
-  it('lets the four friends of the waterfall stand on the ground ahead of the player', () => {
+  it('lets the four friends stand on the sand ahead of the player', () => {
     const player = getPlatformerPlayer();
     FRIEND_IDS.forEach((friendId) => {
       const friend = getPlatformerActorById(friendId);
@@ -113,7 +137,7 @@ describe('level 5 can be played', () => {
     expect(FRIEND_IDS).toHaveLength(FRIEND_COUNT);
   });
 
-  it('lets a player who jumps at every wall walk from the start to the arena', () => {
+  it('lets a player who jumps at every wall walk from the start to the arena over the dunes and the rock', () => {
     const player = placePlayer(platformerLevel5.player.x);
     const hazardTouches = walkRightLikeABot(player, WELL_INSIDE_ARENA_X);
     expect(hazardTouches).toBe(0);
@@ -121,7 +145,7 @@ describe('level 5 can be played', () => {
     expect(player.y).toBe(ARENA_FLOOR_Y);
   });
 
-  it('lets the friend follow the player all the way to the arena without being left behind', () => {
+  it('lets the companion follow the player all the way to the arena without being left behind', () => {
     const player = placePlayer(platformerLevel5.player.x);
     const companion = getPlatformerActorById('eu1');
     let farthestDistance = 0;
@@ -137,24 +161,25 @@ describe('level 5 can be played', () => {
     expect(companion.y).toBe(ARENA_FLOOR_Y);
   });
 
-  it('starts the saucer hidden in the sky and the ET hidden on the arena floor', () => {
-    const saucer = getPlatformerActorById('disco1');
-    const boss = getBoss();
-    expect(saucer.visible).toBe(false);
-    expect(saucer.y).toBe(SAUCER_HIDING_Y);
-    expect(boss.visible).toBe(false);
-    expect(boss.y).toBe(ARENA_FLOOR_Y);
-    expect(boss.x).toBeGreaterThan(ARENA_ENTRANCE_X);
+  it('starts the two robots hidden on the arena floor, where the people will stand', () => {
+    const [dudaRobot, reinaldoRobot] = getRobots();
+    [dudaRobot, reinaldoRobot].forEach((robot) => {
+      expect(robot.visible).toBe(false);
+      expect(robot.y).toBe(ARENA_FLOOR_Y);
+      expect(robot.x).toBeGreaterThan(ARENA_ENTRANCE_X);
+    });
+    expect(dudaRobot.x).toBe(ARENA_FRIEND_XS[DUDA_ID]);
+    expect(reinaldoRobot.x).toBe(ARENA_FRIEND_XS[REINALDO_ID]);
   });
 
-  it('only counts the level as won when the five etzinhos and the ET are defeated', () => {
+  it('only counts the level as won when the three crabs and the two robots are defeated', () => {
     expect(isPlatformerLevelWon()).toBe(false);
-    getEtzinhos().forEach((etzinho) => {
-      etzinho.life = 0;
-    });
-    expect(getEtzinhos()).toHaveLength(ETZINHO_COUNT);
+    defeatAll(getCrabs());
+    expect(getCrabs()).toHaveLength(CRAB_COUNT);
     expect(isPlatformerLevelWon()).toBe(false);
-    getBoss().life = 0;
+    getRobots()[0].life = 0;
+    expect(isPlatformerLevelWon()).toBe(false);
+    getRobots()[1].life = 0;
     expect(isPlatformerLevelWon()).toBe(true);
   });
 });
@@ -166,68 +191,174 @@ describe('level 5 combat', () => {
     placePlayer(WELL_INSIDE_ARENA_X, ARENA_FLOOR_Y);
   });
 
-  it('defeats an etzinho with exactly as many quartz chips as its life asks for', () => {
-    const [etzinho] = getEtzinhos();
-    placeEnemyInFrontOfPlayer(etzinho);
-    for (let shot = 1; shot < getShotsToDefeat('etzinho'); shot += 1) {
+  it('defeats a crab with exactly as many water drops as its life asks for', () => {
+    const [crab] = getCrabs();
+    placeEnemyInFrontOfPlayer(crab);
+    for (let shot = 1; shot < getShotsToDefeat('crab'); shot += 1) {
       fireOneShot();
     }
-    expect(isAlive(etzinho)).toBe(true);
+    expect(isAlive(crab)).toBe(true);
     fireOneShot();
-    expect(isAlive(etzinho)).toBe(false);
+    expect(isAlive(crab)).toBe(false);
   });
 
-  it('defeats the ET with exactly as many quartz chips as its life asks for and wins the level', () => {
-    getEtzinhos().forEach((etzinho) => {
-      etzinho.life = 0;
-    });
-    const boss = placeEnemyInFrontOfPlayer(getBoss());
-    for (let shot = 1; shot < getShotsToDefeat('et'); shot += 1) {
+  it('defeats each robot with exactly six water drops and wins only after the second one', () => {
+    defeatAll(getCrabs());
+    const [dudaRobot, reinaldoRobot] = getRobots();
+    placeEnemyInFrontOfPlayer(dudaRobot);
+    for (let shot = 1; shot < getShotsToDefeat('disguisedRobotDuda'); shot += 1) {
       fireOneShot();
     }
-    expect(isAlive(boss)).toBe(true);
+    expect(isAlive(dudaRobot)).toBe(true);
+    fireOneShot();
+    expect(isAlive(dudaRobot)).toBe(false);
+    expect(isPlatformerLevelWon()).toBe(false);
+    placeEnemyInFrontOfPlayer(reinaldoRobot);
+    for (let shot = 1; shot < getShotsToDefeat('disguisedRobotReinaldo'); shot += 1) {
+      fireOneShot();
+    }
+    expect(isAlive(reinaldoRobot)).toBe(true);
     expect(isPlatformerLevelWon()).toBe(false);
     fireOneShot();
-    expect(isAlive(boss)).toBe(false);
+    expect(isAlive(reinaldoRobot)).toBe(false);
     expect(isPlatformerLevelWon()).toBe(true);
   });
 
-  it('does not hurt the ET while it is still hidden', () => {
-    const boss = getBoss();
-    boss.x = getPlatformerPlayer().x + SHOT_DISTANCE;
+  it('does not hurt a robot while it is still hidden', () => {
+    const [dudaRobot] = getRobots();
+    dudaRobot.x = getPlatformerPlayer().x + SHOT_DISTANCE;
     fireOneShot();
-    expect(boss.life).toBe(boss.maxLife);
+    expect(dudaRobot.life).toBe(dudaRobot.maxLife);
   });
 });
 
-describe('level 5 enemies on the stone slope', () => {
+function walkToArenaWakingTheEnemies() {
+  const player = placePlayer(platformerLevel5.player.x);
+  walkRightLikeABot(player, WELL_INSIDE_ARENA_X, () => updatePlatformerEnemies(FRAME_SECONDS));
+  return player;
+}
+
+function waitUntilCrabsReach(player) {
+  const maxFrames = CRAB_ARRIVAL_MAX_SECONDS / ENEMY_FRAME_SECONDS;
+  const haveArrived = () => getCrabs().every((crab) => Math.abs(crab.x - player.x) < CRAB_TOUCH_DISTANCE);
+  for (let frame = 0; frame < maxFrames && !haveArrived(); frame += 1) {
+    updatePlatformerEnemies(ENEMY_FRAME_SECONDS);
+  }
+  return haveArrived();
+}
+
+function defeatWithShots(enemy) {
+  placeEnemyInFrontOfPlayer(enemy);
+  while (isAlive(enemy)) {
+    fireOneShot();
+  }
+}
+
+describe('level 5 victory is never blocked by a crab', () => {
+  beforeEach(() => {
+    resetInput();
+    startPlatformerLevel(platformerLevel5);
+    resetPlatformerProjectiles();
+    resetPlatformerParticles();
+    resetPlatformerCutscene();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  it('wakes every crab on a straight walk to the arena, so none stays asleep behind the player', () => {
+    walkToArenaWakingTheEnemies();
+    getCrabs().forEach((crab) => expect(crab.state).toBe(ENEMY_STATES.chasing));
+  });
+
+  it('brings every crab to the player in the arena, even from the farthest one', () => {
+    const player = walkToArenaWakingTheEnemies();
+    expect(waitUntilCrabsReach(player)).toBe(true);
+  });
+
+  it('wins after a straight walk to the arena by defeating only the robots and the crabs that came after the player', () => {
+    const player = walkToArenaWakingTheEnemies();
+    placePlayer(player.x, ARENA_FLOOR_Y);
+    playRobotReveal();
+    getRobots().forEach(defeatWithShots);
+    expect(isPlatformerLevelWon()).toBe(false);
+    getCrabs().forEach(defeatWithShots);
+    expect(isPlatformerLevelWon()).toBe(true);
+  });
+});
+
+describe('level 5 enemies on the sand', () => {
   beforeEach(() => {
     startPlatformerLevel(platformerLevel5);
     resetPlatformerProjectiles();
   });
 
-  it('makes every etzinho climb the slope toward a player who stands close ahead of it, ending on the ground', () => {
-    getEtzinhos().forEach((etzinho) => {
-      const playerX = etzinho.x + ETZINHO_APPROACH_DISTANCE;
+  it('makes every crab walk toward a player who stands close ahead of it, ending on the sand', () => {
+    getCrabs().forEach((crab) => {
+      const playerX = crab.x + CRAB_APPROACH_DISTANCE;
       placePlayer(playerX, getSurfaceTop(playerX));
-      for (let frame = 0; frame < ETZINHO_CHASE_SECONDS / ENEMY_FRAME_SECONDS; frame += 1) {
+      for (let frame = 0; frame < CRAB_CHASE_SECONDS / ENEMY_FRAME_SECONDS; frame += 1) {
         updatePlatformerEnemies(ENEMY_FRAME_SECONDS);
       }
-      expect(etzinho.y).toBe(getSurfaceTop(etzinho.x));
-      expect(Math.abs(etzinho.x - playerX)).toBeLessThan(SHOT_DISTANCE);
+      expect(crab.y).toBe(getSurfaceTop(crab.x));
+      expect(Math.abs(crab.x - playerX)).toBeLessThan(SHOT_DISTANCE);
     });
   });
 
-  it('makes the ET walk toward the player on the arena floor', () => {
-    placePlayer(WELL_INSIDE_ARENA_X, ARENA_FLOOR_Y);
-    const boss = getBoss();
-    boss.visible = true;
-    const startX = boss.x;
-    for (let frame = 0; frame < ET_WALK_SECONDS / ET_AGGRO_FRAME_SECONDS; frame += 1) {
-      updatePlatformerEnemies(ET_AGGRO_FRAME_SECONDS);
+  it('leaves a crab alone while the player is far away', () => {
+    const [crab] = getCrabs();
+    const startX = crab.x;
+    placePlayer(platformerLevel5.player.x);
+    for (let frame = 0; frame < CRAB_CHASE_SECONDS / ENEMY_FRAME_SECONDS; frame += 1) {
+      updatePlatformerEnemies(ENEMY_FRAME_SECONDS);
     }
-    expect(boss.x).toBeLessThan(startX);
-    expect(boss.y).toBe(ARENA_FLOOR_Y);
+    expect(crab.x).toBe(startX);
+  });
+
+  it('makes both robots walk toward the player on the arena floor once they are shown', () => {
+    placePlayer(WELL_INSIDE_ARENA_X, ARENA_FLOOR_Y);
+    const robots = getRobots();
+    robots.forEach((robot) => {
+      robot.visible = true;
+    });
+    const startXs = robots.map((robot) => robot.x);
+    for (let frame = 0; frame < ROBOT_WALK_SECONDS / ROBOT_AGGRO_FRAME_SECONDS; frame += 1) {
+      updatePlatformerEnemies(ROBOT_AGGRO_FRAME_SECONDS);
+    }
+    robots.forEach((robot, index) => {
+      expect(robot.x).toBeLessThan(startXs[index]);
+      expect(robot.y).toBe(ARENA_FLOOR_Y);
+    });
+  });
+});
+
+describe('level 5 defeat', () => {
+  beforeEach(() => {
+    startPlatformerLevel(platformerLevel5);
+    placePlayer(WELL_INSIDE_ARENA_X, ARENA_FLOOR_Y);
+  });
+
+  it('is not lost while the player is full of life', () => {
+    expect(getPlatformerPlayer().life).toBe(PLAYER_MAX_LIFE);
+    expect(isPlatformerLevelLost()).toBe(false);
+  });
+
+  it('is lost when the two robots keep touching the player until the life reaches zero', () => {
+    const player = getPlatformerPlayer();
+    getRobots().forEach((robot, index) => {
+      robot.visible = true;
+      robot.x = player.x + index;
+    });
+    let seconds = 0;
+    let lifeAfterFirstHit = null;
+    while (!isPlatformerLevelLost() && seconds < MAX_CONTACT_SECONDS) {
+      updatePlatformerEnemies(CONTACT_FRAME_SECONDS);
+      tickActorDamageTimers(player, CONTACT_FRAME_SECONDS);
+      lifeAfterFirstHit = lifeAfterFirstHit ?? (player.life < PLAYER_MAX_LIFE ? player.life : null);
+      seconds += CONTACT_FRAME_SECONDS;
+    }
+    expect(lifeAfterFirstHit).toBe(PLAYER_MAX_LIFE - ROBOT_CONTACT_DAMAGE);
+    expect(isPlatformerLevelLost()).toBe(true);
+    expect(player.life).toBe(0);
+    expect(seconds).toBeLessThan(MAX_CONTACT_SECONDS);
   });
 });
 
@@ -237,12 +368,12 @@ describe('level 5 triggers', () => {
     resetPlatformerTriggers();
   });
 
-  it('waits for the player to reach the arena before the saucer shows up, and only once', () => {
+  it('waits for the player to reach the arena before the robots are revealed, and only once', () => {
     placePlayer(JUST_BEFORE_ARENA_X, ARENA_FLOOR_Y);
     getPlatformerPlayer().x = JUST_BEFORE_ARENA_X;
     expect(takeFiredPlatformerTrigger()).toBeNull();
     getPlatformerPlayer().x = ARENA_ENTRANCE_X;
-    expect(takeFiredPlatformerTrigger().id).toBe('saucerEntrance');
+    expect(takeFiredPlatformerTrigger().id).toBe('robotReveal');
     expect(takeFiredPlatformerTrigger()).toBeNull();
   });
 });
@@ -251,6 +382,7 @@ describe('level 5 cutscenes', () => {
   beforeEach(() => {
     resetInput();
     startPlatformerLevel(platformerLevel5);
+    resetPlatformerParticles();
     setPlatformerViewport(1280, 720);
     resetPlatformerCamera();
     resetPlatformerCutscene();
@@ -265,40 +397,48 @@ describe('level 5 cutscenes', () => {
     expect(console.warn).not.toHaveBeenCalled();
   });
 
-  it('brings the saucer down to its hover spot and shows the ET under it', () => {
-    const saucer = getPlatformerActorById('disco1');
-    const boss = getBoss();
-    let lowestSaucerY = SAUCER_HIDING_Y;
-    let saucerWasHiddenWhileLow = false;
-    playWholeCutscene(platformerLevel5.cutscenes.saucerEntrance, () => {
-      lowestSaucerY = Math.min(lowestSaucerY, saucer.y);
-      saucerWasHiddenWhileLow = saucerWasHiddenWhileLow || (!saucer.visible && saucer.y < SAUCER_HIDING_Y);
+  it('turns Duda and Reinaldo into robots in the same place and keeps the friends of the sand away from the fight', () => {
+    const player = placePlayer(ARENA_ENTRANCE_X, ARENA_FLOOR_Y);
+    playRobotReveal();
+    [DUDA_ID, REINALDO_ID].forEach((personId, index) => {
+      const person = getPlatformerActorById(personId);
+      const robot = getRobots()[index];
+      expect(person.visible).toBe(false);
+      expect(robot.visible).toBe(true);
+      expect(robot.x).toBe(person.x);
+      expect(robot.y).toBe(person.y);
+      expect(robot.x).toBeGreaterThan(player.x);
+      expect(isAlive(robot)).toBe(true);
     });
-    expect(saucerWasHiddenWhileLow).toBe(false);
-    expect(saucer.visible).toBe(true);
-    expect(saucer.x).toBe(SAUCER_HOVER_X);
-    expect(saucer.y).toBe(SAUCER_HOVER_Y);
-    expect(lowestSaucerY).toBe(SAUCER_HOVER_Y);
-    expect(boss.visible).toBe(true);
-    expect(boss.y).toBe(ARENA_FLOOR_Y);
-    expect(isAlive(boss)).toBe(true);
-  });
-
-  it('sends the saucer away and brings the four friends to the arena in the victory', () => {
-    const saucer = getPlatformerActorById('disco1');
-    const player = getPlatformerPlayer();
-    playWholeCutscene(platformerLevel5.cutscenes.saucerEntrance);
-    resetPlatformerCutscene();
-    const highestSaucerY = { value: saucer.y };
-    playWholeCutscene(platformerLevel5.cutscenes.victory, () => {
-      highestSaucerY.value = Math.max(highestSaucerY.value, saucer.y);
-    });
-    expect(highestSaucerY.value).toBeGreaterThan(SAUCER_HOVER_Y);
-    expect(saucer.visible).toBe(false);
-    FRIEND_IDS.forEach((friendId) => {
+    [ISA_ID, KAYNA_ID].forEach((friendId) => {
       const friend = getPlatformerActorById(friendId);
       expect(friend.visible).toBe(true);
+      expect(friend.pose).toBe(SITTING);
       expect(friend.y).toBe(ARENA_FLOOR_Y);
+      expect(friend.x).toBeLessThan(player.x);
+    });
+  });
+
+  it('throws sparks while the people turn into robots', () => {
+    placePlayer(ARENA_ENTRANCE_X, ARENA_FLOOR_Y);
+    let mostSparks = 0;
+    playWholeCutscene(platformerLevel5.cutscenes.robotReveal, () => {
+      mostSparks = Math.max(mostSparks, getPlatformerParticles().length);
+    });
+    expect(mostSparks).toBeGreaterThan(0);
+    updatePlatformerParticles(1);
+    expect(getPlatformerParticles()).toHaveLength(0);
+  });
+
+  it('stands Isa and Kayna up near the two heroes in the victory and ends on black', () => {
+    placePlayer(ARENA_ENTRANCE_X, ARENA_FLOOR_Y);
+    playRobotReveal();
+    playWholeCutscene(platformerLevel5.cutscenes.victory);
+    const player = getPlatformerPlayer();
+    [ISA_ID, KAYNA_ID].forEach((friendId) => {
+      const friend = getPlatformerActorById(friendId);
+      expect(friend.pose).toBe(STANDING);
+      expect(friend.visible).toBe(true);
       expect(Math.abs(friend.x - player.x)).toBeLessThan(COMPANION_TELEPORT_DISTANCE);
     });
     expect(getFadeOpacity()).toBe(1);

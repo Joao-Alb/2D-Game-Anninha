@@ -19,6 +19,17 @@ export const PARTICLE_EFFECTS = {
     maxSpinSpeed: 12,
     lifeSeconds: 2,
   },
+  sparks: {
+    spriteIds: ['sparkBig', 'sparkSmall'],
+    spawnWidth: 1.2,
+    minSpeed: 5,
+    maxSpeed: 12,
+    minAngle: Math.PI * 0.1,
+    maxAngle: Math.PI * 0.9,
+    gravity: 24,
+    maxSpinSpeed: 6,
+    lifeSeconds: 0.9,
+  },
 };
 
 export const PARTICLE_SPRITE_IDS = [...new Set(Object.values(PARTICLE_EFFECTS).flatMap((effect) => effect.spriteIds))];

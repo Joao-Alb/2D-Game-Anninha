@@ -1,20 +1,29 @@
-export const FRIEND_IDS = ['amigo1', 'amigo2', 'amigo3', 'amigo4'];
-export const FRIEND_ACTOR_IDS = ['amigoAmarelo', 'amigoMarrom', 'amigoCubo', 'amigoDourado'];
-export const FRIEND_START_XS = [9.2, 10.5, 11.8, 13];
+export const REINALDO_ID = 'reinaldo1';
+export const ISA_ID = 'isa1';
+export const KAYNA_ID = 'kayna1';
+export const DUDA_ID = 'duda1';
+export const FRIEND_IDS = [REINALDO_ID, ISA_ID, KAYNA_ID, DUDA_ID];
+export const FRIEND_ACTOR_IDS = ['reinaldo', 'isa', 'kayna', 'duda'];
+export const FRIEND_START_XS = [10, 11.3, 12.6, 13.9];
 
-export const ETZINHO_IDS = ['etzinho1', 'etzinho2', 'etzinho3', 'etzinho4', 'etzinho5'];
-export const ETZINHO_SPAWNS = [
-  { x: 26, y: 2 },
-  { x: 33, y: 3 },
-  { x: 41, y: 4 },
-  { x: 50, y: 5 },
-  { x: 62, y: 6 },
+export const DUDA_ROBOT_ID = 'roboDuda1';
+export const REINALDO_ROBOT_ID = 'roboReinaldo1';
+export const ROBOT_IDS = [DUDA_ROBOT_ID, REINALDO_ROBOT_ID];
+
+export const CRAB_IDS = ['caranguejo1', 'caranguejo2', 'caranguejo3'];
+export const CRAB_SPAWNS = [
+  { x: 27, y: 4 },
+  { x: 44, y: 3 },
+  { x: 56, y: 4 },
 ];
 
-export const SAUCER_ID = 'disco1';
-export const ET_ID = 'et1';
-export const ARENA_FLOOR_Y = 6;
+export const GROUND_Y = 3;
+export const ARENA_FLOOR_Y = 3;
 export const ARENA_ENTRANCE_X = 74;
-export const SAUCER_HOVER_X = 90;
-export const SAUCER_HOVER_Y = 10.2;
-export const SAUCER_HIDING_Y = 16;
+
+export const ARENA_FRIEND_XS = {
+  [ISA_ID]: 69,
+  [KAYNA_ID]: 70.6,
+  [DUDA_ID]: 84,
+  [REINALDO_ID]: 87,
+};

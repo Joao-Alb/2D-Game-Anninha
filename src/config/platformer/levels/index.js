@@ -3,6 +3,7 @@ import { platformerLevel2 } from './level2.js';
 import { platformerLevel3 } from './level3.js';
 import { platformerLevel4 } from './level4.js';
 import { platformerLevel5 } from './level5.js';
+import { platformerLevel6 } from './level6.js';
 
 export const PLATFORMER_LEVELS = [
   platformerLevel1,
@@ -10,4 +11,5 @@ export const PLATFORMER_LEVELS = [
   platformerLevel3,
   platformerLevel4,
   platformerLevel5,
+  platformerLevel6,
 ];

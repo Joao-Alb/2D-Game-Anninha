@@ -1,27 +1,31 @@
 import { DEFEAT_FALL_SECONDS } from '../animation.js';
-import { FRIEND_IDS, SAUCER_ID, ET_ID, ARENA_FLOOR_Y, SAUCER_HOVER_X, SAUCER_HOVER_Y } from './level5Cast.js';
+import {
+  ISA_ID,
+  KAYNA_ID,
+  DUDA_ID,
+  REINALDO_ID,
+  DUDA_ROBOT_ID,
+  REINALDO_ROBOT_ID,
+  ARENA_FLOOR_Y,
+  ARENA_FRIEND_XS,
+} from './level5Cast.js';
 
-const INTRO_CAMERA_X = 44;
-const ENTRANCE_CAMERA_X = 87;
-const FACE_OFF_CAMERA_X = 80;
-const SAUCER_SKY_Y = 16;
-const SAUCER_DESCENT_SPEED = 5;
-const SAUCER_DEPARTURE = { x: 104, y: 26, speed: 7 };
-const FINALE_CAMERA_X = 88;
-const FINALE_FRIEND_XS = [82.5, 84, 85.5, 87];
-const FINALE_EU_X = 89;
-const FINALE_ELA_X = 90.5;
-const FINALE_LOOK_AT_X = 120;
+const INTRO_CAMERA_X = 40;
+const REVEAL_CAMERA_X = 79;
+const VICTORY_CAMERA_X = 72;
+const VICTORY_EU_X = 72.2;
+const VICTORY_ELA_X = 73.8;
+const SPARK_COUNT = 18;
+const SPARK_HEIGHT = 0.7;
 
-const INTRO_PAN_SECONDS = 3;
-const INTRO_HOLD_SECONDS = 0.8;
-const CAMERA_PAN_SECONDS = 1.2;
-const FACE_OFF_PAN_SECONDS = 0.8;
+const INTRO_PAN_SECONDS = 2.5;
+const INTRO_HOLD_SECONDS = 0.6;
 const CAMERA_RETURN_SECONDS = 1.2;
 const INSTANT_SECONDS = 0;
-const ET_HOP_SECONDS = 1;
 const FADE_IN_SECONDS = 1.5;
-const FINALE_FADE_SECONDS = 1.2;
+const SCENE_FADE_SECONDS = 0.8;
+const SHAKE_SECONDS = 1.4;
+const HUDDLE_SECONDS = 0.6;
 const CHEER_HOP_SECONDS = 1;
 
 export const level5Intro = [
@@ -29,54 +33,78 @@ export const level5Intro = [
   { type: 'fade', to: 'clear', seconds: FADE_IN_SECONDS },
   { type: 'narrate', textKey: 'level5IntroNarrationYear' },
   { type: 'narrate', textKey: 'level5IntroNarrationFriends' },
-  { type: 'say', actorId: 'eu', textKey: 'level5IntroEuLegend' },
-  { type: 'say', actorId: 'ela', textKey: 'level5IntroElaLegend' },
   { type: 'cameraPan', x: INTRO_CAMERA_X, seconds: INTRO_PAN_SECONDS },
   { type: 'wait', seconds: INTRO_HOLD_SECONDS },
   { type: 'cameraFollow', seconds: CAMERA_RETURN_SECONDS },
 ];
 
-export const level5SaucerEntrance = [
-  { type: 'cameraPan', x: ENTRANCE_CAMERA_X, seconds: CAMERA_PAN_SECONDS },
-  { type: 'teleport', actorId: SAUCER_ID, x: SAUCER_HOVER_X, y: SAUCER_SKY_Y },
-  { type: 'setVisible', actorId: SAUCER_ID, visible: true },
-  { type: 'moveActor', actorId: SAUCER_ID, x: SAUCER_HOVER_X, y: SAUCER_HOVER_Y, speed: SAUCER_DESCENT_SPEED },
-  { type: 'setVisible', actorId: ET_ID, visible: true },
-  { type: 'animate', actorId: ET_ID, animation: 'hop', seconds: ET_HOP_SECONDS },
-  { type: 'narrate', textKey: 'level5SaucerNarration' },
-  { type: 'face', actorId: 'ela', target: ET_ID },
-  { type: 'cameraPan', x: FACE_OFF_CAMERA_X, seconds: FACE_OFF_PAN_SECONDS },
+function sparksAt(actorId) {
+  return { type: 'burst', x: ARENA_FRIEND_XS[actorId], y: ARENA_FLOOR_Y + SPARK_HEIGHT, count: SPARK_COUNT, effect: 'sparks' };
+}
+
+const FRIENDS_TO_ARENA = [ISA_ID, KAYNA_ID, DUDA_ID, REINALDO_ID].flatMap((actorId) => [
+  { type: 'teleport', actorId, x: ARENA_FRIEND_XS[actorId], y: ARENA_FLOOR_Y },
+  { type: 'face', actorId, target: 'ela' },
+]);
+
+const ROBOTS_APPEAR = [
+  { type: 'setVisible', actorId: DUDA_ID, visible: false },
+  { type: 'setVisible', actorId: REINALDO_ID, visible: false },
+  { type: 'setVisible', actorId: DUDA_ROBOT_ID, visible: true },
+  { type: 'setVisible', actorId: REINALDO_ROBOT_ID, visible: true },
+  sparksAt(DUDA_ID),
+  sparksAt(REINALDO_ID),
+];
+
+export const level5RobotReveal = [
+  { type: 'fade', to: 'black', seconds: SCENE_FADE_SECONDS },
+  ...FRIENDS_TO_ARENA,
+  { type: 'cameraPan', x: REVEAL_CAMERA_X, seconds: INSTANT_SECONDS },
+  { type: 'fade', to: 'clear', seconds: SCENE_FADE_SECONDS },
+  {
+    type: 'parallel',
+    steps: [
+      { type: 'animate', actorId: DUDA_ID, animation: 'shake', seconds: SHAKE_SECONDS },
+      { type: 'animate', actorId: REINALDO_ID, animation: 'shake', seconds: SHAKE_SECONDS },
+      sparksAt(DUDA_ID),
+      sparksAt(REINALDO_ID),
+    ],
+  },
+  { type: 'narrate', textKey: 'level5RevealNarration' },
+  { type: 'say', actorId: 'eu', textKey: 'level5RevealEuRobots' },
+  { type: 'parallel', steps: ROBOTS_APPEAR },
+  { type: 'say', actorId: ISA_ID, speakerNameKey: 'isaAndKaynaName', textKey: 'level5RevealIsaAndKaynaProtect' },
+  {
+    type: 'parallel',
+    steps: [
+      { type: 'setPose', actorId: ISA_ID, pose: 'sitting' },
+      { type: 'setPose', actorId: KAYNA_ID, pose: 'sitting' },
+      { type: 'wait', seconds: HUDDLE_SECONDS },
+    ],
+  },
   { type: 'cameraFollow', seconds: CAMERA_RETURN_SECONDS },
 ];
 
-const FRIENDS_ARRIVE = FRIEND_IDS.flatMap((actorId, index) => [
-  { type: 'teleport', actorId, x: FINALE_FRIEND_XS[index], y: ARENA_FLOOR_Y },
-  { type: 'face', actorId, target: { x: FINALE_LOOK_AT_X } },
-]);
-
-const FRIENDS_CHEER = FRIEND_IDS.map((actorId) => ({
-  type: 'animate',
-  actorId,
-  animation: 'hop',
-  seconds: CHEER_HOP_SECONDS,
-}));
-
 export const level5Victory = [
   { type: 'wait', seconds: DEFEAT_FALL_SECONDS },
-  { type: 'moveActor', actorId: SAUCER_ID, x: SAUCER_DEPARTURE.x, y: SAUCER_DEPARTURE.y, speed: SAUCER_DEPARTURE.speed },
-  { type: 'setVisible', actorId: SAUCER_ID, visible: false },
-  { type: 'say', actorId: 'ela', textKey: 'level5VictoryElaGone' },
-  { type: 'fade', to: 'black', seconds: FINALE_FADE_SECONDS },
-  ...FRIENDS_ARRIVE,
-  { type: 'teleport', actorId: 'eu', x: FINALE_EU_X, y: ARENA_FLOOR_Y },
-  { type: 'teleport', actorId: 'ela', x: FINALE_ELA_X, y: ARENA_FLOOR_Y },
-  { type: 'face', actorId: 'eu', target: { x: FINALE_LOOK_AT_X } },
-  { type: 'face', actorId: 'ela', target: { x: FINALE_LOOK_AT_X } },
-  { type: 'cameraPan', x: FINALE_CAMERA_X, seconds: INSTANT_SECONDS },
-  { type: 'fade', to: 'clear', seconds: FINALE_FADE_SECONDS },
+  { type: 'fade', to: 'black', seconds: SCENE_FADE_SECONDS },
+  { type: 'setPose', actorId: ISA_ID, pose: 'standing' },
+  { type: 'setPose', actorId: KAYNA_ID, pose: 'standing' },
+  { type: 'teleport', actorId: 'eu', x: VICTORY_EU_X, y: ARENA_FLOOR_Y },
+  { type: 'teleport', actorId: 'ela', x: VICTORY_ELA_X, y: ARENA_FLOOR_Y },
+  { type: 'face', actorId: ISA_ID, target: 'ela' },
+  { type: 'face', actorId: KAYNA_ID, target: 'ela' },
+  { type: 'face', actorId: 'eu', target: ISA_ID },
+  { type: 'face', actorId: 'ela', target: ISA_ID },
+  { type: 'cameraPan', x: VICTORY_CAMERA_X, seconds: INSTANT_SECONDS },
+  { type: 'fade', to: 'clear', seconds: SCENE_FADE_SECONDS },
   {
     type: 'parallel',
-    steps: [{ type: 'say', actorId: 'eu', textKey: 'level5VictoryEuSunset' }, ...FRIENDS_CHEER],
+    steps: [
+      { type: 'animate', actorId: ISA_ID, animation: 'hop', seconds: CHEER_HOP_SECONDS },
+      { type: 'animate', actorId: KAYNA_ID, animation: 'hop', seconds: CHEER_HOP_SECONDS },
+    ],
   },
-  { type: 'fade', to: 'black', seconds: FINALE_FADE_SECONDS },
+  { type: 'say', actorId: 'ela', textKey: 'level5VictoryElaFriends' },
+  { type: 'fade', to: 'black', seconds: SCENE_FADE_SECONDS },
 ];

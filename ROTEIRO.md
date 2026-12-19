@@ -1,7 +1,7 @@
 # Roteiro e contexto do projeto
 
 ## Ideia
-Um jogo que "conta a nossa história" em 6 fases, uma por ano de namoro (6 anos juntos). A graça é a piada: o jogo é como o dono LEMBRA da história, então tudo é exagerado e distorcido (monstros absurdos, cenários meio errados).
+Um jogo que "conta a nossa história" em 7 fases: uma por ano de namoro (2020 a 2025) e a última, "hoje". A graça é a piada: o jogo é como o dono LEMBRA da história, então tudo é exagerado e distorcido (monstros absurdos, cenários meio errados).
 
 Tela de abertura (texto exato):
 > "Fiz um jogo de como eu me lembro da nossa história. Me perdoa se algo saiu distorcido."
@@ -11,23 +11,25 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 ## Restrições
 - Plataforma: navegador no PC (teclado + mouse).
 - Prazo: aniversário em 24/12; pronto até 20/12.
-- Escopo: 10 a 15 minutos de jogo no total, 6 fases curtas.
+- Escopo: 10 a 15 minutos de jogo no total, 7 fases curtas.
 - Dono não é de front-end e testa o jogo a cada etapa; vai descrever ou mandar prints do que estiver estranho.
 
 ## Cronograma
 - Até 15/12: fases 1 e 2 em 2D (feito).
 - Fase 3 e fase 4 (feitas) ficaram prontas em 18/12.
-- Fase 5 (feita) ficou pronta em 19/12.
-- Até 20/12: fase 6, polimento, teste num PC comum, deploy.
+- Fase 5 (2024) e fase 6 (2025) (feitas) ficaram prontas em 19/12.
+- Até 20/12: fase 7, polimento, teste num PC comum, deploy.
 - 24/12: entrega.
 
 ## Personagens
 - **Ela (jogável):** sprite rosa (placeholder do pacote Kenney). Refinar no fim (cabelo, roupa).
 - **Eu (NPC):** sprite azul, segue ela, reage e aparece nas cenas. Refinar no fim.
-- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2, cinco bandidinhos da fase 3, serpente Amaru da fase 4, ETzinhos e o ET chefe da fase 5).
+- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2, cinco bandidinhos da fase 3, serpente Amaru da fase 4, caranguejos e os robôs Duda e Reinaldo da fase 5, ETzinhos e o ET chefe da fase 6).
 - **Agune (figurante):** amigo que busca a gente de carro na fase 3; usa um quadro do pacote Kenney e chega num carro verde desenhado como dados.
 - **Senhora andina (figurante):** moradora local da fase 4 que oferece a muña; desenhada como dados, em dois quadros de passo.
-- **Amigos (figurantes da fase 5):** quatro amigos do grupo de São Thomé das Letras, sem nome (chamados só de "Amigo"); usam quadros do pacote Kenney que ela, o `eu` e o Agune não usam.
+- **Amigos (figurantes da fase 6):** quatro amigos do grupo de São Thomé das Letras, sem nome (chamados só de "Amigo"); usam quadros do pacote Kenney que ela, o `eu` e o Agune não usam.
+- **Isa e Kaynã (figurantes da fase 5):** amigos dela, atores de atlas com nome falado; usam os mesmos quadros de dois dos amigos da fase 6.
+- **Duda e Reinaldo (fase 5):** amigos dela, desenhados como dados em duas versões: pessoa de roupa de praia e robô de visor vermelho com o mesmo cabelo.
 - Controles: A/D ou setas andam; W/Espaço/seta pra cima pulam (pulo duplo no ar); clique, X ou J atira; Enter/Espaço/clique avançam o diálogo.
 
 ## Fases
@@ -57,7 +59,7 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 
 ### Fase 4: 2023, A Montanha Colorida (FEITA em 2D)
 - Fato real: viagem ao Peru, subida da Vinicunca (Montanha Colorida), a 5.200 m de altitude. Perto do topo ela não conseguia respirar e sentou. Uma senhora do lugar ofereceu muña (erva andina); ela cheirou, a respiração voltou e ela chegou ao topo.
-- Tom: poucas piadas, narração sóbria e carinhosa. Dia, céu azul forte (a única fase de dia; as outras são de noite).
+- Tom: poucas piadas, narração sóbria e carinhosa. Dia, céu azul forte (junto com a fase 5, as únicas de dia; as outras são de noite ou de entardecer).
 - Cenário de lado (100 colunas): a trilha sobe em degraus, do chão baixo até um platô no topo. Ao fundo: nuvens, picos nevados (o Ausangate), a montanha de faixas coloridas (a Vinicunca) e morros verde-oliva da puna. Em cima do chão: alpacas com manta colorida, apachetas (pilhas de pedras com bandeirola) e a placa "VINICUNCA 5200 m" no topo. Entre as colunas 39 e 55 há duas pedras com um vão de 5 tiles que se cruza por cima com o pulo (opcional: dá para contornar pelo chão do vão). O platô final (colunas 72 a 99) é a arena.
 - Arma da fase: `sling` (huaraca, a funda andina), com pedrinha cinza como tiro.
 - Regra extra: ar rarefeito (`thinAir`). Enquanto joga, a vida dela cai devagar (0,5 por segundo) até um piso de 35, e nunca mais. Não acontece durante cutscene. Assim a luta com o Amaru é sempre contra o relógio da altitude, mas o ar sozinho nunca mata.
@@ -69,8 +71,19 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
   - `victory`: espera a queda do Amaru, a câmera e os dois caminham até a placa; ela diz "Cheguei no topo!" e o `eu`, "Você conseguiu!"; a tela vai para o preto.
 - Mensagens: vitória "Topo da Montanha Colorida!" / "5.200 metros, e ela subiu até o fim."; derrota "Faltou ar..." / "Cheira a muña e tenta de novo!".
 
-### Fase 5: 2025, São Thomé das Letras (FEITA em 2D)
-- Decisão do dono: **2024 foi pulado de propósito**; a fase 5 é 2025 e a fase 6 continua sendo "hoje".
+### Fase 5: 2024, Praia da Baleia (FEITA em 2D)
+- Fato real: viagem à Praia da Baleia (litoral norte de SP) com os amigos dela: Reinaldo, Isa, Kaynã e Duda. Na versão do jogo, os dois descobrem que a **Duda e o Reinaldo são robôs**, brigam com eles e protegem a Isa e o Kaynã.
+- Tom: carinhoso, poucas piadas. Dia de sol, praia normal.
+- Cenário de lado (100 colunas, 14 linhas): areia clara, duas dunas de 1 tile e uma pedra de 2 tiles como plataforma opcional. Ao fundo, céu e nuvens de dia, morros verdes da mata atlântica e o mar azul com faixa de espuma. Guarda-sóis coloridos, coqueiros, canga, cadeira e um quiosque de palha logo antes da arena, no fim do mapa.
+- Arma da fase: `waterGun` (pistola d'água, gota azul clara; dano e ritmo iguais aos da funda).
+- Inimigos: três **caranguejos** vermelhos pelo caminho (`caranguejo1` a `caranguejo3`, tipo `crab`, 2 tiros, dano 6, devagar) e, na arena, os dois **robôs disfarçados** (`roboDuda1` e `roboReinaldo1`, escondidos até a revelação): corpo cinza, visor vermelho e o cabelo da pessoa que substituem; 6 tiros cada (12 no total), dano de contato 5.
+- Roteiro em três momentos:
+  - `intro`: fade do preto, duas narrações ("2024. Praia da Baleia." e "Sol, mar e os amigos dela: Reinaldo, Isa, Kaynã e Duda."), com os quatro amigos parados perto do início, sem falas; a câmera passeia pela praia e volta a seguir ela.
+  - gatilho `robotReveal` (ela chega à arena, x = 74): a tela vai para o preto e volta com os quatro amigos na arena (Isa e Kaynã junto do quiosque, Duda e Reinaldo à direita). Duda e Reinaldo tremem e soltam faíscas, a narração diz "Tinha alguma coisa estranha com a Duda e o Reinaldo...", o `eu` diz "Eles são robôs!", os dois viram robôs no mesmo lugar, Isa e Kaynã gritam juntos "Protege a gente!" (balão com o nome "Isa e Kaynã") e se encolhem. A luta começa; a proteção é só narrativa.
+  - `victory`: espera a queda dos robôs, a tela vai para o preto e volta com Isa e Kaynã de pé ao lado dos dois; Isa e Kaynã pulam de alegria e ela diz "Ninguém mexe com os meus amigos."; a tela vai para o preto.
+- Mensagens: vitória "Praia da Baleia salva!" / "Isa e Kaynã a salvo, e o mar continua lindo."; derrota "Curto-circuito..." / "Tenta de novo, a maré tá subindo!".
+
+### Fase 6: 2025, São Thomé das Letras (FEITA em 2D)
 - Fato real: viagem com amigos a São Thomé das Letras (MG), cidade das cachoeiras, das ladeiras de pedra e das lendas de disco voador. Na versão do jogo a lenda é verdade.
 - Tom: poucas piadas, narração leve. Entardecer: céu em degradê de azul a laranja, postes acesos.
 - Cenário de lado (100 colunas, 16 linhas): começa numa cachoeira com poço (um buraco raso de 1 tile, a água é só desenho), com os quatro amigos parados ao lado. Depois sobe uma ladeira de pedra em degraus de até 2 tiles (casinhas e lojinhas coloridas, postes, lajes de quartzito, a igreja amarela de duas torres com cúpula branca no meio do caminho) até o morro final, plano, que é a arena, com a cruz do morro ao fundo e uma cruz grande em cima.
@@ -82,11 +95,11 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
   - `victory`: espera a queda do ET, o disco voador sobe e some, ela diz "Ele foi embora!", a tela vai para o preto e volta com os quatro amigos ao lado dos dois; o `eu` diz "Agora sim: o pôr do sol de São Thomé." e os amigos pulam de alegria; a tela vai para o preto.
 - Mensagens: vitória "Pôr do sol em São Thomé!" / "Cachoeira, amigos e um disco voador a menos."; derrota "Abduzida..." / "Tenta de novo, a nave já tá voltando!".
 
-### Fase 6: hoje (PROPOSTA, a confirmar)
+### Fase 7: hoje (PROPOSTA, a confirmar)
 Sem inimigo: coletar "lembranças" e no final uma mensagem pessoal do dono. Alternativa: chefão final. Decisão pendente.
 
 ## Pendências gerais
-- Roteiro da fase 6.
+- Roteiro da fase 7.
 - Modo 2 jogadores no mesmo teclado (estilo Fogo e Água)? Pergunta em aberto.
 - Sprites próprios dela e dele (refinar no fim).
 - Nome da namorada (para textos personalizados).

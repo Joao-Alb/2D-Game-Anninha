@@ -61,6 +61,19 @@ describe('platformer cutscenes', () => {
     expect(getCurrentDialogue().textKey).toBe('level2ProposalElaNo');
   });
 
+  it('shows the speaker name from the step instead of the actor name when the step has one', () => {
+    playPlatformerCutscene([{ ...EU_LINE, speakerNameKey: 'elaName' }]);
+    run(1);
+    expect(getCurrentDialogue()).toEqual({ speakerNameKey: 'elaName', textKey: 'level2ProposalEuAsk' });
+  });
+
+  it('skips a line whose speaker name key does not exist in the texts and warns', () => {
+    playPlatformerCutscene([{ ...EU_LINE, speakerNameKey: 'missingName' }]);
+    expect(isPlatformerCutscenePlaying()).toBe(false);
+    expect(getCurrentDialogue()).toBeNull();
+    expect(console.warn).toHaveBeenCalledTimes(1);
+  });
+
   it('shows a narration with no speaker name and waits for the player to advance', () => {
     playPlatformerCutscene([NARRATION, SECOND_NARRATION]);
     run(1);

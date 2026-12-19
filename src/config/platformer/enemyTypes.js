@@ -8,14 +8,20 @@ import {
   ETZINHO_STEP_BOB_HEIGHT,
   ET_STEP_SECONDS,
   ET_STEP_BOB_HEIGHT,
+  BEACH_ROBOT_STEP_SECONDS,
+  BEACH_ROBOT_STEP_BOB_HEIGHT,
+  CRAB_STEP_SECONDS,
+  CRAB_STEP_BOB_HEIGHT,
 } from './animation.js';
-import { POPCORN_DAMAGE, PISTOL_DAMAGE, SLING_DAMAGE, QUARTZ_CHIP_DAMAGE } from './weapons.js';
+import { POPCORN_DAMAGE, PISTOL_DAMAGE, SLING_DAMAGE, QUARTZ_CHIP_DAMAGE, WATER_GUN_DAMAGE } from './weapons.js';
 
 const ROBOT_SHOTS_TO_DEFEAT = 16;
 const BANDIT_SHOTS_TO_DEFEAT = 2;
 const AMARU_SHOTS_TO_DEFEAT = 20;
 const ETZINHO_SHOTS_TO_DEFEAT = 2;
 const ET_SHOTS_TO_DEFEAT = 20;
+const BEACH_ROBOT_SHOTS_TO_DEFEAT = 6;
+const CRAB_SHOTS_TO_DEFEAT = 2;
 
 export const ENEMY_GROUND_LOOK_UP_ROWS = 2;
 
@@ -35,6 +41,24 @@ const BANDIT_MAX_LIFE = PISTOL_DAMAGE * BANDIT_SHOTS_TO_DEFEAT;
 const AMARU_MAX_LIFE = SLING_DAMAGE * AMARU_SHOTS_TO_DEFEAT;
 const ETZINHO_MAX_LIFE = QUARTZ_CHIP_DAMAGE * ETZINHO_SHOTS_TO_DEFEAT;
 const ET_MAX_LIFE = QUARTZ_CHIP_DAMAGE * ET_SHOTS_TO_DEFEAT;
+const BEACH_ROBOT_MAX_LIFE = WATER_GUN_DAMAGE * BEACH_ROBOT_SHOTS_TO_DEFEAT;
+const CRAB_MAX_LIFE = WATER_GUN_DAMAGE * CRAB_SHOTS_TO_DEFEAT;
+
+const BEACH_ROBOT_TYPE = {
+  stepSeconds: BEACH_ROBOT_STEP_SECONDS,
+  stepBobHeight: BEACH_ROBOT_STEP_BOB_HEIGHT,
+  maxLife: BEACH_ROBOT_MAX_LIFE,
+  speed: 2.4,
+  width: 0.9,
+  height: 1.45,
+  followsGround: true,
+  damage: 5,
+  attackCooldown: 1.4,
+  aggroRange: 60,
+  stopDistance: 0.7,
+  defeatAnimation: PLATFORMER_ANIMATIONS.fall,
+  defeatSeconds: DEFEAT_FALL_SECONDS,
+};
 
 export const PLATFORMER_ENEMY_TYPES = {
   caterpillar: {
@@ -135,6 +159,36 @@ export const PLATFORMER_ENEMY_TYPES = {
     attackCooldown: 1.4,
     aggroRange: 60,
     stopDistance: 0.8,
+    defeatAnimation: PLATFORMER_ANIMATIONS.fall,
+    defeatSeconds: DEFEAT_FALL_SECONDS,
+  },
+  disguisedRobotDuda: {
+    ...BEACH_ROBOT_TYPE,
+    actorId: 'roboDuda',
+    spriteIds: ['roboDudaStepA', 'roboDudaStepB'],
+    nameKey: 'dudaRobotName',
+  },
+  disguisedRobotReinaldo: {
+    ...BEACH_ROBOT_TYPE,
+    actorId: 'roboReinaldo',
+    spriteIds: ['roboReinaldoStepA', 'roboReinaldoStepB'],
+    nameKey: 'reinaldoRobotName',
+  },
+  crab: {
+    actorId: 'caranguejo',
+    spriteIds: ['crabStepA', 'crabStepB'],
+    stepSeconds: CRAB_STEP_SECONDS,
+    stepBobHeight: CRAB_STEP_BOB_HEIGHT,
+    nameKey: 'crabName',
+    maxLife: CRAB_MAX_LIFE,
+    speed: 1.6,
+    width: 1,
+    height: 0.6,
+    followsGround: true,
+    damage: 6,
+    attackCooldown: 1.2,
+    aggroRange: 12,
+    stopDistance: 0.4,
     defeatAnimation: PLATFORMER_ANIMATIONS.fall,
     defeatSeconds: DEFEAT_FALL_SECONDS,
   },

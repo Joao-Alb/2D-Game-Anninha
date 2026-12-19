@@ -8,21 +8,16 @@ export const LEVEL5_MAP_ROWS = [
   '....................................................................................................',
   '....................................................................................................',
   '....................................................................................................',
-  '....................................................................................................',
-  '..........................................................LgGgGgGgGgGgGgGgGgGgGgGgGgGgGgGgGgGgGgGgGg',
-  '..............................................LgGgGgGgGgGgDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDd',
-  '......................................LgGgGgGgdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdD',
-  '..............................LgGgGgGgDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDd',
-  'GgGgGgGgGgGgGR........LgGgGgGgdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdD',
-  'DdDdDdDdDdDdDdGgGgGgGgDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDdDd',
+  '......................................rrrr..........................................................',
+  '........................SSSSSSSS......rrrr......SSSSSSSSSS..........................................',
+  'SSSSSSSSSSSSSSSSSSSSSSSSDDDDDDDDSSSSSSSSSSSSSSSSDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS',
+  'DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD',
+  'DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD',
 ];
 
 export const LEVEL5_LEGEND = {
   '.': { tileIndex: null },
-  G: { tileIndex: 41, solid: true },
-  g: { tileIndex: 42, solid: true },
-  L: { tileIndex: 40, solid: true },
-  R: { tileIndex: 43, solid: true },
+  S: { tileIndex: 61, solid: true },
   D: { tileIndex: 104, solid: true },
-  d: { tileIndex: 5, solid: true },
+  r: { tileIndex: null, solid: true },
 };

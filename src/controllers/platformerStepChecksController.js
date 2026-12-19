@@ -4,8 +4,19 @@ export function hasActorId(step) {
   return typeof step.actorId === 'string';
 }
 
+function isKnownTextKey(key) {
+  return typeof key === 'string' && Object.hasOwn(TEXTS, key);
+}
+
 export function hasTextKey(step) {
-  return typeof step.textKey === 'string' && Object.hasOwn(TEXTS, step.textKey);
+  return isKnownTextKey(step.textKey);
+}
+
+export function hasValidSpeakerNameKey(step) {
+  if (step.speakerNameKey === undefined) {
+    return true;
+  }
+  return isKnownTextKey(step.speakerNameKey);
 }
 
 export function alwaysFinished() {

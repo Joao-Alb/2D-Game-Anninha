@@ -5,15 +5,15 @@ metadata:
   type: project
 ---
 
-**O que é:** jogo Three.js de navegador (PC, teclado+mouse) que "conta a história" do casal em 6 fases (6 anos de namoro), em tom de humor de "memória distorcida". Jogadora = namorada (avatar 3D). Dono = NPC acompanhante (não jogável). Roteiro completo copiado em [roteiro-original.md](roteiro-original.md) (fonte: ~/Downloads/ROTEIRO(1).md; também havia ~/Downloads/CLAUDE(1).md).
+**O que é:** jogo Three.js de navegador (PC, teclado+mouse) que "conta a história" do casal em 7 fases (uma por ano de namoro, de 2020 a 2025, mais "hoje"), em tom de humor de "memória distorcida". Jogadora = namorada (avatar 3D). Dono = NPC acompanhante (não jogável). Roteiro completo copiado em [roteiro-original.md](roteiro-original.md) (fonte: ~/Downloads/ROTEIRO(1).md; também havia ~/Downloads/CLAUDE(1).md).
 
-**Why:** presente para 24/12/2026. Pronto até 20/12. Marcos: 08/12 engine + fase 1 jogável; 15/12 as 6 fases; 20/12 polimento, teste em PC comum, deploy (Netlify/GitHub Pages + zip local).
+**Why:** presente para 24/12/2026. Pronto até 20/12. Marcos: 08/12 engine + fase 1 jogável; 15/12 as 7 fases; 20/12 polimento, teste em PC comum, deploy (Netlify/GitHub Pages + zip local).
 
 **How to apply:**
 - Plano Pro, tokens escassos: hesse (Sonnet) faz o grosso; poucas tasks bem definidas; sem dependências novas sem perguntar; sem assets externos sem aprovação (só CC0 Kenney/Quaternius); cenários low-poly por código.
 - Abertura (texto exato): "Fiz um jogo de como eu me lembro da nossa história. Me perdoa se algo saiu distorcido."
 - Fase 1 (definida): drive-in (carro, telona, estacionamento); monstro sai de trás da telona; andar + 1 ação (atacar/lançar); vitória = derrotar monstro. Derrota = reiniciar fase sem punição.
-- Fases 2-5 e 6 pendentes (dono define momento, inimigo absurdo, 1 regra extra no máx.). Fase 6 proposta: coletar lembranças + mensagem final.
+- Fases 2-6 e 7 pendentes na época (dono define momento, inimigo absurdo, 1 regra extra no máx.); hoje só a fase 7 falta. Fase 7 proposta: coletar lembranças + mensagem final.
 - Placeholders: ela e ele = cápsulas de cores diferentes até existirem ela.glb / eu.glb. Robô GLB já existe (nome e papel a confirmar; hipótese monstro da fase 1).
 - Performance: personagem ≤ ~100k triângulos, textura ≤ 2048, GLB ≤ ~15 MB, 60 FPS; modo debug mostra FPS + renderer.info.
 - Conflitos do CLAUDE(1).md com a skill global (a skill vence, regra global): ele pede "código comentado" → skill exige zero comentários; ele pede src/engine, src/levels, src/text/pt.js → mapeado para camadas: loop em main.js, input/câmera em screens, regras (movimento, colisão, combate, vitória, fluxo de fases) em controllers, dados de fase em src/config/levels/levelN.js, textos em src/config/texts.js, GLBs em public/assets/models/ via assetRepository.
