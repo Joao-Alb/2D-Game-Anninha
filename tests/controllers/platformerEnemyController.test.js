@@ -10,6 +10,7 @@ import { startPlatformerLevel, getPlatformerPlayer } from '../../src/controllers
 import { tickPlatformerDamageTimers } from '../../src/controllers/platformerCombatController.js';
 import { PLATFORMER_ENEMY_TYPES } from '../../src/config/platformer/enemyTypes.js';
 import { ENEMY_STATES } from '../../src/config/platformer/enemyTypes.js';
+import { PLATFORMER_WEAPONS } from '../../src/config/platformer/weapons.js';
 import { PLAYER_MAX_LIFE } from '../../src/config/combat.js';
 import { buildPlatformerLevel, GROUND_TOP } from '../helpers/platformerFixtures.js';
 
@@ -171,6 +172,7 @@ describe('platformer caterpillar contact damage', () => {
 });
 
 const ROBOT = PLATFORMER_ENEMY_TYPES.robot;
+const ROBOT_SHOTS_TO_DEFEAT = 16;
 const CAR_ROOF_HEIGHT = 2;
 const ABOVE_ROBOT_HEIGHT = 4.5;
 
@@ -182,10 +184,13 @@ function startWithRobot(robotOverrides = {}, playerX = 5) {
 describe('platformer robot', () => {
   beforeEach(() => startWithRobot());
 
-  it('is much taller than the player and has more life than the caterpillar', () => {
+  it('is much taller than the player and starts with full life', () => {
     expect(ROBOT.height).toBeGreaterThan(getPlatformerPlayer().height * 3);
-    expect(ROBOT.maxLife).toBeGreaterThan(CATERPILLAR.maxLife);
     expect(getEnemy().life).toBe(ROBOT.maxLife);
+  });
+
+  it('is defeated by 16 popcorn shots', () => {
+    expect(ROBOT.maxLife).toBe(PLATFORMER_WEAPONS.popcorn.damage * ROBOT_SHOTS_TO_DEFEAT);
   });
 
   it('walks toward the player at its own speed and faces them', () => {

@@ -14,7 +14,7 @@ import { createProjectilePool, updateProjectilePool } from '../objects/projectil
 import { getSpriteDrawing, getPlatformerTileTint } from '../controllers/platformerArtController.js';
 import { getPlatformerTileMap, getMapColumns } from '../controllers/platformerMapController.js';
 import { getPlatformerActors, getPlatformerActorById } from '../controllers/platformerLevelController.js';
-import { getPlatformerStepBob, getPlatformerStepLook } from '../controllers/platformerAnimationController.js';
+import { getPlatformerStepBob, getPlatformerStepLook, getPlatformerSpriteMirror } from '../controllers/platformerAnimationController.js';
 import { getPlatformerEnemyType } from '../controllers/platformerEnemyController.js';
 import { getPlatformerProjectiles, getPlatformerWeapon } from '../controllers/platformerProjectileController.js';
 import { getPlatformerHitTint, getPlatformerActorOpacity } from '../controllers/platformerFeedbackController.js';
@@ -43,7 +43,8 @@ const ACTOR_BUILDERS = {
 };
 
 const ACTOR_UPDATERS = {
-  atlas: (entry, actor) => updateAtlasActor(entry.mesh, actor, getPlatformerHitTint(actor), getPlatformerActorOpacity(actor)),
+  atlas: (entry, actor) =>
+    updateAtlasActor(entry.mesh, actor, getPlatformerHitTint(actor), getPlatformerActorOpacity(actor), getPlatformerSpriteMirror(actor)),
   caterpillar: (entry, actor) => updateCaterpillarMesh(entry.object, actor, getPlatformerHitTint(actor)),
   serpent: (entry, actor) => updateSerpentMesh(entry.object, actor, getPlatformerHitTint(actor)),
   stepped: (entry, actor) => updateSteppedEnemyMesh(entry.object, actor, getPlatformerHitTint(actor), getPlatformerStepBob(actor)),

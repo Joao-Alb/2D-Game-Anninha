@@ -5,8 +5,9 @@ import {
   BANDIT_STEP_SECONDS,
   BANDIT_STEP_BOB_HEIGHT,
 } from './animation.js';
-import { PISTOL_DAMAGE, SLING_DAMAGE } from './weapons.js';
+import { POPCORN_DAMAGE, PISTOL_DAMAGE, SLING_DAMAGE } from './weapons.js';
 
+const ROBOT_SHOTS_TO_DEFEAT = 16;
 const BANDIT_SHOTS_TO_DEFEAT = 2;
 const AMARU_SHOTS_TO_DEFEAT = 20;
 
@@ -21,6 +22,7 @@ export const ENEMY_STATES = {
 };
 
 const ROBOT_COLLAPSE_SECONDS = 1.4;
+const ROBOT_MAX_LIFE = POPCORN_DAMAGE * ROBOT_SHOTS_TO_DEFEAT;
 const BANDIT_MAX_LIFE = PISTOL_DAMAGE * BANDIT_SHOTS_TO_DEFEAT;
 const AMARU_MAX_LIFE = SLING_DAMAGE * AMARU_SHOTS_TO_DEFEAT;
 
@@ -45,7 +47,7 @@ export const PLATFORMER_ENEMY_TYPES = {
     spriteIds: ['robotStepA', 'robotStepB'],
     stepSeconds: ROBOT_STEP_SECONDS,
     nameKey: 'robotName',
-    maxLife: 32,
+    maxLife: ROBOT_MAX_LIFE,
     speed: 2.6,
     width: 2.4,
     height: 4.2,

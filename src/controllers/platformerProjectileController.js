@@ -8,6 +8,7 @@ import {
   damagePlatformerEnemy,
 } from './platformerEnemyController.js';
 import { doBoxesOverlap } from './platformerCollisionController.js';
+import { findAutoAimTarget, buildShotAim } from './platformerAimController.js';
 
 let projectiles = [];
 let cooldownRemaining = 0;
@@ -29,13 +30,25 @@ function canFire(weapon) {
   return weapon !== null && cooldownRemaining <= 0 && projectiles.length < MAX_ALIVE_PROJECTILES;
 }
 
+function getShooterPoint(weapon, player) {
+  return { x: player.x, y: player.y + player.height * weapon.spawnHeightRatio };
+}
+
+function turnPlayerToward(player, target) {
+  const side = Math.sign(target.x - player.x);
+  if (side !== 0) {
+    player.facing = side;
+  }
+}
+
 function buildProjectile(weapon, player) {
-  return {
-    x: player.x + player.facing * weapon.spawnOffset,
-    y: player.y + player.height * weapon.spawnHeightRatio,
-    direction: player.facing,
-    travelled: 0,
-  };
+  const shooter = getShooterPoint(weapon, player);
+  const target = findAutoAimTarget(shooter);
+  if (target !== null) {
+    turnPlayerToward(player, target);
+  }
+  const muzzle = { x: player.x + player.facing * weapon.spawnOffset, y: shooter.y };
+  return { ...muzzle, ...buildShotAim(muzzle, target, player.facing), travelled: 0 };
 }
 
 export function tryFirePlatformerProjectile() {
@@ -58,7 +71,7 @@ function toBox(projectile, weapon) {
 }
 
 function isOutOfWorld(projectile) {
-  return projectile.x < 0 || projectile.x > getMapColumns();
+  return projectile.x < 0 || projectile.x > getMapColumns() || projectile.y < 0;
 }
 
 function isProjectileBlocked(projectile, weapon) {
@@ -83,7 +96,8 @@ function advanceProjectile(projectile, weapon, delta) {
   const stepCount = Math.max(1, Math.ceil(totalDistance / PROJECTILE_MAX_STEP));
   const stepDistance = totalDistance / stepCount;
   for (let step = 0; step < stepCount; step += 1) {
-    projectile.x += projectile.direction * stepDistance;
+    projectile.x += projectile.velocityX * stepDistance;
+    projectile.y += projectile.velocityY * stepDistance;
     projectile.travelled += stepDistance;
     if (isProjectileBlocked(projectile, weapon)) {
       return false;

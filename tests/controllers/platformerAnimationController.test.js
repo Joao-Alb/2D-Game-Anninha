@@ -6,6 +6,7 @@ import {
   getPlatformerStepBob,
   getPlatformerStepLook,
   isPlatformerPoseAvailable,
+  getPlatformerSpriteMirror,
 } from '../../src/controllers/platformerAnimationController.js';
 import { startPlatformerLevel, getPlatformerActorById, getPlatformerPlayer } from '../../src/controllers/platformerLevelController.js';
 import { PLATFORMER_ACTORS, WALK_FRAME_SECONDS } from '../../src/config/platformer/actors.js';
@@ -372,5 +373,38 @@ describe('drawn npc step frames', () => {
     expect(getPlatformerStepBob(woman)).toBeCloseTo(DRAWN_ACTORS.senhora.stepBobHeight, 5);
     woman.moving = false;
     expect(getPlatformerStepBob(woman)).toBe(0);
+  });
+});
+
+describe('sprite mirror', () => {
+  const FACING_RIGHT = 1;
+  const FACING_LEFT = -1;
+
+  beforeEach(() => startPlatformerLevel(buildPlatformerLevel({ enemies: [ROBOT] })));
+
+  it('mirrors an atlas actor that walks right, because its art looks left', () => {
+    const player = getPlatformerPlayer();
+    player.facing = FACING_RIGHT;
+    expect(getPlatformerSpriteMirror(player)).toBe(FACING_LEFT);
+  });
+
+  it('keeps an atlas actor that walks left as drawn', () => {
+    const player = getPlatformerPlayer();
+    player.facing = FACING_LEFT;
+    expect(getPlatformerSpriteMirror(player)).toBe(FACING_RIGHT);
+  });
+
+  it('follows the art of each atlas actor, for the companion too', () => {
+    const companion = getPlatformerActorById('eu1');
+    companion.facing = FACING_RIGHT;
+    expect(getPlatformerSpriteMirror(companion)).toBe(FACING_RIGHT * PLATFORMER_ACTORS.eu.artFacing);
+  });
+
+  it('uses the facing as it is for drawn actors, which are drawn looking right', () => {
+    const robot = getPlatformerActorById('robo1');
+    robot.facing = FACING_LEFT;
+    expect(getPlatformerSpriteMirror(robot)).toBe(FACING_LEFT);
+    robot.facing = FACING_RIGHT;
+    expect(getPlatformerSpriteMirror(robot)).toBe(FACING_RIGHT);
   });
 });
