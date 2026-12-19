@@ -23,7 +23,7 @@ export function createAtlasActor(actor, atlases, textures, resourceCache) {
   return mesh;
 }
 
-export function updateAtlasActor(mesh, actor, hitTint, opacity) {
+export function updateAtlasActor(mesh, actor, hitTint, opacity, mirror) {
   const definition = PLATFORMER_ACTORS[actor.actorId];
   const { atlas, texture, widthTiles, heightTiles } = mesh.userData;
   setAtlasSpriteFrame(mesh, atlas, texture, actor.frameIndex);
@@ -37,7 +37,7 @@ export function updateAtlasActor(mesh, actor, hitTint, opacity) {
     0,
   );
   mesh.rotation.z = actor.rotation;
-  mesh.scale.x = actor.facing * widthTiles * actor.scaleX;
+  mesh.scale.x = mirror * widthTiles * actor.scaleX;
   mesh.visible = actor.visible && actor.opacity > 0;
   mesh.material.opacity = opacity;
   mesh.material.color.lerpColors(WHITE, HIT_TINT, hitTint);

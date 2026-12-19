@@ -1,3 +1,4 @@
+export const POPCORN_DAMAGE = 1;
 export const PISTOL_DAMAGE = 1;
 export const SLING_DAMAGE = 1;
 
@@ -15,7 +16,7 @@ export const PLATFORMER_WEAPONS = {
   },
   popcorn: {
     speed: 24,
-    damage: 1,
+    damage: POPCORN_DAMAGE,
     cooldown: 0.25,
     maxDistance: 30,
     width: 0.55,
@@ -50,3 +51,4 @@ export const PLATFORMER_WEAPONS = {
 
 export const MAX_ALIVE_PROJECTILES = 12;
 export const PROJECTILE_MAX_STEP = 0.4;
+export const AUTO_AIM_RANGE = 14;

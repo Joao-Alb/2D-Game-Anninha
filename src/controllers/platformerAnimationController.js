@@ -38,6 +38,14 @@ export function isPlatformerPoseAvailable(poseName) {
   return Object.hasOwn(PLATFORMER_POSES, poseName);
 }
 
+export function getPlatformerSpriteMirror(actor) {
+  const definition = PLATFORMER_ACTORS[actor.actorId];
+  if (definition === undefined) {
+    return actor.facing;
+  }
+  return actor.facing * definition.artFacing;
+}
+
 export function startPlatformerAnimation(actor, name, seconds) {
   actor.animation = { name, elapsed: 0, seconds };
 }

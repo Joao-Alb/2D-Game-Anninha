@@ -26,6 +26,12 @@ export function updateProjectilePool(pool, projectiles) {
     }
     const widthTiles = Math.abs(mesh.scale.x);
     mesh.scale.x = projectile.direction * widthTiles;
-    mesh.position.set(projectile.x, projectile.y - pool.height / 2, 0);
+    const halfHeight = pool.height / 2;
+    mesh.rotation.z = projectile.tiltAngle;
+    mesh.position.set(
+      projectile.x + Math.sin(projectile.tiltAngle) * halfHeight,
+      projectile.y - Math.cos(projectile.tiltAngle) * halfHeight,
+      0,
+    );
   });
 }

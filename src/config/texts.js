@@ -12,7 +12,7 @@ export const TEXTS = {
   restartButton: 'Jogar de novo',
   platformerControlsHint: 'A/D ou setas para andar · W, Espaço ou seta para cima para pular (e de novo no ar para pulo duplo) · X ou clique para atirar',
   playerLifeLabel: 'Vida',
-  robotName: 'Robô do Drive-in',
+  robotName: 'Robô',
   elaName: 'Ela',
   euName: 'Eu',
   aguneName: 'Agune',

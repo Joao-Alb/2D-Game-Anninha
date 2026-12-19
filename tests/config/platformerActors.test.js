@@ -34,6 +34,11 @@ describe('platformer actors', () => {
     framesOf('agune').forEach((frame) => expect(others).not.toContain(frame));
   });
 
+  it('says which side the art of every atlas actor looks at, and the characters look left', () => {
+    const LOOKING_LEFT = -1;
+    Object.values(PLATFORMER_ACTORS).forEach((definition) => expect(definition.artFacing).toBe(LOOKING_LEFT));
+  });
+
   it('has a role for npcs', () => {
     expect(ACTOR_ROLES.npc).toBe('npc');
   });
@@ -77,6 +82,10 @@ describe('platformer enemy types', () => {
         expect(enemyType.stepSeconds).toBeGreaterThan(0);
       });
     });
+
+  it('names the robot "Robô"', () => {
+    expect(TEXTS[ACTOR_NAME_KEYS.robo]).toBe('Robô');
+  });
 
   it('names the bandit "Bandido" and draws it in steps', () => {
     expect(PLATFORMER_ENEMY_TYPES.bandit.actorId).toBe('bandido');

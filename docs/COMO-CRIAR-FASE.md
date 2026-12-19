@@ -100,6 +100,18 @@ A derrota de um inimigo já dispara a animação própria dele (`defeatAnimation
 - Na horizontal a câmera segue a jogadora com suavidade (`CAMERA_FOLLOW_SPEED`). Na vertical ela fica parada embaixo (`CAMERA_BOTTOM_OFFSET`) e só sobe quando a cabeça da jogadora chegaria perto do topo da tela, a menos de `CAMERA_TOP_MARGIN` tiles (2). Tudo em `src/config/platformer/view.js`.
 - Para cima ela acompanha na hora (nunca deixa a jogadora sumir do topo, nem no pulo duplo do ponto mais alto); para baixo ela volta devagar (`CAMERA_SETTLE_SPEED`). Nunca desce além do chão do mapa. Continua valendo durante as cutscenes. A regra está em `platformerCameraController.js` e é testada para as alturas de janela mais comuns.
 - Por isso as fases não precisam mais limitar a altura do cenário para a tela não cortar.
+
+## Para que lado o personagem olha
+
+- `facing` do ator é sempre o lado lógico: 1 anda para a direita, -1 para a esquerda. Os quadros do atlas Kenney (`characters.png`) foram desenhados olhando para a ESQUERDA, por isso cada ator do atlas em `PLATFORMER_ACTORS` tem `artFacing: -1` (constante `CHARACTER_ART_FACING`, em `actors.js`).
+- Quem decide o espelhamento é o `getPlatformerSpriteMirror` (`platformerAnimationController.js`): `facing * artFacing` para atores do atlas e o próprio `facing` para os atores desenhados em dados (robô, bandido, taturana, Amaru, senhora), que são desenhados olhando para a direita. O object só aplica o número.
+- Para trazer um personagem novo do atlas, basta dizer em `artFacing` para que lado o desenho olha.
+
+## Mira automática
+
+- Ao atirar, o tiro vai para o inimigo vivo e visível mais próximo (centro da caixa de colisão, ou do pedaço mais próximo no caso do Amaru), a até `AUTO_AIM_RANGE` tiles (`weapons.js`). A jogadora vira para o lado dele. Sem inimigo no alcance, o tiro sai reto para onde ela olha.
+- Regra em `platformerAimController.js`; o tiro tem `velocityX` e `velocityY` (vetor de tamanho 1), então anda na diagonal. `platformerProjectileController.js` move o tiro e a malha (`projectilePool.js`) só inclina o desenho com o `tiltAngle`. O tiro some ao sair do mapa, inclusive por baixo.
+
 ## Inimigo que rasteja no chão (cobra)
 
 Um tipo de inimigo anda pelo chão, como uma cobra, quando tem `locomotion: 'slither'` em `enemyTypes.js` (os valores válidos estão em `ENEMY_LOCOMOTION`; sem o campo, o inimigo anda reto como sempre). O Amaru é o único por enquanto, e todo tipo cujo ator tenha a malha de cobra (`'serpent'` em `ACTOR_MESH_KINDS`) precisa ter `locomotion: 'slither'`: a validação da fase reclama se faltar.
@@ -125,7 +137,7 @@ Como funciona (`platformerSlitherController.js`, constantes em `config/platforme
 - O vão de 5 tiles entre o carro amarelo e a barraca se cruza com o pulo (simples ou duplo, testado em `tests/config/platformerLevel1Playable.test.js`).
 - Arma da fase: `popcorn` (em `weapons.js`).
 - Roteiro em dois momentos: a `intro` (início da fase, câmera passeia até a telona) e o gatilho `robotEntrance`, que dispara quando ela passa do x = 60 (o robô aparece à direita da telona, treme, entra falando e a luta começa).
-- Robô (`robot` em `enemyTypes.js`): 32 de vida, anda a 2,6 tiles/s, dano de contato 12 com recarga de 1,5 s, caixa de colisão de 2,4 x 4,2 tiles (dá para passar por cima com o pulo duplo, ou do teto de um carro). Cada tipo de inimigo define a própria animação de derrota (`defeatAnimation` e `defeatSeconds`): a taturana usa `fall`, o robô usa `collapse` (tomba para trás e some piscando).
+- Robô (`robot` em `enemyTypes.js`, nome "Robô"): vida `POPCORN_DAMAGE * ROBOT_SHOTS_TO_DEFEAT` (16 tiros de pipoca), anda a 2,6 tiles/s, dano de contato 12 com recarga de 1,5 s, caixa de colisão de 2,4 x 4,2 tiles (dá para passar por cima com o pulo duplo, ou do teto de um carro). Cada tipo de inimigo define a própria animação de derrota (`defeatAnimation` e `defeatSeconds`): a taturana usa `fall`, o robô usa `collapse` (tomba para trás e some piscando).
 - O robô é desenhado em dois quadros de passo (`robotStepA` e `robotStepB`, em `sprites/robotSprites.js`) e montado em `src/objects/steppedEnemyMesh.js`, a malha genérica de inimigo desenhado em quadros de passo (kind `stepped` em `ACTOR_MESH_KINDS`). Para criar outro inimigo assim, basta um tipo em `enemyTypes.js` com `spriteIds` (um por quadro) e `stepSeconds`, e o ator com kind `stepped`. A altura do balanço do passo é o campo opcional `stepBobHeight` do tipo (padrão `DEFAULT_STEP_BOB_HEIGHT`, em `animation.js`). Quem escolhe o quadro e calcula o balanço é o `platformerAnimationController`, a partir do `stepSeconds` do tipo: o quadro fica em `actor.frameIndex` e o balanço sai de `getPlatformerStepBob`; o object só mostra o quadro e aplica o balanço pedidos. A taturana e o robô compartilham `src/objects/drawnActorBody.js` (posição, giro, espelhamento e cor de dano) e o contador `actor.walkCycleTime`, que só avança enquanto o inimigo anda.
 
 ## Fase 2 (churrasqueira) e a taturana
