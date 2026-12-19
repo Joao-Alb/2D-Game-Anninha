@@ -15,7 +15,7 @@ import {
 } from '../../src/controllers/gameFlowController.js';
 import { FLOW_STAGES, SCREEN_NAMES } from '../../src/config/flow.js';
 
-const LEVEL_COUNT = 5;
+const LEVEL_COUNT = 6;
 
 function winCurrentLevel() {
   beginPlaying();
@@ -75,20 +75,28 @@ describe('platformer game flow', () => {
 
   it('goes to level 5 when the victory message of level 4 is confirmed', () => {
     winThroughLevel(4);
+    expect(getCurrentLevel().id).toBe('level5');
+    expect(getCurrentStage()).toBe(FLOW_STAGES.levelIntro);
+    expect(getNextScreen().name).toBe(SCREEN_NAMES.level);
+    expect(isLastLevel()).toBe(false);
+  });
+
+  it('goes to level 6 when the victory message of level 5 is confirmed', () => {
+    winThroughLevel(5);
     expect(getCurrentLevel().id).toBe('level6');
     expect(getCurrentStage()).toBe(FLOW_STAGES.levelIntro);
     expect(getNextScreen().name).toBe(SCREEN_NAMES.level);
     expect(isLastLevel()).toBe(true);
   });
 
-  it('shows the ending after winning level 5', () => {
+  it('shows the ending after winning level 6', () => {
     winThroughLevel(LEVEL_COUNT);
     expect(getCurrentStage()).toBe(FLOW_STAGES.ending);
     expect(getNextScreen().name).toBe(SCREEN_NAMES.message);
     expect(getNextScreen().params.titleKey).toBe('endingTitle');
   });
 
-  it('shows the own victory and defeat messages of level 5 and plays level 5 again', () => {
+  it('shows the own victory and defeat messages of level 6 and plays level 6 again', () => {
     winThroughLevel(LEVEL_COUNT - 1);
     beginPlaying();
     failLevel();
@@ -100,6 +108,20 @@ describe('platformer game flow', () => {
     winCurrentLevel();
     expect(getNextScreen().params.titleKey).toBe('level6VictoryTitle');
     expect(getNextScreen().params.bodyKey).toBe('level6VictoryBody');
+  });
+
+  it('shows the own victory and defeat messages of level 5 and plays level 5 again', () => {
+    winThroughLevel(4);
+    beginPlaying();
+    failLevel();
+    finishDefeatPause();
+    expect(getNextScreen().params.titleKey).toBe('level5DefeatTitle');
+    expect(getNextScreen().params.bodyKey).toBe('level5DefeatBody');
+    confirmMessage();
+    expect(getCurrentLevel().id).toBe('level5');
+    winCurrentLevel();
+    expect(getNextScreen().params.titleKey).toBe('level5VictoryTitle');
+    expect(getNextScreen().params.bodyKey).toBe('level5VictoryBody');
   });
 
   it('shows the own victory and defeat messages of level 4 and plays level 4 again', () => {

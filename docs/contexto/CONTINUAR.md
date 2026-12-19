@@ -61,13 +61,18 @@ Para ter o mesmo time e a mesma memória:
   - Regra de dados `thinAir` (a vida cai devagar até um piso, fora das cutscenes) e passos de cutscene novos `restoreLife` e `setPose` (sentar).
   - Figurante desenhada em dados, a senhora andina (`DRAWN_ACTORS` em `actors.js`).
   - Limpeza da fase 3: `BANDIT_IDS` em um só lugar (`level3Cast.js`) e números mágicos viraram constantes.
-- **Fase 6 (2025), São Thomé das Letras: pronta.** O dono pulou 2024 de propósito.
+- **Fase 5 (2024), Praia da Baleia: pronta.**
+  - Dia de praia (`tileTint: BEACH_TILE_TINT`): areia desenhada em tiras por cima do chão, duas dunas de 1 tile, pedra de 2 tiles como plataforma opcional, mar com espuma e morros verdes ao fundo, quiosque antes da arena.
+  - Arma `waterGun` (pistola d'água). Três caranguejos (2 tiros cada) pelo caminho e, na arena, os robôs `roboDuda1` e `roboReinaldo1` (6 tiros cada), escondidos até a revelação.
+  - Isa e Kaynã (atores de atlas `isa` e `kayna`) e Duda e Reinaldo em pessoa (`DRAWN_ACTORS`, `duda` e `reinaldo`) ficam parados perto do início; no gatilho `robotReveal` vão para a arena, Duda e Reinaldo tremem, soltam faíscas (efeito novo `sparks` do passo `burst`) e viram os robôs, e Isa e Kaynã se encolhem (`setPose`). A proteção é só narrativa.
+  - Feita quase só com dados: o único ajuste de motor foi o campo opcional `speakerNameKey` do passo `say`, em `dialogueController`, `platformerStepChecksController` e `platformerCutscenePresentationStepsController`. Os robôs compartilham o bloco `BEACH_ROBOT_TYPE`; só o desenho muda (cabelo da pessoa em cima do corpo de robô).
+- **Fase 6 (2025), São Thomé das Letras: pronta.**
   - Entardecer (`tileTint: DUSK_TILE_TINT`), cachoeira com poço, ladeira de pedra em degraus de até 2 tiles, igreja amarela, postes acesos, morro com cruz como arena.
   - Arma `quartzChip` (lasca de quartzito). Cinco ETzinhos (2 tiros cada) pela ladeira e o ET chefe (20 tiros) na arena, escondido até o disco voador descer.
   - Quatro amigos parados (`npcs`, atores `amigoAmarelo`, `amigoMarrom`, `amigoCubo`, `amigoDourado`, nome "Amigo") e o disco voador (`DRAWN_ACTORS.discoVoador`, `floating: true`).
   - Recursos novos do motor, todos genéricos e testados: passo `moveActor` com `y` opcional (anda em linha reta no ar), ator desenhado `floating` (sem gravidade, piscando parado) e inimigo com `followsGround: true` (acompanha o degrau do chão).
   - Lição da câmera: ela fica ancorada embaixo e só mostra de `y` ≈ -0,3 a 13,7. Por isso o morro final fica em `y = 6` e o disco voador paira em `y = 10,2`.
-- **Testes:** 921, além de eslint e build ok.
+- **Testes:** 1036, além de eslint e build ok.
 
 ## 5. Próximo passo: fase 7 ("hoje")
 

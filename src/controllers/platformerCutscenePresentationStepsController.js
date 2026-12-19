@@ -1,5 +1,5 @@
 import { FADE_TARGETS } from '../config/cutscene.js';
-import { hasActorId, hasTextKey, alwaysFinished } from './platformerStepChecksController.js';
+import { hasActorId, hasTextKey, hasValidSpeakerNameKey, alwaysFinished } from './platformerStepChecksController.js';
 import { getPlatformerActorByReference } from './platformerLevelController.js';
 import {
   getPlatformerCameraX,
@@ -71,10 +71,10 @@ function isBurstStepValid(step) {
 
 export const PLATFORMER_PRESENTATION_STEPS = {
   say: {
-    isValid: (step) => hasActorId(step) && hasTextKey(step),
+    isValid: (step) => hasActorId(step) && hasTextKey(step) && hasValidSpeakerNameKey(step),
     start(step) {
       step.elapsed = 0;
-      showDialogue(getPlatformerActorByReference(step.actorId), step.textKey);
+      showDialogue(getPlatformerActorByReference(step.actorId), step.textKey, step.speakerNameKey);
     },
     update: updateDialogueStep,
   },

@@ -5,8 +5,8 @@ const NARRATOR_NAME_KEY = null;
 let currentDialogue = null;
 let advanceRequested = false;
 
-export function showDialogue(speaker, textKey) {
-  currentDialogue = { speakerNameKey: ACTOR_NAME_KEYS[speaker.actorId], textKey };
+export function showDialogue(speaker, textKey, speakerNameKey = ACTOR_NAME_KEYS[speaker.actorId]) {
+  currentDialogue = { speakerNameKey, textKey };
   advanceRequested = false;
 }
 

@@ -10,6 +10,7 @@ import { MAX_ALIVE_PARTICLES, PARTICLE_EFFECTS, PARTICLE_SPRITE_IDS } from '../.
 import { PIXEL_SPRITES } from '../../src/config/platformer/sprites/index.js';
 
 const ROCKS = PARTICLE_EFFECTS.rocks;
+const SPARKS = PARTICLE_EFFECTS.sparks;
 const ORIGIN = { x: 50, y: 3 };
 const BURST = { ...ORIGIN, count: 30, effect: 'rocks' };
 const FRAME_SECONDS = 1 / 60;
@@ -178,6 +179,34 @@ describe('moving the particles', () => {
 
   it('does nothing when there are no particles', () => {
     updatePlatformerParticles(FRAME_SECONDS);
+    expect(getPlatformerParticles()).toHaveLength(0);
+  });
+});
+
+describe('the sparks effect', () => {
+  const SPARK_BURST = { ...ORIGIN, count: 20, effect: 'sparks' };
+
+  beforeEach(resetPlatformerParticles);
+
+  it('is a known effect drawn with sprites that exist', () => {
+    expect(isPlatformerParticleEffectAvailable('sparks')).toBe(true);
+    expect(PARTICLE_SPRITE_IDS).toEqual(expect.arrayContaining(SPARKS.spriteIds));
+    SPARKS.spriteIds.forEach((spriteId) => expect(Object.hasOwn(PIXEL_SPRITES, spriteId)).toBe(true));
+  });
+
+  it('throws big and small sparks up and to both sides', () => {
+    spawnPlatformerBurst(SPARK_BURST);
+    const particles = getPlatformerParticles();
+    expect(new Set(particles.map((particle) => particle.spriteId))).toEqual(new Set(SPARKS.spriteIds));
+    particles.forEach((particle) => expect(particle.velocityY).toBeGreaterThan(0));
+    expect(particles.some((particle) => particle.velocityX > 0)).toBe(true);
+    expect(particles.some((particle) => particle.velocityX < 0)).toBe(true);
+  });
+
+  it('lasts less than the rocks and is gone after its life', () => {
+    expect(SPARKS.lifeSeconds).toBeLessThan(ROCKS.lifeSeconds);
+    spawnPlatformerBurst(SPARK_BURST);
+    fly(SPARKS.lifeSeconds + FRAME_SECONDS);
     expect(getPlatformerParticles()).toHaveLength(0);
   });
 });

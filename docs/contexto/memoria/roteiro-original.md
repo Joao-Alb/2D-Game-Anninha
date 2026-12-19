@@ -1,7 +1,7 @@
 # Roteiro e contexto do projeto
 
 ## Ideia
-Um jogo que "conta a nossa história" em 6 fases, uma por ano de namoro (6 anos juntos). A graça é a piada: o jogo é como o dono LEMBRA da história, então tudo é exagerado e distorcido (monstros absurdos, cenários meio errados).
+Um jogo que "conta a nossa história" em 7 fases: uma por ano de namoro (2020 a 2025) e a última, "hoje". A graça é a piada: o jogo é como o dono LEMBRA da história, então tudo é exagerado e distorcido (monstros absurdos, cenários meio errados).
 
 Tela de abertura (texto exato):
 > "Fiz um jogo de como eu me lembro da nossa história. Me perdoa se algo saiu distorcido."
@@ -12,12 +12,12 @@ A jogadora é a namorada, controlando um avatar 3D dela.
 - Plataforma: navegador no PC (teclado + mouse).
 - Prazo: aniversário em 24/12; pronto até 20/12.
 - Quem constrói: Claude Code, plano Pro (uso limitado, janela de 5h + limite semanal). Preferir Sonnet para o grosso; Opus só para arquitetura ou bugs difíceis. Usar `/clear` entre tarefas grandes.
-- Escopo: 10 a 15 minutos de jogo no total, 6 fases curtas.
+- Escopo: 10 a 15 minutos de jogo no total, 7 fases curtas.
 - Dono não é de front-end e testa o jogo a cada etapa; vai descrever ou mandar prints do que estiver estranho.
 
 ## Cronograma
 - Até 08/12: engine + fase 1 jogável.
-- Até 15/12: as 6 fases.
+- Até 15/12: as 7 fases.
 - Até 20/12: polimento, bugs, teste no PC dela (ou num PC comum), deploy.
 - 24/12: entrega.
 
@@ -54,7 +54,7 @@ Para cada ano, o dono precisa informar:
 | 4 | ? | ? | ? |
 | 5 | ? | ? | ? |
 
-### Fase 6: hoje (PROPOSTA, a confirmar)
+### Fase 7: hoje (PROPOSTA, a confirmar)
 Sem inimigo. Ela anda por um cenário coletando "lembranças" e no final aparece uma mensagem pessoal do dono. Alternativa: chefão final. Decisão pendente.
 
 ## Pendências gerais
@@ -63,7 +63,7 @@ Sem inimigo. Ela anda por um cenário coletando "lembranças" e no final aparece
 - Definir como o dono (NPC) se comporta: segue ela? Aparece só em cenas? Comenta com balões de texto?
 - Nome da namorada (para textos personalizados): pendente.
 - Mensagem final: pendente (dono escreve).
-- Roteiro das fases 2 a 6: pendente.
+- Roteiro das fases 2 a 7: pendente.
 - Áudio/música: não definido (opcional; só se sobrar tempo e tokens).
 - Controles: WASD + mouse + espaço/clique. Confirmar após o primeiro teste.
 - Telas de pausa/derrota/reiniciar: definir o mínimo (reiniciar a fase ao perder, sem punição).

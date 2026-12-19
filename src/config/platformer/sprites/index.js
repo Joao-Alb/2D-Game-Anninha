@@ -29,6 +29,15 @@ import { CHURCH_SPRITES } from './churchSprites.js';
 import { HOUSE_SPRITES } from './houseSprites.js';
 import { STONE_SPRITES } from './stoneSprites.js';
 import { WATERFALL_SPRITES } from './waterfallSprites.js';
+import { BEACH_FRIEND_SPRITES } from './beachFriendSprites.js';
+import { BEACH_ROBOT_SPRITES } from './beachRobotSprites.js';
+import { BEACH_SPRITES } from './beachSprites.js';
+import { BEACH_BACKDROP_SPRITES } from './beachBackdropSprites.js';
+import { BEACH_KIOSK_SPRITES } from './beachKioskSprites.js';
+import { PALM_SPRITES } from './palmSprites.js';
+import { CRAB_SPRITES } from './crabSprites.js';
+import { WATER_DROP_SPRITES } from './waterDropSprites.js';
+import { SPARK_SPRITES } from './sparkSprites.js';
 
 export const PIXEL_SPRITES = {
   ...CATERPILLAR_SPRITES,
@@ -62,4 +71,13 @@ export const PIXEL_SPRITES = {
   ...HOUSE_SPRITES,
   ...STONE_SPRITES,
   ...WATERFALL_SPRITES,
+  ...BEACH_FRIEND_SPRITES,
+  ...BEACH_ROBOT_SPRITES,
+  ...BEACH_SPRITES,
+  ...BEACH_BACKDROP_SPRITES,
+  ...BEACH_KIOSK_SPRITES,
+  ...PALM_SPRITES,
+  ...CRAB_SPRITES,
+  ...WATER_DROP_SPRITES,
+  ...SPARK_SPRITES,
 };
