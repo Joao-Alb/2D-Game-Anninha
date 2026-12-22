@@ -71,6 +71,8 @@ function buildEnemy(enemy) {
     maxLife: enemyType.maxLife,
     state: ENEMY_STATES.idle,
     attackCooldownRemaining: 0,
+    leapCooldownRemaining: 0,
+    leapFlight: null,
   };
 }
 
