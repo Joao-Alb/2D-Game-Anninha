@@ -1,7 +1,7 @@
 # Roteiro e contexto do projeto
 
 ## Ideia
-Um jogo que "conta a nossa história" em 7 fases: uma por ano de namoro (2020 a 2025) e a última, "hoje". A graça é a piada: o jogo é como o dono LEMBRA da história, então tudo é exagerado e distorcido (monstros absurdos, cenários meio errados).
+Um jogo que "conta a nossa história" em 8 fases: uma por ano de namoro (2020 a 2026) e a última, "hoje". A graça é a piada: o jogo é como o dono LEMBRA da história, então tudo é exagerado e distorcido (monstros absurdos, cenários meio errados).
 
 Tela de abertura (texto exato):
 > "Fiz um jogo de como eu me lembro da nossa história. Me perdoa se algo saiu distorcido."
@@ -54,7 +54,8 @@ Para cada ano, o dono precisa informar:
 | 4 | ? | ? | ? |
 | 5 | ? | ? | ? |
 
-### Fase 7: hoje (PROPOSTA, a confirmar)
+### Fase 8: hoje (PROPOSTA, a confirmar)
+(A fase 7 virou o show da Sabrina Carpenter, 2026; ver ROTEIRO.md.)
 Sem inimigo. Ela anda por um cenário coletando "lembranças" e no final aparece uma mensagem pessoal do dono. Alternativa: chefão final. Decisão pendente.
 
 ## Pendências gerais

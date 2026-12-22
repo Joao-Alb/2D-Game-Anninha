@@ -148,7 +148,7 @@ function buildCrouchedRects(outfit) {
   return [...shiftDown(upperBody, CROUCH_DROP_ROWS), ...footRects(BACK_LEG_X, 0), ...footRects(FRONT_LEG_X, 0)];
 }
 
-function friendSprite(outfit, pose) {
+export function friendSprite(outfit, pose) {
   return { width: FIGURE_WIDTH, height: FIGURE_HEIGHT, rects: buildFriendRects(outfit, pose) };
 }
 

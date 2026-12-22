@@ -72,15 +72,19 @@ Para ter o mesmo time e a mesma memória:
   - Quatro amigos parados (`npcs`, atores `amigoAmarelo`, `amigoMarrom`, `amigoCubo`, `amigoDourado`, nome "Amigo") e o disco voador (`DRAWN_ACTORS.discoVoador`, `floating: true`).
   - Recursos novos do motor, todos genéricos e testados: passo `moveActor` com `y` opcional (anda em linha reta no ar), ator desenhado `floating` (sem gravidade, piscando parado) e inimigo com `followsGround: true` (acompanha o degrau do chão).
   - Lição da câmera: ela fica ancorada embaixo e só mostra de `y` ≈ -0,3 a 13,7. Por isso o morro final fica em `y = 6` e o disco voador paira em `y = 10,2`.
-- **Testes:** 1041, além de eslint e build ok.
+- **Fase 7 (2026), show da Sabrina Carpenter: pronta.**
+  - Noite de festival, mesmo mapa da fase 3 com cases, caixas de som e um food truck no lugar dos carros e do ponto de ônibus; o palco branco da Sabrina com letreiro "SC" fica no fim do mapa, ao fundo da arena.
+  - Arma `pistol`. A Sabrina canta no andar de cima (ator `sabrinaCantando`, `floating`, `npc` `sabrinaPalco1`), no gatilho `sabrinaEntrance` desce até a arena e é trocada pela inimiga `sabrina1` (6 tiros, `leap`: pula em arco em cima da jogadora); quatro dançarinos (`dancer` e `dancerAlt`, 2 tiros cada) entram pelos lados do palco. Elenco em `level7Cast.js`.
+  - Recurso novo do motor, feito antes e testado: `leap` opcional em um tipo de inimigo (`platformerLeapController.js`, `config/platformer/leap.js`). A fase em si é só dados e desenhos.
+- **Testes:** conferidos no final de cada task (`npm test`), além de eslint e build ok.
 
-## 5. Próximo passo: fase 7 ("hoje")
+## 5. Próximo passo: fase 8 ("hoje")
 
-A fase 7 ainda não tem roteiro: o dono decide entre coletar "lembranças" com mensagem final pessoal ou um chefe final. Perguntar a ele e, depois, criar `src/config/platformer/levels/level7.js`, `level7Map.js`, `level7Backdrop.js` e `level7Cutscenes.js`, com as falas em `src/config/texts.js`. Registrar a fase em `levels/index.js`, numa branch `feat/level7-...`. Use a fase 6 como modelo mais recente (atores `floating`, `moveActor` com `y`, inimigos `followsGround`, elenco em `level6Cast.js`) e leia `docs/COMO-CRIAR-FASE.md`.
+A fase 8 ainda não tem roteiro: o dono decide entre coletar "lembranças" com mensagem final pessoal ou um chefe final. Perguntar a ele e, depois, criar `src/config/platformer/levels/level8.js`, `level8Map.js`, `level8Backdrop.js` e `level8Cutscenes.js`, com as falas em `src/config/texts.js`. Registrar a fase em `levels/index.js`, numa branch `feat/level8-...`. Use a fase 7 como modelo mais recente (ator `floating` trocado por inimigo, inimigo com `leap`, elenco em `level7Cast.js`) e leia `docs/COMO-CRIAR-FASE.md`.
 
 ## 6. Pendências
 
-- **Fase 7 ("hoje"):** ainda decide entre juntar memórias e chefe final.
+- **Fase 8 ("hoje"):** ainda decide entre juntar memórias e chefe final.
 - **Modo 2 jogadores:** combinado deixar para o fim, só se sobrar tempo.
   - Ideia: opção 1P/2P na abertura, WASD para ela e setas para ele.
   - Câmera no meio dos dois, com teleporte se um ficar para trás.

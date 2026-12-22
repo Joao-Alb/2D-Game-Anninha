@@ -9,6 +9,8 @@ import {
   BEACH_FRIEND_STEP_BOB_HEIGHT,
   SAUCER_BLINK_SECONDS,
   SAUCER_HOVER_BOB_HEIGHT,
+  SABRINA_SINGING_STEP_SECONDS,
+  SABRINA_SINGING_BOB_HEIGHT,
 } from './animation.js';
 
 export const FACING_RIGHT = 1;
@@ -94,6 +96,12 @@ export const DRAWN_ACTORS = {
     stepBobHeight: SAUCER_HOVER_BOB_HEIGHT,
     floating: true,
   },
+  sabrinaCantando: {
+    spriteIds: ['sabrinaSingingA', 'sabrinaSingingB'],
+    stepSeconds: SABRINA_SINGING_STEP_SECONDS,
+    stepBobHeight: SABRINA_SINGING_BOB_HEIGHT,
+    floating: true,
+  },
 };
 
 export const WALK_FRAME_SECONDS = 0.14;
@@ -125,6 +133,10 @@ export const ACTOR_MESH_KINDS = {
   roboDuda: 'stepped',
   roboReinaldo: 'stepped',
   caranguejo: 'stepped',
+  sabrinaCantando: 'stepped',
+  sabrina: 'stepped',
+  dancarino: 'stepped',
+  dancarinoAlt: 'stepped',
 };
 
 export const PLAYER_ID = 'player';
@@ -161,4 +173,8 @@ export const ACTOR_NAME_KEYS = {
   roboDuda: 'dudaRobotName',
   roboReinaldo: 'reinaldoRobotName',
   caranguejo: 'crabName',
+  sabrinaCantando: 'sabrinaName',
+  sabrina: 'sabrinaName',
+  dancarino: 'dancerName',
+  dancarinoAlt: 'dancerName',
 };
