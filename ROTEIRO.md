@@ -1,7 +1,7 @@
 # Roteiro e contexto do projeto
 
 ## Ideia
-Um jogo que "conta a nossa história" em 7 fases: uma por ano de namoro (2020 a 2025) e a última, "hoje". A graça é a piada: o jogo é como o dono LEMBRA da história, então tudo é exagerado e distorcido (monstros absurdos, cenários meio errados).
+Um jogo que "conta a nossa história" em 8 fases: uma por ano de namoro (2020 a 2026) e a última, "hoje". A graça é a piada: o jogo é como o dono LEMBRA da história, então tudo é exagerado e distorcido (monstros absurdos, cenários meio errados).
 
 Tela de abertura (texto exato):
 > "Fiz um jogo de como eu me lembro da nossa história. Me perdoa se algo saiu distorcido."
@@ -11,20 +11,21 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
 ## Restrições
 - Plataforma: navegador no PC (teclado + mouse).
 - Prazo: aniversário em 24/12; pronto até 20/12.
-- Escopo: 10 a 15 minutos de jogo no total, 7 fases curtas.
+- Escopo: 10 a 15 minutos de jogo no total, 8 fases curtas.
 - Dono não é de front-end e testa o jogo a cada etapa; vai descrever ou mandar prints do que estiver estranho.
 
 ## Cronograma
 - Até 15/12: fases 1 e 2 em 2D (feito).
 - Fase 3 e fase 4 (feitas) ficaram prontas em 18/12.
 - Fase 5 (2024) e fase 6 (2025) (feitas) ficaram prontas em 19/12.
-- Até 20/12: fase 7, polimento, teste num PC comum, deploy.
+- Fase 7 (2026, show da Sabrina Carpenter) pronta.
+- Próximo: fase 8, polimento, teste num PC comum, deploy.
 - 24/12: entrega.
 
 ## Personagens
 - **Ela (jogável):** sprite rosa (placeholder do pacote Kenney). Refinar no fim (cabelo, roupa).
 - **Eu (NPC):** sprite azul, segue ela, reage e aparece nas cenas. Refinar no fim.
-- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2, cinco bandidinhos da fase 3, serpente Amaru da fase 4, caranguejos e os robôs Duda e Reinaldo da fase 5, ETzinhos e o ET chefe da fase 6).
+- **Inimigos:** pixel art própria desenhada como dados (robô da fase 1, taturana da fase 2, cinco bandidinhos da fase 3, serpente Amaru da fase 4, caranguejos e os robôs Duda e Reinaldo da fase 5, ETzinhos e o ET chefe da fase 6, Sabrina e dançarinos da fase 7).
 - **Agune (figurante):** amigo que busca a gente de carro na fase 3; usa um quadro do pacote Kenney e chega num carro verde desenhado como dados.
 - **Senhora andina (figurante):** moradora local da fase 4 que oferece a muña; desenhada como dados, em dois quadros de passo.
 - **Amigos (figurantes da fase 6):** quatro amigos do grupo de São Thomé das Letras, sem nome (chamados só de "Amigo"); usam quadros do pacote Kenney que ela, o `eu` e o Agune não usam.
@@ -96,11 +97,22 @@ Formato: plataforma 2D em pixel art, visto de lado (pivô de 14/12; o 3D foi rem
   - `victory`: espera a queda do ET, o disco voador sobe e some, ela diz "Ele foi embora!", a tela vai para o preto e volta com os quatro amigos ao lado dos dois; o `eu` diz "Agora sim: o pôr do sol de São Thomé." e os amigos pulam de alegria; a tela vai para o preto.
 - Mensagens: vitória "Pôr do sol em São Thomé!" / "Cachoeira, amigos e um disco voador a menos."; derrota "Abduzida..." / "Tenta de novo, a nave já tá voltando!".
 
-### Fase 7: hoje (PROPOSTA, a confirmar)
+### Fase 7: 2026, show da Sabrina Carpenter (FEITA em 2D)
+- Fato real: o show da Sabrina Carpenter. Na versão do jogo a cantora e os dançarinos atacam o público. Tom: poucas falas e poucas piadas, narração leve; é a "irmã" da fase 3 (show da Doja Cat), desta vez com a volta planejada.
+- Cenário de lado (100 colunas, 16 linhas), noite de festival: o mesmo desenho da fase 3 (duas poças com pulo duplo, vão de 5 tiles), com pilhas de cases e de caixas de som no lugar dos carros e um food truck cor-de-rosa no lugar do ponto de ônibus. O palco da Sabrina (estrutura branca de dois andares, torres de vidro, escada em caracol, letreiro "SC" de lâmpadas, luzes verdes e feixes de holofote) fica NO FIM do mapa, ao fundo da arena.
+- Arma da fase: `pistol` (a pistolinha da fase 3).
+- Inimigos: a **Sabrina** (`sabrina1`, loira de franja, conjunto verde-limão com franja prateada e microfone), com 6 tiros de vida e um ataque especial: pula em arco em cima da jogadora (`leap`); e quatro **dançarinos** (`dancarino1` a `dancarino4`, preto e rosa com brilho, dois visuais), com 2 tiros cada. Todos escondidos até a cena.
+- Roteiro em três momentos:
+  - `intro`: fade do preto, duas narrações ("2026. Show da Sabrina Carpenter." e "Dessa vez, até a volta tava planejada."), a câmera passeia até o palco, onde a Sabrina canta lá em cima, e volta a seguir ela.
+  - gatilho `sabrinaEntrance` (ela chega à arena, x = 72): a câmera vai ao palco, a narração diz "...mas ninguém planejou isso.", a Sabrina diz "Please, please, please!", desce até o chão da arena e vira a inimiga, os dançarinos entram pelos lados do palco e a luta começa.
+  - `victory`: espera a queda dos inimigos, ela diz "Melhor show da vida!", os dois pulam de alegria e a tela vai para o preto.
+- Mensagens: vitória "Show salvo!" / "E dessa vez a volta pra casa foi tranquila."; derrota "Sem bis..." / "Tenta de novo, a Sabrina tá esperando!".
+
+### Fase 8: hoje (PROPOSTA, a confirmar)
 Sem inimigo: coletar "lembranças" e no final uma mensagem pessoal do dono. Alternativa: chefão final. Decisão pendente.
 
 ## Pendências gerais
-- Roteiro da fase 7.
+- Roteiro da fase 8 ("hoje").
 - Modo 2 jogadores no mesmo teclado (estilo Fogo e Água)? Pergunta em aberto.
 - Sprites próprios dela e dele (refinar no fim).
 - Nome da namorada (para textos personalizados).

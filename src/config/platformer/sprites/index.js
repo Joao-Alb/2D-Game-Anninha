@@ -38,6 +38,13 @@ import { PALM_SPRITES } from './palmSprites.js';
 import { CRAB_SPRITES } from './crabSprites.js';
 import { WATER_DROP_SPRITES } from './waterDropSprites.js';
 import { SPARK_SPRITES } from './sparkSprites.js';
+import { SABRINA_SPRITES } from './sabrinaSprites.js';
+import { DANCER_SPRITES } from './dancerSprites.js';
+import { SABRINA_STAGE_SPRITES } from './sabrinaStageSprites.js';
+import { SABRINA_SIGN_SPRITES } from './sabrinaSignSprites.js';
+import { FESTIVAL_SPRITES } from './festivalSprites.js';
+import { FOOD_TRUCK_SPRITES } from './foodTruckSprites.js';
+import { SEARCH_BEAM_SPRITES } from './searchBeamSprites.js';
 
 export const PIXEL_SPRITES = {
   ...CATERPILLAR_SPRITES,
@@ -80,4 +87,11 @@ export const PIXEL_SPRITES = {
   ...CRAB_SPRITES,
   ...WATER_DROP_SPRITES,
   ...SPARK_SPRITES,
+  ...SABRINA_SPRITES,
+  ...DANCER_SPRITES,
+  ...SABRINA_STAGE_SPRITES,
+  ...SABRINA_SIGN_SPRITES,
+  ...FESTIVAL_SPRITES,
+  ...FOOD_TRUCK_SPRITES,
+  ...SEARCH_BEAM_SPRITES,
 };

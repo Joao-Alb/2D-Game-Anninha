@@ -1,13 +1,14 @@
 import { ACTOR_ROLES } from '../config/platformer/actors.js';
 import { ENEMY_INVULNERABLE_SECONDS } from '../config/combat.js';
-import { PLATFORMER_ENEMY_TYPES, ENEMY_STATES, ENEMY_GROUND_LOOK_UP_ROWS } from '../config/platformer/enemyTypes.js';
+import { PLATFORMER_ENEMY_TYPES, ENEMY_STATES } from '../config/platformer/enemyTypes.js';
 import { getPlatformerActors, getPlatformerPlayer } from './platformerLevelController.js';
 import { applyDamage, isAlive } from './damageController.js';
 import { damagePlatformerPlayer } from './platformerPlayerController.js';
 import { doBoxesOverlap } from './platformerCollisionController.js';
 import { startPlatformerAnimation } from './platformerAnimationController.js';
 import { isSlithering, getSlitherHitBoxes, updateSlitherSegments } from './platformerSlitherController.js';
-import { findSurfaceTop } from './platformerMapController.js';
+import { keepOnGroundIfFollowing } from './platformerEnemyGroundController.js';
+import { isLeaping, canStartLeap, startLeap, updateLeap, landLeap, resetLeapCooldown } from './platformerLeapController.js';
 
 function isEnemy(actor) {
   return actor.role === ACTOR_ROLES.enemy;
@@ -39,6 +40,7 @@ export function canPlatformerEnemyBeHit(enemy) {
 function startChasing(enemy) {
   enemy.state = ENEMY_STATES.chasing;
   enemy.attackCooldownRemaining = getPlatformerEnemyType(enemy).attackCooldown;
+  resetLeapCooldown(enemy);
 }
 
 function markDefeated(enemy) {
@@ -47,6 +49,9 @@ function markDefeated(enemy) {
   }
   enemy.state = ENEMY_STATES.defeated;
   enemy.moving = false;
+  if (isLeaping(enemy)) {
+    landLeap(enemy);
+  }
   const enemyType = getPlatformerEnemyType(enemy);
   startPlatformerAnimation(enemy, enemyType.defeatAnimation, enemyType.defeatSeconds);
 }
@@ -69,11 +74,6 @@ function updateIdleEnemy(enemy, player) {
   }
 }
 
-function stayOnGround(enemy) {
-  const startRow = Math.floor(enemy.y) + ENEMY_GROUND_LOOK_UP_ROWS;
-  enemy.y = findSurfaceTop(enemy.x, startRow) ?? enemy.y;
-}
-
 function walkToward(enemy, player, delta) {
   const enemyType = getPlatformerEnemyType(enemy);
   const offset = player.x - enemy.x;
@@ -83,9 +83,7 @@ function walkToward(enemy, player, delta) {
   }
   enemy.facing = Math.sign(offset);
   enemy.x += enemy.facing * Math.min(enemyType.speed * delta, Math.abs(offset));
-  if (enemyType.followsGround) {
-    stayOnGround(enemy);
-  }
+  keepOnGroundIfFollowing(enemy);
 }
 
 function attackIfTouching(enemy, player) {
@@ -98,8 +96,20 @@ function attackIfTouching(enemy, player) {
   enemy.attackCooldownRemaining = enemyType.attackCooldown;
 }
 
-function updateChasingEnemy(enemy, player, delta) {
+function moveChasingEnemy(enemy, player, delta) {
+  if (isLeaping(enemy)) {
+    updateLeap(enemy, delta);
+    return;
+  }
+  if (canStartLeap(enemy, player)) {
+    startLeap(enemy, player);
+    return;
+  }
   walkToward(enemy, player, delta);
+}
+
+function updateChasingEnemy(enemy, player, delta) {
+  moveChasingEnemy(enemy, player, delta);
   attackIfTouching(enemy, player);
 }
 
@@ -118,6 +128,7 @@ function updateEnemy(enemy, player, delta) {
     return;
   }
   enemy.attackCooldownRemaining = Math.max(0, enemy.attackCooldownRemaining - delta);
+  enemy.leapCooldownRemaining = Math.max(0, enemy.leapCooldownRemaining - delta);
   STATE_UPDATES[enemy.state](enemy, player, delta);
   if (isSlithering(enemy)) {
     updateSlitherSegments(enemy, delta);

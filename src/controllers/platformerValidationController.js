@@ -2,6 +2,7 @@ import { LEVEL_MESSAGE_KEYS } from '../config/flow.js';
 import { PIXEL_ATLASES } from '../config/platformer/atlas.js';
 import { PLATFORMER_ACTORS, DRAWN_ACTORS, PLAYER_ID, ACTOR_MESH_KINDS, SERPENT_MESH_KIND } from '../config/platformer/actors.js';
 import { PLATFORMER_ENEMY_TYPES, ENEMY_LOCOMOTION } from '../config/platformer/enemyTypes.js';
+import { LEAP_FIELDS } from '../config/platformer/leap.js';
 import { PLATFORMER_WEAPONS } from '../config/platformer/weapons.js';
 import { PIXEL_SPRITES } from '../config/platformer/sprites/index.js';
 import { RENDER_ORDER } from '../config/platformer/view.js';
@@ -88,10 +89,46 @@ function validateLocomotion(enemyType, where) {
   return [...validateKnownLocomotion(enemyType, where), ...validateSerpentLocomotion(enemyType, where)];
 }
 
+function isPositiveNumber(value) {
+  return Number.isFinite(value) && value > 0;
+}
+
+function isPlainObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function validateLeapFields(leap, where) {
+  return LEAP_FIELDS.filter((field) => !isPositiveNumber(leap[field])).map(
+    (field) => `${where}.leap.${field}: precisa ser um número maior que zero`,
+  );
+}
+
+function validateLeapWithLocomotion(enemyType, where) {
+  if (enemyType.locomotion !== ENEMY_LOCOMOTION.slither) {
+    return [];
+  }
+  return [`${where}.leap: não pode ser usado junto com locomotion "${ENEMY_LOCOMOTION.slither}"`];
+}
+
+function validateLeap(enemyType, where) {
+  if (enemyType.leap === undefined) {
+    return [];
+  }
+  if (!isPlainObject(enemyType.leap)) {
+    return [`${where}.leap: precisa ser um objeto`];
+  }
+  return [...validateLeapFields(enemyType.leap, where), ...validateLeapWithLocomotion(enemyType, where)];
+}
+
 function validateEnemyType(enemyTypeName, where) {
   const enemyType = PLATFORMER_ENEMY_TYPES[enemyTypeName];
   const sprites = enemyType.spriteIds.flatMap((spriteId) => validateSpriteId(spriteId, `${where}.spriteIds`));
-  return [...sprites, ...validateDefeatAnimation(enemyType, where), ...validateLocomotion(enemyType, where)];
+  return [
+    ...sprites,
+    ...validateDefeatAnimation(enemyType, where),
+    ...validateLocomotion(enemyType, where),
+    ...validateLeap(enemyType, where),
+  ];
 }
 
 function validateEnemy(level, enemy, index) {

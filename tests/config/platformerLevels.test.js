@@ -32,8 +32,16 @@ describe('every platformer level of the game', () => {
     expect(PLATFORMER_LEVELS.length).toBeGreaterThan(0);
   });
 
-  it('plays level 1, then 2, 3, 4, 5 and then level 6', () => {
-    expect(PLATFORMER_LEVELS.map((level) => level.id)).toEqual(['level1', 'level2', 'level3', 'level4', 'level5', 'level6']);
+  it('plays level 1, then 2, 3, 4, 5, 6 and then level 7', () => {
+    expect(PLATFORMER_LEVELS.map((level) => level.id)).toEqual([
+      'level1',
+      'level2',
+      'level3',
+      'level4',
+      'level5',
+      'level6',
+      'level7',
+    ]);
   });
 
   PLATFORMER_LEVELS.forEach((level) => {

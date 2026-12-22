@@ -143,6 +143,36 @@ describe('validatePlatformerLevel', () => {
     expect(wrongMode).toContain('slither');
   });
 
+  it('accepts an enemy type with a well formed leap', () => {
+    const leap = { cooldownSeconds: 3, triggerDistance: 6, durationSeconds: 0.8, height: 2.6 };
+    expect(validateWhileChanging(PLATFORMER_ENEMY_TYPES.caterpillar, 'leap', leap, {})).toBe('');
+  });
+
+  it('reports a leap field that is missing or not positive', () => {
+    const leap = { cooldownSeconds: 3, triggerDistance: -1, durationSeconds: 0.8 };
+    const problems = validateWhileChanging(PLATFORMER_ENEMY_TYPES.caterpillar, 'leap', leap, {});
+    expect(problems).toContain('leap.triggerDistance');
+    expect(problems).toContain('leap.height');
+    expect(problems).not.toContain('leap.cooldownSeconds');
+  });
+
+  it('reports a leap that is null or not an object', () => {
+    const nullLeap = validateWhileChanging(PLATFORMER_ENEMY_TYPES.caterpillar, 'leap', null, {});
+    expect(nullLeap).toContain('leap: precisa ser um objeto');
+    const booleanLeap = validateWhileChanging(PLATFORMER_ENEMY_TYPES.caterpillar, 'leap', true, {});
+    expect(booleanLeap).toContain('leap: precisa ser um objeto');
+  });
+
+  it('reports a leap combined with the slither locomotion', () => {
+    const originalLeap = PLATFORMER_ENEMY_TYPES.amaru.leap;
+    PLATFORMER_ENEMY_TYPES.amaru.leap = { cooldownSeconds: 3, triggerDistance: 6, durationSeconds: 0.8, height: 2.6 };
+    try {
+      expect(validateWith(AMARU_LEVEL).join()).toContain('leap');
+    } finally {
+      PLATFORMER_ENEMY_TYPES.amaru.leap = originalLeap;
+    }
+  });
+
   it('reports an enemy type sprite that does not exist', () => {
     const problems = validateWhileChanging(PLATFORMER_ENEMY_TYPES.caterpillar, 'spriteIds', ['ghostSprite'], {});
     expect(problems).toContain('ghostSprite');
